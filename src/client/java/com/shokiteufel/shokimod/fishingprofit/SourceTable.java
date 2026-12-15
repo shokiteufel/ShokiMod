@@ -271,6 +271,7 @@ final class SourceTable {
             one("beacon", beacon("Beacon (MF)", Stat.MF, 0.5, 1, 1.5, 2, 2.5, 3)),
             // Other: Tracking
             other("Enderman Slayer 9", "slayer reward", e(Stat.TRACK, 5)),
+            other("Elusive Hunter", "Carnival perk", when("type:Elusive", Stat.TRACK, 2.5, 5)),
             other("Future Calories Talisman", "accessory", e(Stat.TRACK, 0.5)),
             one("beacon", beacon("Beacon (Tracking)", Stat.TRACK, 0.5, 1, 1.5, 2, 2.5, 3)),
             other("Mayor Diana", "mayor perk", e(Stat.TRACK, 10)),
@@ -278,7 +279,9 @@ final class SourceTable {
             // Other: Hunting Fortune
             perLevel("Hunting Level", 50, "Skill", e(Stat.HF, 1)),
             perLevel("Hunter's Luck", 50, "Heart of the Forest", e(Stat.HF, 1)),
-            steps(new String[] { "Burning Kuudra Core", "Fiery Kuudra Core", "Infernal Kuudra Core" }, "accessory", e(Stat.HF, 1, 2, 3))
+            steps(new String[] { "Burning Kuudra Core", "Fiery Kuudra Core", "Infernal Kuudra Core" }, "accessory", e(Stat.HF, 1, 2, 3)),
+            // Its value depends on what was donated and comes from the tab list
+            other(Sources.TEMPLE, "Benefactor Bonus", e(Stat.HF, 1))
     });
 
     static final List<Item> ITEMS = items(

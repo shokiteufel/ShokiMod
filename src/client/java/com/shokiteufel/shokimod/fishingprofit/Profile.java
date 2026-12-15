@@ -32,6 +32,14 @@ public final class Profile {
         }
     }
 
+    /** One line of "Tracking ➜ Flat Bonuses": "Brain Food", "Consumable", 5 */
+    public record Bonus(String name, String category, double value) {
+    }
+
+    /** One line of "Tasks ➜ Event": "✔ Elusive Hunter (2/2)"; a task without levels has 0 of 0 */
+    public record Task(boolean done, int level, int max) {
+    }
+
     /** Attribute and the shard it comes from; menus may list either name */
     public static final List<String[]> SHARDS = List.of(new String[][] {
             {"Tracking", "Dodo"}, {"Echo of Tracking", "Doomspiral"}, {"Echo of Echoes", "Tiamat"},
@@ -70,6 +78,11 @@ public final class Profile {
     private static final Pattern ABILITY_LINE = Pattern.compile("^([A-Z][A-Za-z' ]*?)(?: ([IVXLCDM]+))? \\([A-Za-z ]+\\)$");
     /** Attribute Menu: an attribute switched off gives nothing */
     private static final Pattern SWITCHED_OFF = Pattern.compile("^Enabled: No\\b.*", Pattern.CASE_INSENSITIVE);
+    private static final String FLAT_BONUSES = " ➜ Flat Bonuses";
+    private static final Pattern BONUS_TOTAL = Pattern.compile("^Value: \\+([\\d,]+(?:\\.\\d+)?).*");
+    /** Several sources grouped in one slot: "+5✯ Brain Food" */
+    private static final Pattern BONUS_PART = Pattern.compile("^\\+([\\d,]+(?:\\.\\d+)?)\\S*\\s+(.+)$");
+    private static final Pattern TASK_LINE = Pattern.compile("^([✔✓✖✗])\\s*(.+?)(?:\\s+\\((\\d+)/(\\d+)\\))?$");
     /** Signs of Hypixel's own font; without its resource pack they are empty boxes */
     private static final Pattern PRIVATE_SIGNS = Pattern.compile("[\\uE000-\\uF8FF]");
 
@@ -93,6 +106,14 @@ public final class Profile {
     /** Names in the Accessory Bag */
     public final Set<String> accessories = new HashSet<>();
     public Pages accessoryPages = new Pages(0, 0, 0L);
+    /** Stat in lower case to what it is made of */
+    private final Map<String, List<Bonus>> bonuses = new HashMap<>();
+    /** Stats whose list of bonuses was read on every page: what is missing there, the player does not have */
+    private final Set<String> bonusesComplete = new HashSet<>();
+    /** Event perks in lower case */
+    public final Map<String, Task> tasks = new HashMap<>();
+    /** Hunting Fortune of the Starborn Temple from the tab list, filled in from outside; below zero = not known */
+    public double temple = -1;
     /** Running effects and the bait in the hotbar, which no menu of these shows; filled in from outside. Null = not known */
     public Set<String> effects;
     public String bait = "";
@@ -100,6 +121,15 @@ public final class Profile {
     public double stat(String name) {
         Double value = stats.get(lower(name));
         return value == null ? Double.NaN : value;
+    }
+
+    /** What the game lists for a stat, empty if that menu was never open */
+    public List<Bonus> bonuses(String stat) {
+        return bonuses.getOrDefault(lower(stat), List.of());
+    }
+
+    public boolean bonusesComplete(String stat) {
+        return bonusesComplete.contains(lower(stat));
     }
 
     public Gear worn(String kind) {
@@ -131,14 +161,74 @@ public final class Profile {
         List<Map.Entry<String, CalcExport.Screen>> screens = new ArrayList<>(export.screens.entrySet());
         screens.sort(Comparator.comparingLong(e -> e.getValue().time));
         for (Map.Entry<String, CalcExport.Screen> entry : screens) profile.read(entry.getKey(), entry.getValue(), creatures);
+        profile.readBonuses(export);
         profile.attributePages = pages(export, "Attribute Menu");
         profile.boxPages = pages(export, "Hunting Box");
         profile.accessoryPages = pages(export, "Accessory Bag");
         return profile;
     }
 
+    private void readBonuses(CalcExport.Export export) {
+        for (String stat : Stat.NAMES) {
+            Pages pages = pages(export, stat + FLAT_BONUSES);
+            if (pages.total() == 0) continue;
+            List<Bonus> found = new ArrayList<>();
+            for (Map.Entry<String, CalcExport.Screen> entry : export.screens.entrySet()) {
+                Matcher m = PAGE.matcher(entry.getKey());
+                boolean paged = m.matches();
+                if (!(paged ? m.group(3) : entry.getKey()).trim().equalsIgnoreCase(stat + FLAT_BONUSES)) continue;
+                // Left over from a time when the list was longer, or still fitted on one page
+                if (paged ? Integer.parseInt(m.group(2)) != pages.total() : pages.total() > 1) continue;
+                for (CalcExport.Entry slot : entry.getValue().slots) readBonus(slot, found);
+            }
+            bonuses.put(lower(stat), List.copyOf(found));
+            if (pages.complete()) bonusesComplete.add(lower(stat));
+        }
+    }
+
+    private static void readBonus(CalcExport.Entry slot, List<Bonus> found) {
+        List<Bonus> parts = new ArrayList<>();
+        String category = "", before = "";
+        double value = Double.NaN;
+        for (String raw : slot.lore) {
+            String line = readable(raw);
+            Matcher total = BONUS_TOTAL.matcher(line), part = BONUS_PART.matcher(line);
+            if (total.matches() && Double.isNaN(value)) {
+                value = number(total.group(1));
+                category = before;
+            } else if (part.matches()) {
+                parts.add(new Bonus(readable(part.group(2)), "", number(part.group(1))));
+            }
+            if (!line.isEmpty()) before = line;
+        }
+        // Other slots are buttons
+        if (Double.isNaN(value)) return;
+        if (parts.isEmpty()) found.add(new Bonus(readable(slot.name), category, value));
+        else found.addAll(parts);
+    }
+
+    private static double number(String text) {
+        return Double.parseDouble(text.replace(",", ""));
+    }
+
+    private void readTasks(CalcExport.Screen screen) {
+        for (CalcExport.Entry slot : screen.slots) {
+            for (String line : slot.lore) {
+                Matcher m = TASK_LINE.matcher(line.trim());
+                if (!m.matches()) continue;
+                boolean done = m.group(1).equals("✔") || m.group(1).equals("✓");
+                tasks.put(lower(m.group(2)), new Task(done, m.group(3) == null ? 0 : Integer.parseInt(m.group(3)), m.group(4) == null ? 0 : Integer.parseInt(m.group(4))));
+            }
+        }
+    }
+
     private void read(String title, CalcExport.Screen screen, Set<String> creatures) {
         String lower = lower(title);
+        if (lower.contains("flat bonuses")) return;
+        if (lower.contains("tasks ➜")) {
+            if (lower.contains("event")) readTasks(screen);
+            return;
+        }
         boolean equipment = lower.contains("equipment");
         boolean statMenu = lower.contains("stats") || lower.contains("skyblock menu");
         boolean attributeMenu = lower.contains("attribute menu");

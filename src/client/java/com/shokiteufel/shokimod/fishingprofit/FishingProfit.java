@@ -40,6 +40,7 @@ public final class FishingProfit {
         /** The last bait and hooks per hour that were seen: both are only known while fishing */
         Map<String, String> seen = new HashMap<>();
         Map<String, Double> prices = new HashMap<>();
+        Temple temple;
         Sources.Build build = new Sources.Build();
         String spot = "";
         String tab = "";
@@ -190,7 +191,7 @@ public final class FishingProfit {
         Inputs.Live live = world.live();
         profile.effects = live.effects() == null ? null : new HashSet<>(live.effects());
         Map<Input, String> read = Inputs.readings(profile, live);
-        boolean fresh = false;
+        boolean fresh = temple(live.temple());
         for (Input input : List.of(Input.BAIT, Input.HOOKS)) {
             String value = read.get(input);
             String before = saved.seen.get(input.name());
@@ -204,6 +205,19 @@ public final class FishingProfit {
         profile.bait = live.bait().isEmpty() ? saved.seen.getOrDefault(Input.BAIT.name(), "") : live.bait();
         if (fresh) save();
         return inputs.read(read);
+    }
+
+    /** The tab list shows the temple only in some places, but the bonus runs for weeks: the last one seen counts until it ends. @return whether it changed */
+    private boolean temple(Temple shown) {
+        boolean fresh = false;
+        if (shown != null) {
+            Temple before = saved.temple;
+            // The end is added up from a clock that only shows seconds
+            fresh = before == null || before.fortune() != shown.fortune() || Math.abs(before.until() - shown.until()) > 60_000L;
+            if (fresh) saved.temple = shown;
+        }
+        profile.temple = saved.temple == null ? -1 : saved.temple.until() > System.currentTimeMillis() ? saved.temple.fortune() : 0;
+        return fresh;
     }
 
     private void calculate() {

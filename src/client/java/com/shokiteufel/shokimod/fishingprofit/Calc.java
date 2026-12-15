@@ -97,6 +97,8 @@ public final class Calc {
         /** What Bobbin' Time adds to Magic Find and Tracking on sea creatures, all bobbers together */
         public double bobbin;
         public Rig rig = new Rig(NONE, NONE, NONE);
+        /** Level of the Carnival perk, 0 to 2 */
+        public double elusiveHunter;
         public boolean squidHat, sharkScale, drakePiper, spookySavant, sharkSonar, hotspotTonic;
         /** A Chumcap Bucket of one's own, which also brings the Agarimoo */
         public boolean ownBucket;
@@ -261,7 +263,8 @@ public final class Calc {
         };
         // The mythic Baby Yeti tracks in Jerry's Workshop
         double pet = rig.pet.equals("Baby Yeti (Mythic)") && spot.pools.contains("Winter") ? 10 : 0;
-        return s.tracking + menuTrackers(profile, spot.fishingIsland, spot.foragingIsland, spot.mining(), spot.combat())
+        double carnival = c.is("Elusive") ? 2.5 * s.elusiveHunter : 0;
+        return s.tracking + carnival + menuTrackers(profile, spot.fishingIsland, spot.foragingIsland, spot.mining(), spot.combat())
                 + single * 0.5 * trackerEcho(profile) + s.bobbin + pet;
     }
 

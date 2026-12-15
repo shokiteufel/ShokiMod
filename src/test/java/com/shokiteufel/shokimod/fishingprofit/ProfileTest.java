@@ -76,7 +76,7 @@ class ProfileTest {
     @Test
     void readingsTakeTheShardsOutOfTheMenu() {
         // Nothing is known about the shards: they count as level 10, so Magic Find and Fisher's Fortune are 5 each, both trackers 6.5
-        Map<Input, String> read = Inputs.readings(read(fisher()), new Inputs.Live(1234, "Whale Bait", "", "", Set.of("God Potion")));
+        Map<Input, String> read = Inputs.readings(read(fisher()), new Inputs.Live(1234, "Whale Bait", "", "", Set.of("God Potion"), null));
         assertEquals("100.5", read.get(Input.MAGIC_FIND));
         assertEquals("19.5", read.get(Input.TRACKING));
         assertEquals("32.4", read.get(Input.DOUBLE_HOOK));
@@ -93,7 +93,7 @@ class ProfileTest {
 
     @Test
     void aBaitOnlyForSpeedCountsAsNone() {
-        Map<Input, String> read = Inputs.readings(new Profile(), new Inputs.Live(-1, "Fish Bait", "Bat", "LEGENDARY", null));
+        Map<Input, String> read = Inputs.readings(new Profile(), new Inputs.Live(-1, "Fish Bait", "Bat", "LEGENDARY", null, null));
         assertEquals("None", read.get(Input.BAIT));
         assertEquals("None", read.get(Input.PET));
         assertFalse(read.containsKey(Input.HOOKS));

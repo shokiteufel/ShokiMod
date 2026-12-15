@@ -25,7 +25,9 @@ public final class View extends Surface {
         STATS("stats", "Your stats are read. Close the menu to go back."),
         ATTRIBUTES("am", "Flip through every page once, then close the menu."),
         BESTIARY("bestiary", "Open Fishing and flip through its pages, then close the menu."),
-        ACCESSORIES("bags", "Open the Accessory Bag, flip through every page once, then close the menu.");
+        ACCESSORIES("bags", "Open the Accessory Bag, flip through every page once, then close the menu."),
+        SOURCES("stats", "Open Your Stats Breakdown, a stat and its Flat Bonuses. Flip through all pages, then close the menu."),
+        PERKS("sblevel", "Open Ways to Level Up, then Event Tasks, then close the menu.");
 
         public final String command;
         public final String hint;
@@ -447,6 +449,9 @@ public final class View extends Surface {
         Profile p = state.profile();
         int x = button(p.stats.isEmpty() ? "Read my stats (/stats)" : "Read again (/stats)", x1, y1, p.stats.isEmpty(),
                 List.of("Opens your stat menu and comes back", "Hold your fishing rod and stand where you fish:", "both change what the menu shows"), () -> read(Menu.STATS), null);
+        x = button("Sources", x, y1, false, List.of("What each stat is made of, for the Builder page: Brain Food, Pet Score and so on",
+                "Open Your Stats Breakdown, there Magic Find, Tracking or Hunting Fortune, then Flat Bonuses", "Leave Group By Category and Flatten Stats Menu off"), () -> read(Menu.SOURCES), null);
+        x = button("Perks", x, y1, p.tasks.isEmpty(), List.of("Carnival perk, Shark Sonar, Spooky Savant, Denture Collector and the Witches Stews", "Open Ways to Level Up there, then Event Tasks"), () -> read(Menu.PERKS), null);
         if (p.stats.isEmpty()) {
             left("Hold your fishing rod while you do it", x + 4, y1 + 3, x2 - x, MUTED);
             return;
@@ -626,6 +631,11 @@ public final class View extends Surface {
             if (known && Math.abs(gap) >= 0.15) {
                 lines.add((gap > 0 ? "Your stat menu shows " + plain(gap) + " more:" : "Your stat menu shows " + plain(-gap) + " less:"));
                 lines.add(gap > 0 ? "something you have is not ticked on the right" : "something is ticked that you do not have");
+                List<Profile.Bonus> listed = p.bonuses(Stat.NAMES.get(i));
+                if (!listed.isEmpty()) lines.add("The game lists:");
+                for (Profile.Bonus bonus : listed.subList(0, Math.min(20, listed.size()))) {
+                    lines.add("+" + plain(bonus.value()) + " " + bonus.name() + (bonus.category().isEmpty() ? "" : " (" + bonus.category() + ")"));
+                }
             } else if (!known) {
                 lines.add(Double.isNaN(game) ? "Read your stats on the Stats page to compare" : "Your stats were read in " + p.statsArea);
             }

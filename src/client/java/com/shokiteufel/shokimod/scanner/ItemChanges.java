@@ -91,6 +91,8 @@ public final class ItemChanges {
     private static String lastSource = "inventory";
 
     private static final ContestRewards CONTEST = new ContestRewards();
+    /** The dyes of this player: they have their own announcement instead of a "RARE DROP!" line */
+    private static final DyeLines DYES = new DyeLines();
     private static boolean corpseAktiv;
     private static long corpseStart;
     private static int corpseZeilen;
@@ -232,6 +234,7 @@ public final class ItemChanges {
         corpseAktiv = false;
         corpseZeilen = 0;
         CONTEST.clear();
+        DYES.clear();
         vorgebucht.clear();
         inventarFunde.clear();
         craftGesehen = false;
@@ -386,7 +389,8 @@ public final class ItemChanges {
         if (com.shokiteufel.shokimod.handler.RareLootHandler.isChatLine(clean)) {
             return;
         }
-        Drop drop = RareLootParser.parse(clean);
+        Drop dye = DYES.read(clean, net.minecraft.client.Minecraft.getInstance().getUser().getName(), nanos);
+        Drop drop = dye != null ? dye : RareLootParser.parse(clean);
         // Always record pet lines: their exact form is the unknown, and without the line in the log it cannot be said why a pet was missing
         if (clean.toUpperCase(java.util.Locale.ROOT).contains("PET DROP")) {
             ShokiMod.LOGGER.info("[Profit] pet drop line: \"{}\" -> {}", clean, drop == null ? "not understood" : drop.itemIdCandidates());
@@ -426,7 +430,9 @@ public final class ItemChanges {
                 vorgebucht.add(new Vormerkung(id, r.menge(), nanos, null));
             }
             // The first sack message that covers this window judges whether the item reached its destination (Personal Deletor)
-            offeneZeilen.add(new DropWiderruf.Offen(echt, new ArrayList<>(r.ids()), r.menge(), nanos));
+            if (!DyeLines.isDye(r.ids())) {
+                offeneZeilen.add(new DropWiderruf.Offen(echt, new ArrayList<>(r.ids()), r.menge(), nanos));
+            }
         }
         Map<String, Integer> nachtrag = new LinkedHashMap<>();
         nachtrag.put(echt, r.menge());

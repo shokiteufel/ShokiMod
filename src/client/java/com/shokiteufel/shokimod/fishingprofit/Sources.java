@@ -120,6 +120,19 @@ public final class Sources {
     private static final double[] GEM = {2.5, 2.5, 3.5, 4, 4.5, 5};
     private static final Pattern STAT_LINE = Pattern.compile("^([A-Z][A-Za-z ]+): ([+-][\\d,]+(?:\\.\\d+)?).*");
 
+    static final String TEMPLE = "Starborn Temple";
+
+    /**
+     * Sources the game's list of bonuses calls by a name that was seen there, "name|category" where the name alone is not enough. If such a list was read completely
+     * and does not name the source, the player does not have it.
+     */
+    private static final Map<String, String> LISTED = Map.ofEntries(Map.entry("Brain Food", "Brain Food"), Map.entry("Diana's Bookshelf", "Diana's Bookshelf"),
+            Map.entry("Necron's Ladder", "Necron's Ladder"), Map.entry("Booster Cookie", "Booster Cookie"), Map.entry("Divine Gift", "Divine Gift"),
+            Map.entry("Community Shop", "Magic Find|Community Shop"), Map.entry("Combat Level 60", "Combat Skill"), Map.entry("Pet Score", "Pet Score Bonus"),
+            Map.entry("Enderman Slayer 9", "Voidgloom Seraph"), Map.entry("Future Calories Talisman", "Future Calories Talisman"));
+    /** Event perks and stews by their name in "Tasks ➜ Event" */
+    private static final List<String> TASKS = List.of("Elusive Hunter", "Denture Collector");
+
     private final Build build;
     private final Profile profile;
 
@@ -174,6 +187,13 @@ public final class Sources {
         if (!source.attribute.isEmpty()) return profile.levelOf(source.attribute);
         if (source.name.equals("Bestiary")) return 1;
         if (source.one.equals("bait")) return profile.bait.isEmpty() ? -1 : source.name.equals(profile.bait) ? 1 : 0;
+        if (source.name.equals(TEMPLE)) return profile.temple < 0 ? -1 : profile.temple > 0 ? 1 : 0;
+        if (TASKS.contains(source.name) || source.note.startsWith("Witches Stew")) {
+            Profile.Task task = profile.tasks.get(Profile.lower(source.name));
+            return task == null ? -1 : task.max() == 0 ? task.done() ? source.max : 0 : Math.min(source.max, task.level());
+        }
+        int listed = listed(source);
+        if (listed >= 0) return listed;
         if (source.section == Source.CONSUMABLE && source.max == 1 && profile.effects != null && profile.effects.contains(source.name)) return 1;
         if (!isAccessory(source)) return -1;
         int best = 0;
@@ -186,6 +206,47 @@ public final class Sources {
         }
         if (best > 0) return best;
         return profile.accessoryPages.complete() ? 0 : -1;
+    }
+
+    /** The level behind the value in the game's list of bonuses, 0 if a complete list does not name the source, -1 if nobody knows */
+    private int listed(Source source) {
+        String known = LISTED.get(source.name);
+        boolean missing = false;
+        for (Effect effect : source.effects) {
+            if (!effect.only().isEmpty()) continue;
+            String stat = Stat.NAMES.get(effect.stat());
+            for (Profile.Bonus bonus : profile.bonuses(stat)) {
+                if (!names(source, known, bonus)) continue;
+                int level = levelFor(source, effect, bonus.value());
+                if (level > 0) return level;
+            }
+            missing |= known != null && profile.bonusesComplete(stat);
+        }
+        return missing ? 0 : -1;
+    }
+
+    private static boolean names(Source source, String known, Profile.Bonus bonus) {
+        if (known != null) {
+            int bar = known.indexOf('|');
+            return bar < 0 ? bonus.name().equals(known) : bonus.name().equals(known.substring(0, bar)) && bonus.category().equals(known.substring(bar + 1));
+        }
+        for (int step = 1; step <= (source.steps == null ? 1 : source.steps.length); step++) {
+            // "Pulse Ring (tier 2)" is a Pulse Ring
+            String name = source.nameAt(step).replaceAll(" \\(.*", "");
+            if (bonus.name().equals(name) || bonus.name().endsWith(" " + name)) return true;
+        }
+        return false;
+    }
+
+    /** The level that gives exactly this value; -1 if none does or several do */
+    private static int levelFor(Source source, Effect effect, double value) {
+        int found = -1;
+        for (int level = 1; level <= source.max; level++) {
+            if (Math.abs(effect.at(level) - value) > 0.01) continue;
+            if (found > 0) return -1;
+            found = level;
+        }
+        return found;
     }
 
     /** Can the Accessory Bag tell? Accessories whose steps are called differently from the list here are left to the player */
@@ -343,6 +404,7 @@ public final class Sources {
     public double value(Source source, Effect effect, int level, Creature creature) {
         double value = effect.at(level);
         if (source.name.equals("Bestiary")) return creature == null || level == 0 ? 0 : 3 * tier(creature);
+        if (source.name.equals(TEMPLE)) return level == 0 ? 0 : Math.max(0, profile.temple);
         if (source.attribute.isEmpty()) return value;
         if (effect.stat() == Stat.TRACK) return value * echo("Echo of Tracking");
         return source.attribute.equals("Hunter's Karma") ? value * echo("Echo of Hunter") : value;

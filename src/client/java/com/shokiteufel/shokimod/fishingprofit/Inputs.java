@@ -13,8 +13,8 @@ public final class Inputs {
     /**
      * What can be seen outside of menus, right now. Hooks below zero, an empty bait or pet and missing effects mean: not known at the moment.
      */
-    public record Live(double hooksPerHour, String bait, String petName, String petRarity, Set<String> effects) {
-        public static final Live UNKNOWN = new Live(-1, "", "", "", null);
+    public record Live(double hooksPerHour, String bait, String petName, String petRarity, Set<String> effects, Temple temple) {
+        public static final Live UNKNOWN = new Live(-1, "", "", "", null, null);
     }
 
     private final Map<String, String> own;
@@ -105,6 +105,7 @@ public final class Inputs {
         s.drakePiper = on(Input.DRAKE_PIPER);
         s.spookySavant = on(Input.SPOOKY_SAVANT);
         s.sharkSonar = on(Input.SHARK_SONAR);
+        s.elusiveHunter = Math.min(2, number(Input.ELUSIVE_HUNTER));
         s.hotspotTonic = on(Input.HOTSPOT_TONIC);
         s.ownBucket = on(Input.OWN_BUCKET);
         s.buckets = number(Input.BUCKETS);
@@ -138,6 +139,11 @@ public final class Inputs {
         boolean fishing = tags.contains("fishing"), foraging = tags.contains("foraging");
         stat(out, Input.MAGIC_FIND, profile.stat("Magic Find"), Calc.menuShards(profile, fishing, foraging));
         stat(out, Input.TRACKING, profile.stat("Tracking"), Calc.menuTrackers(profile, fishing, foraging, tags.contains("mining"), tags.contains("combat")));
+
+        perk(out, Input.SPOOKY_SAVANT, profile.tasks.get("spooky savant"));
+        perk(out, Input.SHARK_SONAR, profile.tasks.get("shark sonar"));
+        Profile.Task hunter = profile.tasks.get("elusive hunter");
+        if (hunter != null) out.put(Input.ELUSIVE_HUNTER, String.valueOf(hunter.max() == 0 && hunter.done() ? 2 : hunter.level()));
 
         Gear rod = profile.worn("rod");
         if (rod != null) {
@@ -184,6 +190,11 @@ public final class Inputs {
         }
         if (profile.accessoryPages.complete()) out.putIfAbsent(Input.BAIT_ACCESSORY, Calc.NONE);
         return out;
+    }
+
+    /** The calculation only knows these perks as maxed or missing: one in between is left to the player */
+    private static void perk(Map<Input, String> out, Input input, Profile.Task task) {
+        if (task != null && (task.done() || task.level() == 0)) out.put(input, String.valueOf(task.done()));
     }
 
     private static void stat(Map<Input, String> out, Input input, double value, double without) {

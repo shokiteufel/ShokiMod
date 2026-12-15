@@ -29,9 +29,10 @@ public enum Input {
     HOTSPOT_TONIC(Section.PERKS, "Hotspot Tonic", "From /effects. +10% hotspot creature chance."),
     OWN_BUCKET(Section.PERKS, "Own Chumcap Bucket", "Placed by you: brings the Agarimoo. The game does not show this."),
     BUCKETS(Section.PERKS, "Chumcap Buckets close by", "0", "Yours included, 4 at most. One Chum each per creature. The game does not show this."),
-    DRAKE_PIPER(Section.PERKS, "Drake Piper", "Perk from Doug: +10% Reindrake. Not readable yet."),
-    SPOOKY_SAVANT(Section.PERKS, "Spooky Savant", "Perk from Doug: +5% Spooky chance. Not readable yet."),
-    SHARK_SONAR(Section.PERKS, "Shark Sonar", "Perk from Doug: +5% Shark chance. Not readable yet."),
+    DRAKE_PIPER(Section.PERKS, "Drake Piper", "Perk from Doug: +10% Reindrake. The menus read here do not name it."),
+    SPOOKY_SAVANT(Section.PERKS, "Spooky Savant", "Perk from Doug: +5% Spooky chance. From /sblevel, Event Tasks, once it is maxed."),
+    SHARK_SONAR(Section.PERKS, "Shark Sonar", "Perk from Doug: +5% Shark chance. From /sblevel, Event Tasks, once it is maxed."),
+    ELUSIVE_HUNTER(Section.PERKS, "Elusive Hunter level", "0", "Carnival perk, 2 at most: +2.5 Tracking per level on Elusive creatures. From /sblevel, Event Tasks; /stats does not show it."),
 
     MATES(Section.PARTY, "Others sharing loot", "0", "0 to 5. They count with your own stats and gear, because nobody else's can be read."),
     LOOT_SHARE(Section.PARTY, "Loot share %", "20", "What you get from the drops of others. Shards come in full."),
