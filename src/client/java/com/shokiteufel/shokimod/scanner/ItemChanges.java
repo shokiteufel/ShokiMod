@@ -90,6 +90,7 @@ public final class ItemChanges {
     private static final Map<String, Integer> colours = new HashMap<>();
     private static String lastSource = "inventory";
 
+    private static final ContestRewards CONTEST = new ContestRewards();
     private static boolean corpseAktiv;
     private static long corpseStart;
     private static int corpseZeilen;
@@ -193,6 +194,11 @@ public final class ItemChanges {
         return colour == null ? 0 : colour;
     }
 
+    /** Do the finds being passed on right now come from a sack message, which sums up the last half minute? */
+    public static boolean fromSackMessage() {
+        return "sacks".equals(lastSource) || SACK_REST.equals(lastSource);
+    }
+
     /** Where the last find came from; appears in the log next to the first find of an item. */
     public static String lastSource() {
         return lastSource;
@@ -225,6 +231,7 @@ public final class ItemChanges {
         BUCH.leeren();
         corpseAktiv = false;
         corpseZeilen = 0;
+        CONTEST.clear();
         vorgebucht.clear();
         inventarFunde.clear();
         craftGesehen = false;
@@ -350,6 +357,12 @@ public final class ItemChanges {
         BazaarZeile.Geholt geholt = BazaarZeile.lesen(clean);
         if (geholt != null) {
             bazaarGeholt(geholt, nanos, nr);
+            return;
+        }
+        // Claimed contest rewards were earned earlier, not found now: the sack message and the inventory must not count them
+        ContestRewards.Reward reward = CONTEST.read(plain, nanos);
+        if (reward != null) {
+            contestReward(reward, nanos, nr);
             return;
         }
         // A reported drop has definitely dropped; the inventory proves it, or the line is added late
@@ -523,6 +536,20 @@ public final class ItemChanges {
         }
         KernProtokoll.beleg("bazaar-abholung", nr, g.name() + " x" + g.menge());
         ShokiMod.LOGGER.info("[Profit] bazaar claim {} x{} - set aside so the sack message does not count it as a find", ids.get(0), g.menge());
+    }
+
+    private static void contestReward(ContestRewards.Reward r, long nanos, long nr) {
+        List<String> ids = ItemNames.idsFor(r.name());
+        if (ids.isEmpty()) {
+            return; // Experience, Bits and the like: never in a sack or the inventory
+        }
+        // One amount under all its IDs; with a common line object a piece that lands in the inventory (tickets) is deducted as well
+        Object line = new Object();
+        for (String id : ids) {
+            vorgebucht.add(new Vormerkung(id, r.amount(), nanos, line));
+        }
+        KernProtokoll.beleg("contest reward", nr, r.name() + " x" + r.amount());
+        ShokiMod.LOGGER.info("[Profit] contest reward {} x{} - claimed, not found: set aside", ids.get(0), r.amount());
     }
 
     /** Remembers a piece of the Compact enchantment: the name as IDs, and when it came. Old ones drop out - the sack message comes up to thirty seconds later */

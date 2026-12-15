@@ -644,7 +644,9 @@ public final class RareLootHandler {
      * @param fromInventory whether the find comes from the recount instead of from the chat
      */
     private static void evaluate(Drop drop, String clean, long now, boolean dye, boolean fromInventory) {
-        evaluate(drop, clean, now, dye, fromInventory, true, true, sharedLoot(clean, now, fromInventory));
+        // A sack message sums up half a minute: a loot share receipt just before it says nothing about what is in it
+        boolean summary = fromInventory && com.shokiteufel.shokimod.scanner.ItemChanges.fromSackMessage();
+        evaluate(drop, clean, now, dye, fromInventory, true, true, !summary && sharedLoot(clean, now, fromInventory));
     }
 
     /**
