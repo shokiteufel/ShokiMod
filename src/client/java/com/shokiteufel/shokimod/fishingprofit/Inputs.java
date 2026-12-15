@@ -1,0 +1,215 @@
+package com.shokiteufel.shokimod.fishingprofit;
+
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/** Which value counts: what the player typed in, otherwise what the game showed, otherwise the standard */
+public final class Inputs {
+
+    public enum Origin { OWN, READ, STANDARD }
+
+    /**
+     * What can be seen outside of menus, right now. Hooks below zero, an empty bait or pet and missing effects mean: not known at the moment.
+     */
+    public record Live(double hooksPerHour, String bait, String petName, String petRarity, Set<String> effects) {
+        public static final Live UNKNOWN = new Live(-1, "", "", "", null);
+    }
+
+    private final Map<String, String> own;
+    private final Map<Input, String> read = new EnumMap<>(Input.class);
+
+    /** @param own the player's own values by {@link Input#name()}, changed in place */
+    public Inputs(Map<String, String> own) {
+        this.own = own;
+    }
+
+    /** @return whether anything is different now */
+    public boolean read(Map<Input, String> values) {
+        if (read.equals(values)) return false;
+        read.clear();
+        read.putAll(values);
+        return true;
+    }
+
+    public Origin origin(Input input) {
+        return own.containsKey(input.name()) ? Origin.OWN : read.containsKey(input) ? Origin.READ : Origin.STANDARD;
+    }
+
+    public String text(Input input) {
+        String value = own.get(input.name());
+        if (value == null) value = read.get(input);
+        return value == null ? input.standard : value;
+    }
+
+    public double number(Input input) {
+        Double value = parse(text(input));
+        return value == null ? Double.parseDouble(input.standard) : value;
+    }
+
+    public boolean on(Input input) {
+        return text(input).equals("true");
+    }
+
+    /** A number as people type it: "1,200", "1200", "1.2k"; null if it is none */
+    public static Double parse(String text) {
+        String clean = text.trim().toLowerCase(java.util.Locale.ROOT).replace(",", "").replace("%", "");
+        double factor = 1;
+        if (clean.endsWith("k")) factor = 1e3;
+        if (clean.endsWith("m")) factor = 1e6;
+        if (clean.endsWith("b")) factor = 1e9;
+        if (factor > 1) clean = clean.substring(0, clean.length() - 1);
+        try {
+            double value = Double.parseDouble(clean) * factor;
+            return Double.isFinite(value) && value >= 0 ? value : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    /** Takes a value of the player's own; false if it does not fit the field */
+    public boolean set(Input input, String value) {
+        boolean fits = input.kind == Input.Kind.NUMBER ? parse(value) != null : input.options.contains(value);
+        if (fits) own.put(input.name(), input.kind == Input.Kind.NUMBER ? plain(parse(value)) : value);
+        return fits;
+    }
+
+    /** Back to what the game says */
+    public void clear(Input input) {
+        own.remove(input.name());
+    }
+
+    public Calc.Rig rig() {
+        return new Calc.Rig(choice(Input.HOOK), choice(Input.BAIT), choice(Input.PET));
+    }
+
+    /** A file edited by hand, or an older list, may hold something that no longer exists */
+    private String choice(Input input) {
+        String value = text(input);
+        return input.options.contains(value) ? value : input.standard;
+    }
+
+    public Calc.Settings settings() {
+        Calc.Settings s = new Calc.Settings();
+        s.hooks = number(Input.HOOKS);
+        s.doubleHook = number(Input.DOUBLE_HOOK);
+        s.magicFind = number(Input.MAGIC_FIND);
+        s.tracking = number(Input.TRACKING);
+        s.huntingFortune = number(Input.HUNTING_FORTUNE);
+        s.charm = number(Input.CHARM);
+        s.bobbin = Math.min(4, number(Input.BOBBIN)) * Math.clamp((long) number(Input.BOBBERS), 1, 5);
+        s.rig = rig();
+        s.squidHat = on(Input.SQUID_HAT);
+        s.sharkScale = on(Input.SHARK_SCALE);
+        s.drakePiper = on(Input.DRAKE_PIPER);
+        s.spookySavant = on(Input.SPOOKY_SAVANT);
+        s.sharkSonar = on(Input.SHARK_SONAR);
+        s.hotspotTonic = on(Input.HOTSPOT_TONIC);
+        s.ownBucket = on(Input.OWN_BUCKET);
+        s.buckets = number(Input.BUCKETS);
+        s.baitAccessory = choice(Input.BAIT_ACCESSORY);
+        s.caster = number(Input.CASTER);
+        s.stingySinker = on(Input.STINGY_SINKER);
+        s.pufferfishMask = on(Input.PUFFERFISH_MASK);
+        s.baitCost = on(Input.BAIT_COST);
+        s.mfOnDyes = on(Input.MF_ON_DYES);
+        s.spooky = on(Input.SPOOKY);
+        s.shark = on(Input.SHARK);
+        s.hotspot = on(Input.HOTSPOT);
+        s.mates = (int) Math.clamp((long) number(Input.MATES), 0, 5);
+        s.lootShare = number(Input.LOOT_SHARE);
+        s.shareFrom = choice(Input.SHARE_FROM);
+        s.forDyes = on(Input.FOR_DYES);
+        return s;
+    }
+
+    // ------------------------------------------------------------------ reading
+
+    /** Everything the menus and the game say about the inputs; what they do not say is missing in the map */
+    public static Map<Input, String> readings(Profile profile, Live live) {
+        Map<Input, String> out = new EnumMap<>(Input.class);
+        if (live.hooksPerHour > 0) out.put(Input.HOOKS, plain(Math.round(live.hooksPerHour)));
+        stat(out, Input.DOUBLE_HOOK, profile.stat("Double Hook Chance"), 0);
+        stat(out, Input.HUNTING_FORTUNE, profile.stat("Hunting Fortune"), 0);
+        stat(out, Input.CHARM, profile.stat("Charm Chance"), 0);
+        // The menu shows the stats with the shards already in them that count where the player stands; the calculation adds those itself
+        List<String> tags = tagsOf(profile.statsArea);
+        boolean fishing = tags.contains("fishing"), foraging = tags.contains("foraging");
+        stat(out, Input.MAGIC_FIND, profile.stat("Magic Find"), Calc.menuShards(profile, fishing, foraging));
+        stat(out, Input.TRACKING, profile.stat("Tracking"), Calc.menuTrackers(profile, fishing, foraging, tags.contains("mining"), tags.contains("combat")));
+
+        Gear rod = profile.worn("rod");
+        if (rod != null) {
+            out.put(Input.HOOK, Calc.HOOKS.contains(rod.hook) ? rod.hook : Calc.NONE);
+            out.put(Input.CASTER, String.valueOf(rod.enchant("Caster")));
+            out.put(Input.STINGY_SINKER, String.valueOf(rod.sinker.equals("Stingy Sinker")));
+        }
+        double bobbin = 0;
+        int armor = 0, sharkScale = 0;
+        for (String slot : Sources.ARMOR_SLOTS) {
+            Gear piece = profile.worn(slot);
+            if (piece == null) continue;
+            armor++;
+            bobbin += Sources.BOBBIN_VALUE[Math.clamp(piece.enchant("Bobbin' Time") - 2, 0, 3)];
+            if (piece.name.contains("Shark Scale")) sharkScale++;
+        }
+        if (armor > 0) {
+            out.put(Input.BOBBIN, plain(bobbin));
+            out.put(Input.SHARK_SCALE, String.valueOf(sharkScale == 4));
+            Gear helmet = profile.worn("helmet");
+            out.put(Input.SQUID_HAT, String.valueOf(helmet != null && helmet.name.contains("Squid Hat")));
+            out.put(Input.PUFFERFISH_MASK, String.valueOf(helmet != null && helmet.name.contains("Pufferfish Mask")));
+        }
+
+        // A bait that only gives Fishing Speed changes nothing here
+        if (!live.bait.isEmpty()) out.put(Input.BAIT, Calc.BAITS.contains(live.bait) ? live.bait : Calc.NONE);
+        Gear worn = profile.worn("pet");
+        String name = live.petName.isEmpty() && worn != null ? worn.name : live.petName;
+        if (!name.isEmpty()) {
+            String plain = plainPet(name);
+            boolean same = worn != null && plainPet(worn.name).equals(plain);
+            // Only the pet's description tells which mod a Drone carries
+            boolean contraband = same && worn.lore.stream().anyMatch(line -> line.contains("Contraband"));
+            String rarity = live.petRarity.isEmpty() && same ? worn.rarity : live.petRarity;
+            String full = plain.contains("Drone") && contraband ? Calc.DRONE : plain + " (" + Sources.capital(rarity.toUpperCase(java.util.Locale.ROOT)) + ")";
+            // Without its rarity nobody knows which of the two Baby Yetis it is
+            if (!rarity.isEmpty()) out.put(Input.PET, Calc.PETS.contains(full) ? full : Calc.NONE);
+        }
+        if (live.effects != null) out.put(Input.HOTSPOT_TONIC, String.valueOf(live.effects.contains("Hotspot Tonic")));
+
+        for (int i = 1; i < Calc.BAIT_ACCESSORIES.size(); i++) {
+            String accessory = Calc.BAIT_ACCESSORIES.get(i);
+            if (profile.accessories.stream().anyMatch(a -> a.endsWith(accessory))) out.put(Input.BAIT_ACCESSORY, accessory);
+        }
+        if (profile.accessoryPages.complete()) out.putIfAbsent(Input.BAIT_ACCESSORY, Calc.NONE);
+        return out;
+    }
+
+    private static void stat(Map<Input, String> out, Input input, double value, double without) {
+        if (!Double.isNaN(value)) out.put(input, plain(Math.max(0, Math.round((value - without) * 100) / 100.0)));
+    }
+
+    /** "[Lvl 100] Hermit Crab ✦" is a Hermit Crab */
+    static String plainPet(String name) {
+        return name.replaceAll("^\\[Lvl \\d+]\\s*", "").replaceAll("[^A-Za-z' ]", "").trim();
+    }
+
+    /** What kind of island an area is, as the shards count it */
+    static List<String> tagsOf(String area) {
+        for (Sources.Place place : Sources.places()) {
+            if (place.name().equals(area)) return place.tags();
+        }
+        // Names Hypixel uses for the whole island
+        if (area.contains("Galatea") || area.contains("Park") || area.contains("Moonglade") || area.contains("Torrhus")) return List.of("foraging");
+        if (area.contains("Gold Mine") || area.contains("Deep Caverns") || area.contains("Glacite")) return List.of("mining");
+        if (area.contains("Spider") || area.contains("The End") || area.contains("Crimson")) return List.of("combat");
+        return List.of();
+    }
+
+    /** 12.0 becomes "12", 12.50 becomes "12.5" */
+    public static String plain(double value) {
+        String text = String.format(java.util.Locale.ROOT, "%.2f", value);
+        return text.replaceAll("\\.?0+$", "");
+    }
+}

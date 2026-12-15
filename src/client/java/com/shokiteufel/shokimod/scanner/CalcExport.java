@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonSyntaxException;
 import com.shokiteufel.shokimod.data.GameState;
 import com.shokiteufel.shokimod.data.ModConfig;
+import com.shokiteufel.shokimod.fishingprofit.FishingProfit;
 import com.shokiteufel.shokimod.util.ModPaths;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -29,7 +30,8 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Fishing > Export for the profit calculator: writes down what the stat, Bestiary and attribute menus show, for a program outside the game.
+ * Writes down what the stat, Bestiary and attribute menus show: for {@code /shoki fishingprofit}, and with Fishing > Export for the profit calculator
+ * also for the program outside the game.
  *
  * <p>The Fishing Profit calculator needs the player's Magic Find, Tracking, Bestiary tiers and attribute levels. Hypixel only hands
  * those out with an API key, but shows all of them in its menus. While one of those menus is open, its slots are copied as they are
@@ -47,11 +49,11 @@ public final class CalcExport {
 
     /**
      * The menus worth copying, by a word in their title: the stat pages ("Your Equipment and Stats", "Your Stats Breakdown", "Fishing Stats"),
-     * the Bestiary and its pages below Fishing ("Bestiary", "Bestiary ➜ Fishing", "Fishing ➜ ..."), the attribute menu, the Hunting Box and
-     * the SkyBlock Menu with the profile card.
+     * the Bestiary and its pages below Fishing ("Bestiary", "Bestiary ➜ Fishing", "Fishing ➜ ..."), the attribute menu, the Hunting Box, the
+     * Accessory Bag and the SkyBlock Menu with the profile card.
      */
     private static final Pattern TITLE = Pattern.compile(
-            "Stats|Bestiary|Fishing\\s*\\u279C|Attribute Menu|Hunting Box|SkyBlock Menu", Pattern.CASE_INSENSITIVE);
+            "Stats|Breakdown|Bestiary|Fishing\\s*\\u279C|Attribute Menu|Hunting Box|Accessory Bag|SkyBlock Menu", Pattern.CASE_INSENSITIVE);
     private static final Pattern COLOUR_CODE = Pattern.compile("§.");
     /** Looking into the open window more often than this is not worth it */
     private static final long GAP_MILLIS = 500L;
@@ -92,6 +94,8 @@ public final class CalcExport {
     public static final class Export {
         public int version = 1;
         public String player = "";
+        /** Hypixel's ID of the SkyBlock profile, empty if it was not named: another profile has other stats */
+        public String profile = "";
         public long written;
         public Map<String, Screen> screens = new LinkedHashMap<>();
     }
@@ -99,13 +103,45 @@ public final class CalcExport {
     private static Export export;
     private static boolean dirty;
     private static long lastLook;
+    /** Goes up with every menu that was read; whoever calculates with them sees that there is something new */
+    private static int revision;
 
     private CalcExport() {
     }
 
+    /** Is any of the two readers interested: the window of /shoki fishingprofit (once it was opened), or the program outside the game? */
+    private static boolean wanted() {
+        return ModConfig.INSTANCE.fishing.calcExport || FishingProfit.inUse();
+    }
+
+    public static int revision() {
+        return revision;
+    }
+
+    /** Is this one of the menus that get read? */
+    public static boolean reads(String title) {
+        return TITLE.matcher(clean(title)).find();
+    }
+
+    /** Everything read so far, on the game's own thread only */
+    public static Export current(Minecraft client) {
+        String player = client.getUser() == null ? "" : client.getUser().getName();
+        String profile = PetState.profileId();
+        if (export == null) export = load();
+        // Another account, or another SkyBlock profile: nothing of the old numbers is right any more
+        if (!export.player.isEmpty() && !player.isEmpty() && !export.player.equals(player)
+                || !export.profile.isEmpty() && !profile.isEmpty() && !export.profile.equals(profile)) {
+            export = new Export();
+            revision++;
+        }
+        export.player = player;
+        if (!profile.isEmpty()) export.profile = profile;
+        return export;
+    }
+
     /** Called at the game's tick rate: copies an open menu, and writes the file once no such menu is open any more. */
     public static void tick(Minecraft client) {
-        if (client == null || client.player == null || !ModConfig.INSTANCE.fishing.calcExport) return;
+        if (client == null || client.player == null || !wanted()) return;
         long now = System.currentTimeMillis();
         if (now - lastLook < GAP_MILLIS) return;
         lastLook = now;
@@ -123,9 +159,19 @@ public final class CalcExport {
         Screen seen = read(client, screen);
         // Hypixel fills a menu slot by slot; an empty one is a menu that has not arrived yet
         if (seen.slots.isEmpty()) return;
-        if (export == null) export = load();
+        Export export = current(client);
         Screen before = export.screens.get(title);
-        if (seen.sameSlots(before)) return;
+        if (seen.sameSlots(before)) {
+            // Nothing new, but looked at again: the age shown beside the values counts from now, and the place may be another one
+            if (seen.time - before.time > 10_000L || !seen.area.equals(before.area) || !seen.held.equals(before.held)) {
+                before.time = seen.time;
+                before.area = seen.area;
+                before.held = seen.held;
+                dirty = true;
+                revision++;
+            }
+            return;
+        }
         // Put at the end, so that the oldest menus are the ones to go when there are too many
         export.screens.remove(title);
         export.screens.put(title, seen);
@@ -133,6 +179,7 @@ public final class CalcExport {
             export.screens.remove(export.screens.keySet().iterator().next());
         }
         dirty = true;
+        revision++;
     }
 
     /** The slots of the menu itself; the player's own inventory below it is left out. */
@@ -167,7 +214,6 @@ public final class CalcExport {
     /** Written on a thread of its own: the file can be a few hundred kilobytes, and the game must not wait for the disk. */
     private static void save(Minecraft client) {
         dirty = false;
-        export.player = client.getUser() == null ? "" : client.getUser().getName();
         export.written = System.currentTimeMillis();
         String json = gson().toJson(export);
         Thread writer = new Thread(() -> {
@@ -191,7 +237,11 @@ public final class CalcExport {
         if (Files.isRegularFile(file)) {
             try {
                 Export old = gson().fromJson(Files.readString(file, StandardCharsets.UTF_8), Export.class);
-                if (old != null && old.screens != null) return old;
+                if (old != null && old.screens != null) {
+                    if (old.player == null) old.player = "";
+                    if (old.profile == null) old.profile = "";
+                    return old;
+                }
             } catch (IOException | JsonSyntaxException e) {
                 LOGGER.warn("[ShokiMod] Could not read {}, starting a new one: {}", file, e.toString());
             }

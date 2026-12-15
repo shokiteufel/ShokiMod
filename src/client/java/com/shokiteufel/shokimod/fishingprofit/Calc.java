@@ -1,0 +1,593 @@
+package com.shokiteufel.shokimod.fishingprofit;
+
+import com.shokiteufel.shokimod.fishingprofit.GameData.Creature;
+import com.shokiteufel.shokimod.fishingprofit.GameData.Drop;
+import com.shokiteufel.shokimod.fishingprofit.GameData.Treasure;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.ToDoubleFunction;
+
+/**
+ * What an hour of fishing brings at every spot: which creatures come how often, what they drop with the player's Magic Find, and what that is worth.
+ * One instance holds one set of values and never changes it, so it may run beside the game.
+ */
+public final class Calc {
+
+    public static final String NONE = "None";
+    /** Precursor Drone with the Contraband mod: every catch of a sea creature has a chance for a treasure on top */
+    public static final String DRONE = "Drone (Contraband)";
+    public static final String DOLPHIN = "Dolphin (Mythic)";
+    public static final List<String> HOOKS = List.of(NONE, "Common Hook", "Uncommon Hook", "Rare Hook", "Epic Hook", "Puddle Jumper Hook", "Spooky Hook", "Hotspot Hook");
+    public static final List<String> BAITS = List.of(NONE, "Common Bait", "Uncommon Bait", "Rare Bait", "Epic Bait", "Legendary Bait", "Mythic Bait", "Whale Bait",
+            "Spooky Bait", "Shark Bait", "Hotspot Bait", "Carrot Bait", "Worm Bait");
+    public static final List<String> PETS = List.of(NONE, "Bat (Mythic)", "Megalodon (Legendary)", "Hermit Crab (Mythic)", "Baby Yeti (Legendary)", "Baby Yeti (Mythic)", DRONE, DOLPHIN);
+    public static final List<String> BAIT_ACCESSORIES = List.of(NONE, "Bait Talisman", "Bait Ring", "Bait Artifact");
+    private static final double[] BAIT_ACCESSORY_VALUE = {0, 2.5, 5, 10};
+
+    private static final double CONTRABAND_CHANCE = 0.10;
+    private static final List<String> NEVER_SHARED = List.of("Puddle Jumper", "Reindrake");
+    private static final List<String> FORTUNE_TYPES = List.of("Magmatic", "Frozen", "Animal", "Arthropod", "Subterranean", "Undead", "Aquatic",
+            "Critter", "Woodland", "Arcane", "Elusive", "Cubic", "Airborne", "Construct", "Mythological");
+
+    /** A place to fish: the creature pools that count there, and creatures found nowhere else */
+    public record Spot(String name, boolean lava, List<String> pools, List<String> extras, boolean fishingIsland, boolean foragingIsland) {
+
+        boolean hollows() {
+            return name.startsWith("Crystal Hollows");
+        }
+
+        boolean dwarven() {
+            return name.startsWith("Dwarven");
+        }
+
+        public boolean mining() {
+            return hollows() || dwarven();
+        }
+
+        public boolean combat() {
+            return lava && pools.contains("Crimson Isle");
+        }
+
+        boolean canHotspot() {
+            return !lava || pools.contains("Crimson Isle");
+        }
+    }
+
+    public static final List<Spot> SPOTS = List.of(
+            water("Water (normal islands)", "Basic"),
+            water("Hub", "Hub"),
+            new Spot("Backwater Bayou", false, List.of("Bayou"), List.of(), true, false),
+            new Spot("Lotus Atoll", false, List.of("Lotus"), List.of(), true, false),
+            new Spot("Moonglade Marsh (water)", false, List.of("Moonglade Marsh"), List.of(), false, true),
+            new Spot("Torrhus Canyon", false, List.of("Torrhus Canyon"), List.of(), false, true),
+            water("Jerry's Workshop", "Winter"),
+            water("Dwarven Mines (Quarry)", "Basic", "Mithril Grubber", "Medium Mithril Grubber", "Large Mithril Grubber", "Bloated Mithril Grubber"),
+            water("Oasis", "Basic", "Oasis Sheep", "Oasis Rabbit"),
+            water("Crystal Hollows: Goblin Holdout", "Basic", "Water Worm", "Poisoned Water Worm"),
+            water("Crystal Hollows: Mithril/Jungle", "Basic", "Abyssal Miner"),
+            new Spot("Crimson Isle (lava)", true, List.of("Crimson Isle"), List.of(), false, false),
+            new Spot("Plhlegblast Pool (lava)", true, List.of("Crimson Isle"), List.of("Plhlegblast"), false, false),
+            new Spot("Moonglade Marsh (lava)", true, List.of("Moonglade Marsh"), List.of(), false, true),
+            new Spot("Crystal Hollows: Magma Fields", true, List.of(), List.of("Lava Blaze", "Lava Pigman"), false, false),
+            new Spot("Crystal Hollows: Precursor (lava)", true, List.of(), List.of("Flaming Worm"), false, false));
+
+    private static Spot water(String name, String pool, String... extras) {
+        return new Spot(name, false, List.of(pool), List.of(extras), false, false);
+    }
+
+    /** The exchangeable part of the gear, which the search for the best one goes through */
+    public record Rig(String hook, String bait, String pet) {
+    }
+
+    /** Everything the calculation needs to know about the player, already decided between "read from the game" and "typed in" */
+    public static final class Settings {
+        public double hooks = 1000;
+        public double doubleHook;
+        /** Base values: Bestiary, shards and Bobbin' Time are added per creature */
+        public double magicFind = 100;
+        public double tracking;
+        public double huntingFortune;
+        public double charm;
+        /** What Bobbin' Time adds to Magic Find and Tracking on sea creatures, all bobbers together */
+        public double bobbin;
+        public Rig rig = new Rig(NONE, NONE, NONE);
+        public boolean squidHat, sharkScale, drakePiper, spookySavant, sharkSonar, hotspotTonic;
+        /** A Chumcap Bucket of one's own, which also brings the Agarimoo */
+        public boolean ownBucket;
+        public double buckets;
+        public String baitAccessory = NONE;
+        public double caster;
+        public boolean stingySinker, pufferfishMask;
+        public boolean baitCost = true;
+        public boolean mfOnDyes;
+        public boolean spooky, shark, hotspot;
+        /** Others sharing their loot, 0 to 5; they count with the player's own values */
+        public int mates;
+        public double lootShare = 20;
+        public String shareFrom = "COMMON";
+        /** The best gear is the one with the most dyes instead of the most coins */
+        public boolean forDyes;
+    }
+
+    public static final class ItemRow {
+        public final String id;
+        public final String name;
+        public double own;
+        public double shared;
+
+        ItemRow(String id, String name) {
+            this.id = id;
+            this.name = name;
+        }
+
+        public double amount() {
+            return own + shared;
+        }
+    }
+
+    public static final class CreatureRow {
+        public final Creature creature;
+        public double chance;
+        public double own;
+        public double shared;
+        public double magicFind;
+        public double coins;
+        final Map<String, Double> drops = new HashMap<>();
+
+        CreatureRow(Creature creature) {
+            this.creature = creature;
+        }
+    }
+
+    public static final class Result {
+        public final Spot spot;
+        public final Rig rig;
+        public final Map<String, ItemRow> items = new LinkedHashMap<>();
+        public final Map<String, CreatureRow> creatures = new LinkedHashMap<>();
+        public double ownCoins;
+        public double sharedCoins;
+        public double baitCost;
+
+        Result(Spot spot, Rig rig) {
+            this.spot = spot;
+            this.rig = rig;
+        }
+
+        public double total() {
+            return ownCoins + sharedCoins - baitCost;
+        }
+
+        /** Dyes of any kind per hour */
+        public double dyes() {
+            double sum = 0;
+            for (ItemRow row : items.values()) {
+                if (row.id.startsWith("DYE_")) sum += row.amount();
+            }
+            return sum;
+        }
+
+        private void add(String id, String name, double amount, boolean shared) {
+            ItemRow row = items.computeIfAbsent(id, key -> new ItemRow(key, name));
+            if (shared) row.shared += amount;
+            else row.own += amount;
+        }
+    }
+
+    /** One spot with the gear worn now and with the best hook, bait and pet for it */
+    public record SpotRow(Result worn, Result best) {
+    }
+
+    private final GameData data;
+    private final Profile profile;
+    private final Settings s;
+    private final ToDoubleFunction<String> price;
+    private final ToDoubleFunction<String> cost;
+
+    public Calc(GameData data, Profile profile, Settings settings, ToDoubleFunction<String> price, ToDoubleFunction<String> cost) {
+        this.data = data;
+        this.profile = profile;
+        this.s = settings;
+        this.price = price;
+        this.cost = cost;
+    }
+
+    // ------------------------------------------------------------------ levels
+
+    /** Level of an attribute, 0 to 10. What nobody has read counts as maxed */
+    int level(String attribute) {
+        return level(profile, attribute);
+    }
+
+    static int level(Profile profile, String attribute) {
+        int level = profile.levelOf(attribute);
+        return level < 0 ? 10 : level;
+    }
+
+    /** Bestiary tier of a creature; one that was never read counts as maxed */
+    int tier(Creature c) {
+        Integer tier = profile.bestiary.get(Profile.key(c.label()));
+        return tier == null ? c.maxTier : Math.clamp(tier, 0, c.maxTier);
+    }
+
+    /** The shard that gives Magic Find on a mob type */
+    private static String fortuneOf(String type) {
+        return type.equals("Magmatic") ? "Blazing Fortune" : type.equals("Airborne") ? "Flying Fortune" : type + " Fortune";
+    }
+
+    /** Echo of Tracking makes tracker shards up to 20 percent stronger, Echo of Echoes that up to 50 percent stronger: 1.3 at most */
+    static double trackerEcho(Profile profile) {
+        return 1 + 0.02 * level(profile, "Echo of Tracking") * (1 + 0.05 * level(profile, "Echo of Echoes"));
+    }
+
+    /** Magic Find of the shards that stand in the stat menu of a place */
+    static double menuShards(Profile profile, boolean fishing, boolean foraging) {
+        return 0.5 * (level(profile, "Magic Find") + (fishing ? level(profile, "Fisher's Fortune") : 0) + (foraging ? level(profile, "Forager's Fortune") : 0));
+    }
+
+    /** Tracking of the shards that stand in the stat menu of a place */
+    static double menuTrackers(Profile profile, boolean fishing, boolean foraging, boolean mining, boolean combat) {
+        int levels = level(profile, "Tracking");
+        if (fishing) levels += level(profile, "Underwater Tracker");
+        if (foraging) levels += level(profile, "Foraging Tracker");
+        if (mining) levels += level(profile, "Cavernous Tracker");
+        if (combat) levels += level(profile, "Battle Tracker");
+        return levels * 0.5 * trackerEcho(profile);
+    }
+
+    // ------------------------------------------------------------------ stats on one creature
+
+    public double magicFind(Creature c, Spot spot, Rig rig) {
+        double shards = menuShards(profile, spot.fishingIsland, spot.foragingIsland);
+        for (String type : FORTUNE_TYPES) {
+            if (c.is(type)) shards += 0.5 * level(fortuneOf(type));
+        }
+        // Level 100 pets on their own kind
+        double pet = rig.pet.startsWith("Baby Yeti") && c.pool.equals("Winter") || rig.pet.startsWith("Megalodon") && c.pool.equals("Shark") ? 10 : 0;
+        return Math.min(500, s.magicFind + 3 * tier(c) + shards + s.bobbin + pet);
+    }
+
+    public double tracking(Creature c, Spot spot, Rig rig) {
+        double single = switch (c.name) {
+            case "Titanoboa" -> level("Titanoboa Tracker");
+            case "Yeti" -> level("Yeti Tracker");
+            case "Wiki Tiki" -> level("Tiki Tracker");
+            default -> 0;
+        };
+        // The mythic Baby Yeti tracks in Jerry's Workshop
+        double pet = rig.pet.equals("Baby Yeti (Mythic)") && spot.pools.contains("Winter") ? 10 : 0;
+        return s.tracking + menuTrackers(profile, spot.fishingIsland, spot.foragingIsland, spot.mining(), spot.combat())
+                + single * 0.5 * trackerEcho(profile) + s.bobbin + pet;
+    }
+
+    /** Decent, Good, Great and Excellent Karma: Hunting Fortune on shards of one rarity, not part of the stat in the menu */
+    private double karma(Creature c) {
+        return switch (c.shardRarity) {
+            case "COMMON" -> 2 * level("Decent Karma");
+            case "UNCOMMON" -> 2 * level("Good Karma");
+            case "RARE" -> level("Great Karma");
+            case "EPIC" -> level("Excellent Karma");
+            default -> 0;
+        };
+    }
+
+    /** Chance in percent that a bait is not used up; every source adds up, 81 at most */
+    public double baitSaved(Rig rig) {
+        double saved = level("Fisherman");
+        saved += BAIT_ACCESSORY_VALUE[Math.max(0, BAIT_ACCESSORIES.indexOf(s.baitAccessory))];
+        saved += 5 * Math.clamp(Math.floor(s.caster), 0, 6);
+        if (s.stingySinker) saved += 10;
+        if (s.pufferfishMask) saved += 1;
+        if (rig.pet.equals(DOLPHIN)) saved += 20;
+        return Math.min(81, saved);
+    }
+
+    // ------------------------------------------------------------------ what comes
+
+    private double weight(Creature c, Spot spot, Rig rig, double base) {
+        double w = base;
+        if (c.is("Elusive")) w *= 1 + (tracking(c, spot, rig) + baitTracking(rig.bait, c)) / 100;
+        String rarity = Sources.capital(c.rarity);
+        if (s.drakePiper && c.name.equals("Reindrake")) w *= 1.1;
+        if (rig.hook.equals("Puddle Jumper Hook") && c.name.equals("Puddle Jumper")) w *= 5;
+        if (rig.hook.equals(rarity + " Hook")) w *= 1.25;
+        if (s.squidHat && (c.name.equals("Squid") || c.name.equals("Inkling"))) w *= 2;
+        // Legendary and Mythic Bait work through Tracking instead
+        if (rig.bait.equals(rarity + " Bait") && !c.rarity.equals("LEGENDARY") && !c.rarity.equals("MYTHIC")) w *= 1.25;
+        return w;
+    }
+
+    /** Tracking only ever counts for Elusive creatures: Whale Bait for all of them, the Legendary and Mythic Bait for their rarity */
+    private static double baitTracking(String bait, Creature c) {
+        return bait.equals("Whale Bait") || bait.equals("Legendary Bait") && c.rarity.equals("LEGENDARY") || bait.equals("Mythic Bait") && c.rarity.equals("MYTHIC") ? 25 : 0;
+    }
+
+    /** The weighted table of one pool set, including the creatures with a fixed chance */
+    private Map<Creature, Double> table(List<Creature> list, Spot spot, Rig rig) {
+        Map<Creature, Double> table = new LinkedHashMap<>();
+        Map<Creature, Double> fixed = new LinkedHashMap<>();
+        double sum = 0, fixedSum = 0;
+        for (Creature c : list) {
+            if (c.fixedChance > 0) {
+                if (!c.needs.isEmpty() && !(c.needs.equals("CARROT") && rig.bait.equals("Carrot Bait"))) continue;
+                double chance = c.fixedChance + (c.name.equals("Plhlegblast") && s.squidHat ? 0.001 : 0);
+                fixed.put(c, chance);
+                fixedSum += chance;
+            } else {
+                table.put(c, c.weight);
+                sum += c.weight;
+            }
+        }
+        for (Map.Entry<Creature, Double> f : fixed.entrySet()) table.put(f.getKey(), sum > 0 ? f.getValue() / (1 - fixedSum) * sum : f.getValue());
+        double total = 0;
+        for (Map.Entry<Creature, Double> e : table.entrySet()) {
+            e.setValue(weight(e.getKey(), spot, rig, e.getValue()));
+            total += e.getValue();
+        }
+        for (Map.Entry<Creature, Double> e : table.entrySet()) e.setValue(e.getValue() / total);
+        return table;
+    }
+
+    /** Chance per catch for every creature: the spot's own table, partly replaced by event and hotspot creatures */
+    public Map<Creature, Double> chances(Spot spot, Rig rig) {
+        List<Creature> normal = new ArrayList<>();
+        for (Creature c : data.creatures) {
+            boolean here = c.lava == spot.lava && (spot.pools.contains(c.pool) || spot.extras.contains(c.name));
+            // Carrot King comes in any water
+            if (here || !spot.lava && c.name.equals("Carrot King")) normal.add(c);
+        }
+        // Worm Bait: in the Crystal Hollows only worms bite
+        if (rig.bait.equals("Worm Bait") && spot.hollows() && normal.stream().anyMatch(c -> c.name.endsWith("Worm"))) {
+            normal.removeIf(c -> !c.name.endsWith("Worm"));
+        }
+
+        List<String> pools = new ArrayList<>();
+        List<Double> odds = new ArrayList<>();
+        if (s.spooky && !spot.lava) {
+            pools.add("Spooky");
+            odds.add(Math.min(0.75, 0.15 + (s.spookySavant ? 0.05 : 0) + (rig.bait.equals("Spooky Bait") ? 0.15 : 0)
+                    + (rig.hook.equals("Spooky Hook") ? 0.2 : 0) + (rig.pet.equals("Bat (Mythic)") ? 0.2 : 0)));
+        }
+        if (s.shark && !spot.lava) {
+            pools.add("Shark");
+            odds.add(Math.min(0.8, 0.15 + (s.sharkSonar ? 0.05 : 0) + (rig.bait.equals("Shark Bait") ? 0.2 : 0)
+                    + (rig.pet.equals("Megalodon (Legendary)") ? 0.2 : 0) + (s.sharkScale ? 0.2 : 0)));
+        }
+        if (s.hotspot && spot.canHotspot()) {
+            pools.add("Hotspot");
+            odds.add(Math.min(0.85, 0.15 + (s.hotspotTonic ? 0.1 : 0) + (rig.hook.equals("Hotspot Hook") ? 0.2 : 0)
+                    + (rig.bait.equals("Hotspot Bait") ? 0.2 : 0) + (rig.pet.equals("Hermit Crab (Mythic)") ? 0.2 : 0)));
+        }
+
+        // Every category rolls on its own; if several succeed, one of them is picked at random
+        double[] share = new double[pools.size()];
+        double none = 0;
+        for (int mask = 0; mask < 1 << pools.size(); mask++) {
+            double p = 1;
+            for (int i = 0; i < pools.size(); i++) p *= (mask & 1 << i) != 0 ? odds.get(i) : 1 - odds.get(i);
+            int hits = Integer.bitCount(mask);
+            if (hits == 0) none += p;
+            for (int i = 0; i < pools.size(); i++) {
+                if ((mask & 1 << i) != 0) share[i] += p / hits;
+            }
+        }
+
+        Map<Creature, Double> result = new LinkedHashMap<>();
+        double left = none;
+        table(normal, spot, rig).forEach((c, p) -> result.merge(c, p * left, Double::sum));
+        for (int i = 0; i < pools.size(); i++) {
+            String pool = pools.get(i);
+            double part = share[i];
+            List<Creature> list = data.creatures.stream().filter(c -> c.pool.equals(pool) && c.lava == spot.lava).toList();
+            table(list, spot, rig).forEach((c, p) -> result.merge(c, p * part, Double::sum));
+        }
+        // The Agarimoo rolls after everything else and only for the owner of the placed bucket
+        Creature agarimoo = data.creature("Agarimoo");
+        if (s.ownBucket && !spot.lava && !rig.bait.equals("Worm Bait") && agarimoo != null) {
+            result.replaceAll((c, p) -> p * (1 - agarimoo.fixedChance));
+            result.merge(agarimoo, agarimoo.fixedChance, Double::sum);
+        }
+        return result;
+    }
+
+    // ------------------------------------------------------------------ an hour
+
+    /** Creatures per hour: every catch is one, a double hook brings a second */
+    private double perHour() {
+        return s.hooks * (1 + Math.min(100, s.doubleHook) / 100);
+    }
+
+    public Result run(Spot spot, Rig rig) {
+        Result result = new Result(spot, rig);
+        Map<Creature, Double> chances = chances(spot, rig);
+        addKills(result, chances, 1, false);
+        // Every sea creature killed near placed Chumcap Buckets drops one Chum per bucket, up to four; Bucket Lover gives 5 percent per level for an extra one
+        double buckets = Math.min(4, Math.max(Math.floor(s.buckets), s.ownBucket ? 1 : 0));
+        if (buckets > 0 && !spot.lava) result.add("CHUM", "Chum", perHour() * buckets * (1 + 0.05 * level("Bucket Lover")), false);
+        if (rig.pet.equals(DRONE)) addTreasure(result, spot, s.hooks * CONTRABAND_CHANCE);
+        if (s.mates > 0) {
+            int from = GameData.RARITIES.indexOf(s.shareFrom);
+            Map<Creature, Double> shared = new LinkedHashMap<>();
+            chances.forEach((c, p) -> {
+                // The others keep some creatures to themselves
+                if (GameData.RARITIES.indexOf(c.rarity) >= from && !NEVER_SHARED.contains(c.name)) shared.put(c, p);
+            });
+            addKills(result, shared, s.mates, true);
+        }
+        for (ItemRow row : result.items.values()) {
+            double each = price.applyAsDouble(row.id);
+            result.ownCoins += row.own * each;
+            result.sharedCoins += row.shared * each;
+        }
+        for (CreatureRow row : result.creatures.values()) {
+            row.drops.forEach((id, amount) -> row.coins += amount * price.applyAsDouble(id));
+        }
+        // A bait is used up by every catch; a double hook takes no second one
+        if (s.baitCost && !rig.bait.equals(NONE)) result.baitCost = s.hooks * (1 - baitSaved(rig) / 100) * cost.applyAsDouble(baitId(rig.bait));
+        return result;
+    }
+
+    private void addKills(Result result, Map<Creature, Double> chances, int anglers, boolean shared) {
+        // Loot share: one's own chances, cut to the loot share factor
+        double factor = shared ? s.lootShare / 100 : 1;
+        for (Map.Entry<Creature, Double> entry : chances.entrySet()) {
+            Creature c = entry.getKey();
+            // A Puddle Jumper never comes as a double hook
+            double kills = entry.getValue() * anglers * (c.name.equals("Puddle Jumper") ? s.hooks : perHour());
+            CreatureRow row = result.creatures.computeIfAbsent(c.name, name -> new CreatureRow(c));
+            if (shared) {
+                row.shared += kills;
+            } else {
+                row.own += kills;
+                row.chance = entry.getValue();
+            }
+            row.magicFind = magicFind(c, result.spot, result.rig);
+            for (Drop d : c.drops) {
+                boolean mf = !d.noMf && (!d.dye || s.mfOnDyes);
+                // Above 100 percent the whole part is guaranteed, so the expected amount stays linear
+                double expected = kills * d.count * d.chance * (mf ? 1 + row.magicFind / 100 : 1) * factor;
+                result.add(d.id, d.item, expected, shared);
+                row.drops.merge(d.id, expected, Double::sum);
+            }
+            if (c.shard.isEmpty()) continue;
+            double charm = c.elusive ? 1 : Math.min(100, s.charm) / 100;
+            // No loot share factor: every shared kill gives the full shard chance
+            double expected = kills * charm * (1 + (s.huntingFortune + karma(c)) / 100);
+            if (expected <= 0) continue;
+            result.add(c.shard, shardName(c), expected, shared);
+            row.drops.merge(c.shard, expected, Double::sum);
+        }
+    }
+
+    // ------------------------------------------------------------------ treasure
+
+    /** Which treasure table a spot uses; none is known for the lava of Galatea */
+    static String treasurePool(Spot spot) {
+        if (spot.lava) return spot.pools.contains("Crimson Isle") ? "Crimson Isle" : spot.foragingIsland ? "" : "Lava";
+        return switch (spot.pools.get(0)) {
+            case "Hub" -> "Hub";
+            case "Bayou" -> "Backwater Bayou";
+            case "Lotus" -> "Lotus Atoll";
+            case "Moonglade Marsh" -> "Moonglade Marsh";
+            case "Torrhus Canyon" -> "Torrhus Canyon";
+            case "Winter" -> "Winter";
+            default -> "Water";
+        };
+    }
+
+    private static final String[] QUALITIES = {"good", "great", "outstanding"};
+    /** 89 / 10 / 1 percent; Great Treasure and Outstanding Treasure give 10 percent more of theirs */
+    private static final double[] QUALITY_SHARE = {0.879, 0.11, 0.011};
+    private static final double[] QUALITY_DYE = {1e-6, 1e-5, 1e-4};
+
+    /** Treasure catches with maxed attribute shards and nothing else that changes them */
+    private void addTreasure(Result result, Spot spot, double rolls) {
+        List<Treasure> table = data.treasure.get(treasurePool(spot));
+        if (table == null) return;
+        for (int q = 0; q < QUALITIES.length; q++) {
+            String quality = QUALITIES[q];
+            List<Treasure> pool = new ArrayList<>(table.stream().filter(t -> t.quality.equals(quality)).toList());
+            if (q == 0) {
+                // Star Bait, and one shard each for three places
+                pool.add(extra("Shinyfish Shard", 1));
+                if (spot.hollows()) pool.add(extra("Silentdepth Shard", 0.5));
+                if (spot.dwarven()) pool.add(extra("Abyssal Lanternfish Shard", 0.5));
+                if (spot.pools.contains("Crimson Isle")) pool.add(extra("Inferno Koi Shard", 0.5));
+            }
+            if (q == 1) pool.add(extra("Wet Book", 1));
+            double catches = rolls * QUALITY_SHARE[q];
+            // The Treasure Dye takes the place of a catch of any quality
+            result.add(data.extras.get("Treasure Dye"), "Treasure Dye", catches * QUALITY_DYE[q], false);
+            catches *= 1 - QUALITY_DYE[q];
+            if (q == 1 && spot.dwarven()) {
+                // Abandoned Quarry: every tenth great catch is a Speckled Teacup
+                result.add(data.extras.get("Speckled Teacup"), "Speckled Teacup", catches * 0.1, false);
+                catches *= 0.9;
+            }
+            double sum = 0;
+            for (Treasure t : pool) sum += treasureWeight(t);
+            for (Treasure t : pool) {
+                // Cheapstake: 10 percent more coins
+                result.add(t.id, t.item, catches * treasureWeight(t) / sum * t.count * (t.id.equals("COINS") ? 1.1 : 1), false);
+            }
+        }
+    }
+
+    /** Lucky Rod: treasure shards are 10 percent easier to find */
+    private static double treasureWeight(Treasure t) {
+        return t.weight * (t.id.startsWith("SHARD_") ? 1.1 : 1);
+    }
+
+    private Treasure extra(String name, double weight) {
+        return Treasure.of(name, data.extras.get(name), weight);
+    }
+
+    // ------------------------------------------------------------------ the best gear
+
+    /** False for gear that changes nothing at this spot right now, so the search can leave it out */
+    private boolean canMatter(String gear, Spot spot) {
+        if (gear.startsWith("Spooky") || gear.startsWith("Bat ")) return s.spooky && !spot.lava;
+        if (gear.startsWith("Shark") || gear.startsWith("Megalodon")) return s.shark && !spot.lava;
+        if (gear.startsWith("Hotspot") || gear.startsWith("Hermit Crab")) return s.hotspot && spot.canHotspot();
+        if (gear.startsWith("Baby Yeti")) return spot.pools.contains("Winter");
+        if (gear.equals("Worm Bait")) return spot.hollows();
+        if (gear.equals("Puddle Jumper Hook")) return spot.pools.contains("Lotus");
+        // Never suggested: it only pays through the rare Carrot King
+        return !gear.equals("Carrot Bait");
+    }
+
+    /** Only a real gain counts, so gear without effect stays off */
+    private boolean better(Result now, Result best) {
+        return best == null || (s.forDyes ? now.dyes() > best.dyes() * (1 + 1e-9) : now.total() > best.total() + 0.5);
+    }
+
+    /** Tries every hook with every bait and pet for one spot and returns what earns most */
+    public Result best(Spot spot) {
+        Result best = null;
+        for (String pet : PETS) {
+            if (!canMatter(pet, spot)) continue;
+            Result withPet = null;
+            for (String hook : HOOKS) {
+                if (!canMatter(hook, spot)) continue;
+                for (String bait : BAITS) {
+                    if (!canMatter(bait, spot)) continue;
+                    Result now = run(spot, new Rig(hook, bait, pet));
+                    if (better(now, withPet)) withPet = now;
+                }
+            }
+            if (withPet != null && better(withPet, best)) best = withPet;
+        }
+        return best;
+    }
+
+    /** Every spot under the events switched on, best first */
+    public List<SpotRow> compare() {
+        List<SpotRow> list = new ArrayList<>();
+        for (Spot spot : SPOTS) list.add(new SpotRow(run(spot, s.rig), best(spot)));
+        list.sort(Comparator.comparingDouble((SpotRow row) -> s.forDyes ? row.best.dyes() : row.best.total()).reversed());
+        return list;
+    }
+
+    // ------------------------------------------------------------------ names
+
+    /** The bazaar still knows two baits by their former names */
+    static String baitId(String bait) {
+        if (bait.equals("Epic Bait")) return "DARK_BAIT";
+        if (bait.equals("Legendary Bait")) return "LIGHT_BAIT";
+        return bait.toUpperCase(Locale.ROOT).replace(' ', '_');
+    }
+
+    /** The bazaar lists a few shards under another name than the creature's; that name is shown too */
+    public static String shardName(Creature c) {
+        String own = c.label().startsWith("The ") ? c.label().substring(4) : c.label();
+        StringBuilder listed = new StringBuilder();
+        for (String word : c.shard.replace("SHARD_", "").split("_")) listed.append(listed.isEmpty() ? "" : " ").append(Sources.capital(word));
+        if (listed.toString().replace(" ", "").equalsIgnoreCase(own.replace(" ", ""))) return own + " Shard";
+        return own + " Shard (= " + listed + ")";
+    }
+}

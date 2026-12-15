@@ -2815,7 +2815,7 @@ public class ModConfig extends Config {
 
         // A feature of its own, not one from the 26.3 move: not listed in Update263Scope and never paused by the 26.3 switch
         @Expose
-        @ConfigOption(name = "Export for the profit calculator", desc = "Copies what your stat, Bestiary and attribute menus show into config/shokimod/calc-export.json while you have them open. The Fishing Profit calculator reads that file, so you do not type your stats in. Nothing is sent anywhere.")
+        @ConfigOption(name = "Export for the profit calculator", desc = "Copies what your stat, Bestiary and attribute menus show into config/shokimod/calc-export.json while you have them open. The Fishing Profit calculator outside the game reads that file, so you do not type your stats in. /shoki fishingprofit does the same inside the game and does not need this switch. Nothing is sent anywhere.")
         @ConfigEditorBoolean
         public boolean calcExport = false;
 

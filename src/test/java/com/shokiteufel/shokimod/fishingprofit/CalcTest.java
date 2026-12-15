@@ -1,0 +1,144 @@
+package com.shokiteufel.shokimod.fishingprofit;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** The numbers with a comment "calculator" are what the Fishing Profit calculator outside the game gives for the same input */
+class CalcTest {
+
+    private static final GameData DATA = GameData.get();
+
+    /** A price that depends on nothing but the name, the same in both programs */
+    static double price(String id) {
+        double sum = 0;
+        for (char c : id.toCharArray()) sum += c;
+        return sum * sum / 10;
+    }
+
+    private static Calc calc(Calc.Settings s) {
+        return new Calc(DATA, new Profile(), s, CalcTest::price, CalcTest::price);
+    }
+
+    private static Calc.Settings busy() {
+        Calc.Settings s = new Calc.Settings();
+        s.hooks = 1200;
+        s.doubleHook = 30;
+        s.magicFind = 100;
+        s.tracking = 32.5;
+        s.huntingFortune = 180;
+        s.charm = 5;
+        s.shareFrom = "RARE";
+        s.mfOnDyes = true;
+        s.baitAccessory = "Bait Artifact";
+        s.caster = 6;
+        s.rig = new Calc.Rig("Rare Hook", "Shark Bait", Calc.DOLPHIN);
+        s.spooky = s.shark = s.hotspot = true;
+        s.drakePiper = s.spookySavant = s.sharkSonar = s.sharkScale = true;
+        s.buckets = 4;
+        s.mates = 5;
+        return s;
+    }
+
+    @Test
+    void sameAsTheCalculator() {
+        Map<String, Calc.SpotRow> rows = new HashMap<>();
+        for (Calc.SpotRow row : calc(busy()).compare()) rows.put(row.worn().spot.name(), row);
+        assertEquals(Calc.SPOTS.size(), rows.size());
+        check(rows.get("Jerry's Workshop"), 1642561226.737, 1091694540.180, 0.012123, 20240141609.628, "Epic Hook/Epic Bait/Drone (Contraband)"); // calculator
+        check(rows.get("Moonglade Marsh (water)"), 2599801102.540, 1367150988.820, 0.008438, 17378567575.536, "Rare Hook/Rare Bait/Drone (Contraband)"); // calculator
+        check(rows.get("Hub"), 1245209976.537, 830584601.688, 0.008177, 2851365317.686, "Spooky Hook/Epic Bait/Bat (Mythic)"); // calculator
+        assertEquals(20793600, rows.get("Hub").worn().baitCost, 0.01); // calculator
+    }
+
+    private static void check(Calc.SpotRow row, double own, double shared, double dyes, double best, String gear) {
+        assertEquals(own, row.worn().ownCoins, 0.01);
+        assertEquals(shared, row.worn().sharedCoins, 0.01);
+        assertEquals(dyes, row.worn().dyes(), 1e-6);
+        assertEquals(best, row.best().total(), 0.01);
+        Calc.Rig rig = row.best().rig;
+        assertEquals(gear, rig.hook() + "/" + rig.bait() + "/" + rig.pet());
+    }
+
+    @Test
+    void chancesAddUp() {
+        Calc calc = calc(busy());
+        for (Calc.Spot spot : Calc.SPOTS) {
+            for (String bait : Calc.BAITS) {
+                double sum = calc.chances(spot, new Calc.Rig("Hotspot Hook", bait, "Bat (Mythic)")).values().stream().mapToDouble(p -> p).sum();
+                assertEquals(1, sum, 1e-9, spot.name() + " with " + bait);
+            }
+        }
+    }
+
+    @Test
+    void creaturesAndItemsTellTheSameStory() {
+        Calc.Result result = calc(busy()).run(Calc.SPOTS.get(2), new Calc.Rig(Calc.NONE, Calc.NONE, Calc.NONE));
+        double byCreature = result.creatures.values().stream().mapToDouble(row -> row.coins).sum();
+        // Chum drops near the bucket and belongs to no single creature
+        assertEquals(result.ownCoins + result.sharedCoins - result.items.get("CHUM").own * price("CHUM"), byCreature, 1);
+    }
+
+    @Test
+    void pricesOfOnesOwnWin() {
+        PriceList.Market market = new PriceList.Market() {
+            @Override
+            public double sellOrder(String id) {
+                return id.equals("CHUM") ? 200 : -1;
+            }
+
+            @Override
+            public double instantSell(String id) {
+                return id.equals("CHUM") ? 100 : -1;
+            }
+
+            @Override
+            public double lowestBin(String id) {
+                return id.startsWith("DYE_") ? 1000 : -1;
+            }
+        };
+        assertEquals(198, new PriceList(DATA, market, PriceList.SELL_ORDER, 1, Map.of()).value("CHUM"), 1e-9);
+        assertEquals(99, new PriceList(DATA, market, PriceList.INSTANT, 1, Map.of()).value("CHUM"), 1e-9);
+        assertEquals(200, new PriceList(DATA, market, PriceList.INSTANT, 1, Map.of()).cost("CHUM"), 1e-9);
+        PriceList own = new PriceList(DATA, market, PriceList.SELL_ORDER, 1, Map.of("CHUM", 5.0));
+        assertEquals(5, own.value("CHUM"), 1e-9);
+        assertEquals(1, own.value("COINS"), 1e-9);
+        String dye = PriceList.names(DATA).keySet().stream().filter(id -> id.startsWith("DYE_")).findFirst().orElseThrow();
+        assertEquals("BIN", own.marketOf(dye).source());
+        assertTrue(new PriceList(DATA, market, PriceList.NPC, 1, Map.of()).value(dye) < 990);
+    }
+
+    @Test
+    void inputs() {
+        Inputs inputs = new Inputs(new HashMap<>());
+        assertEquals(Inputs.Origin.STANDARD, inputs.origin(Input.HOOKS));
+        inputs.read(Map.of(Input.HOOKS, "900"));
+        assertEquals(900, inputs.number(Input.HOOKS));
+        assertTrue(inputs.set(Input.HOOKS, "1.2k"));
+        assertEquals(Inputs.Origin.OWN, inputs.origin(Input.HOOKS));
+        assertEquals(1200, inputs.settings().hooks);
+        assertEquals(false, inputs.set(Input.HOOKS, "many"));
+        assertEquals(false, inputs.set(Input.BAIT, "Bread"));
+        inputs.clear(Input.HOOKS);
+        assertEquals(900, inputs.number(Input.HOOKS));
+        assertEquals("1200", Inputs.plain(1200));
+        assertEquals("12.5", Inputs.plain(12.50));
+    }
+
+    @Test
+    void guideCountsOnlyWhatIsMissing() {
+        Profile profile = new Profile();
+        profile.attributes.put("magic find", 9);
+        Calc calc = new Calc(DATA, profile, new Calc.Settings(), CalcTest::price, CalcTest::price);
+        List<Guide.Row> rows = Guide.rows(calc, profile, Calc.SPOTS.get(0), new Calc.Rig(Calc.NONE, Calc.NONE, Calc.NONE));
+        Guide.Row shard = rows.stream().filter(row -> row.source().equals("Cinderbat Shard")).findFirst().orElseThrow();
+        assertEquals(5, shard.count());
+        assertEquals("level 9, 5 to go", shard.amount());
+        assertTrue(rows.stream().anyMatch(row -> !row.known()));
+    }
+}

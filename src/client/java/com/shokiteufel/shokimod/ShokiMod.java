@@ -54,6 +54,7 @@ public class ShokiMod implements ClientModInitializer {
     private static boolean openShardProfitNextTick = false;
     private static boolean openCraftProfitNextTick = false;
     private static boolean openFlipProfitNextTick = false;
+    private static boolean openFishingProfitNextTick = false;
     private static boolean openSeaCreaturesNextTick = false;
     private static boolean openCocoonsNextTick = false;
     private static boolean openEffectsNextTick = false;
@@ -206,6 +207,7 @@ public class ShokiMod implements ClientModInitializer {
         HotspotTracker.register();
         com.shokiteufel.shokimod.scanner.DyeRotation.init();
         NestTracker.register();
+        com.shokiteufel.shokimod.handler.FishingProfitReader.register();
         ContestState.register();
         SessionManager.register();
 
@@ -237,6 +239,10 @@ public class ShokiMod implements ClientModInitializer {
             if (openCraftProfitNextTick) {
                 openCraftProfitNextTick = false;
                 client.setScreenAndShow(new com.shokiteufel.shokimod.gui.CraftProfitScreen(null));
+            }
+            if (openFishingProfitNextTick) {
+                openFishingProfitNextTick = false;
+                client.setScreenAndShow(new com.shokiteufel.shokimod.gui.FishingProfitScreen(""));
             }
             if (openFlipProfitNextTick) {
                 openFlipProfitNextTick = false;
@@ -402,6 +408,12 @@ public class ShokiMod implements ClientModInitializer {
                         .then(ClientCommands.literal("craftprofit").executes(context -> {
                             com.shokiteufel.shokimod.util.CraftProfitData.prefetch();
                             openCraftProfitNextTick = true;
+                            return 1;
+                        }))
+                        // /shoki fishingprofit -> what an hour of fishing brings at every spot,
+                        // with the player's own stats
+                        .then(ClientCommands.literal("fishingprofit").executes(context -> {
+                            openFishingProfitNextTick = true;
                             return 1;
                         }))
                         // /shoki flipprofit -> what the Bazaar leaves between buy order and

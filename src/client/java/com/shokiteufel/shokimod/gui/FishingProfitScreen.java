@@ -1,0 +1,134 @@
+package com.shokiteufel.shokimod.gui;
+
+import com.shokiteufel.shokimod.fishingprofit.FishingProfit;
+import com.shokiteufel.shokimod.fishingprofit.View;
+import com.shokiteufel.shokimod.handler.FishingProfitReader;
+import com.shokiteufel.shokimod.util.ModSound;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+
+import java.util.List;
+
+/**
+ * The window of {@code /shoki fishingprofit}: what an hour of fishing brings at every spot, with the player's own stats.
+ *
+ * <p>The pages themselves are drawn by {@link View}, which knows nothing of the game; this class only lends it a place on the screen, the mouse and the keyboard.
+ */
+public class FishingProfitScreen extends Screen {
+
+    private static final int WIDEST = 680, HIGHEST = 440, MARGIN = 6;
+
+    private final FishingProfit state;
+    private final View view;
+
+    /** @param note a line to show at the bottom, empty for none */
+    public FishingProfitScreen(String note) {
+        super(Component.literal("Fishing Profit"));
+        state = FishingProfit.get(FishingProfitReader.WORLD);
+        view = new View(state, new View.Host() {
+            @Override
+            public void read(View.Menu menu) {
+                FishingProfitReader.start(menu);
+            }
+
+            @Override
+            public void close() {
+                onClose();
+            }
+        });
+        view.note(note);
+    }
+
+    private int wide() {
+        return Math.min(WIDEST, width - 2 * MARGIN);
+    }
+
+    private int high() {
+        return Math.min(HIGHEST, height - 2 * MARGIN);
+    }
+
+    private int left() {
+        return (width - wide()) / 2;
+    }
+
+    private int top() {
+        return (height - high()) / 2;
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        state.refresh(System.currentTimeMillis());
+        List<String> tip = view.frame(new GameCanvas(graphics, font, left(), top()), mouseX - left(), mouseY - top(), wide(), high());
+        if (!tip.isEmpty()) graphics.setComponentTooltipForNextFrame(font, tip.stream().<Component>map(Component::literal).toList(), mouseX, mouseY);
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (view.mouse(event.x() - left(), event.y() - top(), event.button())) {
+            ModSound.playUi(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f, 0.25f);
+            return true;
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+        return view.scroll(mouseX - left(), mouseY - top(), vertical) || super.mouseScrolled(mouseX, mouseY, horizontal, vertical);
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        return view.press(event.key()) || super.keyPressed(event);
+    }
+
+    @Override
+    public boolean charTyped(CharacterEvent event) {
+        return view.write(event.codepointAsString()) || super.charTyped(event);
+    }
+
+    @Override
+    public void removed() {
+        view.leave();
+        super.removed();
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    /** Draws at the place of the window; the view itself starts at 0, 0 */
+    private record GameCanvas(GuiGraphicsExtractor graphics, Font font, int x, int y) implements View.Painter {
+        @Override
+        public void fill(int x1, int y1, int x2, int y2, int colour) {
+            graphics.fill(x + x1, y + y1, x + x2, y + y2, colour);
+        }
+
+        @Override
+        public void text(String text, int atX, int atY, int colour) {
+            graphics.text(font, text, x + atX, y + atY, colour, false);
+        }
+
+        @Override
+        public int width(String text) {
+            return font.width(text);
+        }
+
+        @Override
+        public void clip(int x1, int y1, int x2, int y2) {
+            graphics.enableScissor(x + x1, y + y1, x + x2, y + y2);
+        }
+
+        @Override
+        public void unclip() {
+            graphics.disableScissor();
+        }
+    }
+}

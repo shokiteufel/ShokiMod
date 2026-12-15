@@ -1,0 +1,312 @@
+package com.shokiteufel.shokimod.fishingprofit;
+
+import com.shokiteufel.shokimod.scanner.CalcExport;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * What the player's own menus say, read from the slots {@link CalcExport} wrote down: stats, worn gear, attribute levels, Bestiary tiers and accessories.
+ * Nothing here asks the game; the same menus always give the same profile.
+ */
+public final class Profile {
+
+    /** One block of the stat menu ("Fishing Stats") with its values as shown ("100.8%") */
+    public record StatGroup(String title, List<String> names, List<String> values) {
+    }
+
+    /** How much of a menu with several pages was read */
+    public record Pages(int read, int total, long time) {
+        public boolean complete() {
+            return total > 0 && read >= total;
+        }
+    }
+
+    /** Attribute and the shard it comes from; menus may list either name */
+    public static final List<String[]> SHARDS = List.of(new String[][] {
+            {"Tracking", "Dodo"}, {"Echo of Tracking", "Doomspiral"}, {"Echo of Echoes", "Tiamat"},
+            {"Underwater Tracker", "Nozzlenose"}, {"Foraging Tracker", "Fluffling"}, {"Cavernous Tracker", "Rockmite"},
+            {"Battle Tracker", "Badger"}, {"Titanoboa Tracker", "Water Snake"}, {"Yeti Tracker", "Shuddersquid"},
+            {"Tiki Tracker", "Sneaky Tiki"}, {"Magic Find", "Cinderbat"}, {"Fisher's Fortune", "Giant Isopod"},
+            {"Forager's Fortune", "Silkbreeze"}, {"Blazing Fortune", "Lava Flame"}, {"Frozen Fortune", "Billygoat"},
+            {"Animal Fortune", "Wild Hog"}, {"Arthropod Fortune", "Black Widow"}, {"Subterranean Fortune", "Chuckwalla"},
+            {"Undead Fortune", "Drowned"}, {"Aquatic Fortune", "Giant Water Bug"}, {"Critter Fortune", "Hewver"},
+            {"Woodland Fortune", "Hideonfloor"}, {"Arcane Fortune", "Hideonwall"}, {"Elusive Fortune", "Hideyho"},
+            {"Cubic Fortune", "Hivethief"}, {"Flying Fortune", "Parakeet"}, {"Construct Fortune", "Wiki Tiki"},
+            {"Mythological Fortune", "Minotaur"}, {"Decent Karma", "Newt"}, {"Good Karma", "Salamander"},
+            {"Great Karma", "Lizard King"}, {"Excellent Karma", "Leviathan"}, {"Hunter's Karma", "Megalith"},
+            {"Fisherman", "Inkling"}, {"Bucket Lover", "Coralot"}, {"Creature Fisher", "Bogged"},
+            {"Fishing Speed", "Water Hydra"}, {"Lake Fishing", "Tepid"}, {"Forest Fishing", "Verdant"},
+            {"Cave Fishing", "Cavernfish"}, {"Bayou Hook", "Titanoboa"}, {"Loch Hook", "Nessie"},
+            {"Crimson Hook", "Lord Jawbus"}, {"Trophy Hunter", "Fire Eel"}, {"Lotus Trophy", "Lotusfish"},
+            {"Treasure Fisher", "Ghost Crab"}, {"Bayou Treasure", "Cheeky Tiki"}, {"Echo of Hunter", "Sea Serpent"}
+    });
+
+    private static final Map<String, String> ATTRIBUTE_BY_NAME = new HashMap<>();
+
+    static {
+        for (String[] pair : SHARDS) ATTRIBUTE_BY_NAME.put(key(pair[1]), lower(pair[0]));
+        // An attribute's own name wins over a shard that is called the same
+        for (String[] pair : SHARDS) ATTRIBUTE_BY_NAME.put(key(pair[0]), lower(pair[0]));
+    }
+
+    private static final Pattern PAGE = Pattern.compile("^\\((\\d+)/(\\d+)\\)\\s*(.+)$");
+    private static final Pattern NUMERAL = Pattern.compile("^(.+?)\\s+([IVXLCDM]+)$");
+    private static final Pattern LEVEL_LINE = Pattern.compile("^(?:Level|Lvl|Tier)\\s*:?\\s*(\\d+|[IVXLCDM]+)\\b", Pattern.CASE_INSENSITIVE);
+    /** "Magic Find 215.3", "Tracking: 12", "Hunting Fortune +181", each with or without Hypixel's sign in front */
+    private static final Pattern STAT_LINE = Pattern.compile("^[^A-Za-z]*([A-Za-z][A-Za-z' ]*?)\\s*:?\\s+\\+?([\\d,]+(?:\\.\\d+)?)\\s*%?$");
+    private static final Pattern GROUP_LINE = Pattern.compile("^[^A-Za-z]*([A-Za-z][A-Za-z' ]*?)\\s+([\\d,]+(?:\\.\\d+)?\\s*%?)$");
+    /** Hunting Box: "Underwater Tracker X (Hunting)" */
+    private static final Pattern ABILITY_LINE = Pattern.compile("^([A-Z][A-Za-z' ]*?)(?: ([IVXLCDM]+))? \\([A-Za-z ]+\\)$");
+    /** Attribute Menu: an attribute switched off gives nothing */
+    private static final Pattern SWITCHED_OFF = Pattern.compile("^Enabled: No\\b.*", Pattern.CASE_INSENSITIVE);
+    /** Signs of Hypixel's own font; without its resource pack they are empty boxes */
+    private static final Pattern PRIVATE_SIGNS = Pattern.compile("[\\uE000-\\uF8FF]");
+
+    /** Stat name in lower case to value, from the stat menus */
+    public final Map<String, Double> stats = new HashMap<>();
+    /** Where the player stood and what they held when the stats were read: both change what the menu shows */
+    public String statsArea = "";
+    public String statsHeld = "";
+    public long statsTime;
+    /** Attribute name in lower case to level 0 to 10 */
+    public final Map<String, Integer> attributes = new HashMap<>();
+    /** Attributes the player switched off in the Attribute Menu, in lower case */
+    public final Set<String> switchedOff = new HashSet<>();
+    public Pages attributePages = new Pages(0, 0, 0L);
+    public Pages boxPages = new Pages(0, 0, 0L);
+    /** Bestiary entry in lower case to tier */
+    public final Map<String, Integer> bestiary = new HashMap<>();
+    public long bestiaryTime;
+    public final List<Gear> gear = new ArrayList<>();
+    public final Map<String, StatGroup> groups = new LinkedHashMap<>();
+    /** Names in the Accessory Bag */
+    public final Set<String> accessories = new HashSet<>();
+    public Pages accessoryPages = new Pages(0, 0, 0L);
+    /** Running effects and the bait in the hotbar, which no menu of these shows; filled in from outside. Null = not known */
+    public Set<String> effects;
+    public String bait = "";
+
+    public double stat(String name) {
+        Double value = stats.get(lower(name));
+        return value == null ? Double.NaN : value;
+    }
+
+    public Gear worn(String kind) {
+        for (Gear piece : gear) {
+            if (piece.kind.equals(kind)) return piece;
+        }
+        return null;
+    }
+
+    /**
+     * What the player has of an attribute, or -1 if nobody knows: only the complete Attribute Menu lists everything, the Hunting Box just the shards one owns,
+     * so a shard missing there (or on a page not opened yet) is unknown and not zero.
+     */
+    public int levelOf(String attribute) {
+        String name = lower(attribute);
+        if (switchedOff.contains(name)) return 0;
+        Integer level = attributes.get(name);
+        if (level != null) return Math.clamp(level, 0, 10);
+        return attributePages.complete() ? 0 : -1;
+    }
+
+    /** Reads the menus, the oldest first, so that the newest look at a value is the one that stays */
+    public static Profile of(CalcExport.Export export, GameData data) {
+        Profile profile = new Profile();
+        if (export == null || export.screens == null) return profile;
+        Set<String> creatures = new HashSet<>();
+        for (GameData.Creature c : data.creatures) creatures.add(key(c.label()));
+
+        List<Map.Entry<String, CalcExport.Screen>> screens = new ArrayList<>(export.screens.entrySet());
+        screens.sort(Comparator.comparingLong(e -> e.getValue().time));
+        for (Map.Entry<String, CalcExport.Screen> entry : screens) profile.read(entry.getKey(), entry.getValue(), creatures);
+        profile.attributePages = pages(export, "Attribute Menu");
+        profile.boxPages = pages(export, "Hunting Box");
+        profile.accessoryPages = pages(export, "Accessory Bag");
+        return profile;
+    }
+
+    private void read(String title, CalcExport.Screen screen, Set<String> creatures) {
+        String lower = lower(title);
+        boolean equipment = lower.contains("equipment");
+        boolean statMenu = lower.contains("stats") || lower.contains("skyblock menu");
+        boolean attributeMenu = lower.contains("attribute menu");
+        boolean attribute = attributeMenu || lower.contains("hunting box");
+        boolean bestiaryMenu = lower.contains("bestiary") || title.indexOf('➜') >= 0;
+        boolean bag = lower.contains("accessory bag");
+        if (equipment) gear.clear();
+        for (CalcExport.Entry slot : screen.slots) {
+            if (bag && !Gear.rarityOf(slot.lore).isEmpty()) accessories.add(readable(slot.name));
+            if (statMenu) readStats(equipment, slot, screen);
+            if (attribute && readAttribute(attributeMenu, slot)) continue;
+            if (bestiaryMenu) {
+                int level = levelIn(slot);
+                Matcher numeral = NUMERAL.matcher(slot.name);
+                String name = key(numeral.matches() ? numeral.group(1) : slot.name);
+                if (level >= 0 && creatures.contains(name)) {
+                    bestiary.put(name, level);
+                    bestiaryTime = Math.max(bestiaryTime, screen.time);
+                }
+            }
+        }
+    }
+
+    private void readStats(boolean equipment, CalcExport.Entry slot, CalcExport.Screen screen) {
+        // An item's own bonus ("Magic Find: +25") is not the player's stat
+        if (!Gear.rarityOf(slot.lore).isEmpty()) {
+            String kind = equipment ? Gear.SLOTS.get(slot.slot) : null;
+            if (kind != null) gear.add(new Gear(kind, readable(slot.name), slot.lore.stream().map(Profile::readable).toList()));
+            return;
+        }
+        if (slot.name.endsWith(" Stats")) {
+            String title = readable(slot.name.substring(0, slot.name.length() - " Stats".length()));
+            List<String> names = new ArrayList<>();
+            List<String> values = new ArrayList<>();
+            for (String line : slot.lore) {
+                Matcher m = GROUP_LINE.matcher(line.trim());
+                if (!m.matches()) continue;
+                names.add(m.group(1));
+                values.add(m.group(2));
+            }
+            if (!names.isEmpty()) {
+                groups.remove(title);
+                groups.put(title, new StatGroup(title, List.copyOf(names), List.copyOf(values)));
+            }
+        }
+        List<String> lines = new ArrayList<>(slot.lore);
+        lines.add(slot.name);
+        for (String line : lines) {
+            Matcher m = STAT_LINE.matcher(line.trim());
+            if (!m.matches()) continue;
+            String name = lower(m.group(1).trim());
+            stats.put(name, Double.parseDouble(m.group(2).replace(",", "")));
+            if (name.equals("magic find")) {
+                statsArea = screen.area == null ? "" : screen.area;
+                statsHeld = screen.held == null ? "" : readable(screen.held);
+                statsTime = screen.time;
+            }
+        }
+    }
+
+    /**
+     * The level of an attribute from a slot. The Hunting Box names the shard and writes the attribute into the description; the Attribute Menu names the attribute with its
+     * level ("Magic Find X"), without a numeral as long as it is not unlocked ("Syphon 1 shard to unlock!").
+     */
+    private boolean readAttribute(boolean attributeMenu, CalcExport.Entry slot) {
+        String known = null;
+        int level = 0;
+        for (String line : slot.lore) {
+            Matcher m = ABILITY_LINE.matcher(line.trim());
+            if (!m.matches()) continue;
+            known = ATTRIBUTE_BY_NAME.get(key(m.group(1)));
+            if (known == null) continue;
+            level = m.group(2) == null ? 0 : roman(m.group(2));
+            break;
+        }
+        if (known == null) {
+            Matcher numeral = NUMERAL.matcher(slot.name);
+            String name = key(numeral.matches() ? numeral.group(1) : slot.name);
+            known = ATTRIBUTE_BY_NAME.get(name.endsWith(" shard") ? name.substring(0, name.length() - " shard".length()) : name);
+            if (known == null) return false;
+            level = Math.max(0, levelIn(slot));
+        }
+        attributes.put(known, level);
+        if (attributeMenu) {
+            boolean off = false;
+            for (String line : slot.lore) off |= SWITCHED_OFF.matcher(line.trim()).matches();
+            if (off) switchedOff.add(known);
+            else switchedOff.remove(known);
+        }
+        return true;
+    }
+
+    /** "Squid XV": the level is the numeral behind the name, or a line of its own; -1 without either */
+    private static int levelIn(CalcExport.Entry slot) {
+        Matcher numeral = NUMERAL.matcher(slot.name);
+        if (numeral.matches()) return roman(numeral.group(2));
+        for (String line : slot.lore) {
+            Matcher m = LEVEL_LINE.matcher(line.trim());
+            if (!m.find()) continue;
+            String text = m.group(1);
+            return Character.isDigit(text.charAt(0)) ? Integer.parseInt(text) : roman(text);
+        }
+        return -1;
+    }
+
+    /** Which pages of a menu are there: "(2/5) Hunting Box" is one of five, a title without numbers is the only page */
+    public static Pages pages(CalcExport.Export export, String menu) {
+        return pages(export, menu, 0L);
+    }
+
+    /** Only what was looked at since a moment */
+    public static Pages pages(CalcExport.Export export, String menu, long since) {
+        Map<Integer, Long> seen = new TreeMap<>();
+        int total = 0;
+        long newest = 0L;
+        for (Map.Entry<String, CalcExport.Screen> entry : export.screens.entrySet()) {
+            Matcher m = PAGE.matcher(entry.getKey());
+            boolean paged = m.matches();
+            if (!(paged ? m.group(3) : entry.getKey()).trim().equalsIgnoreCase(menu)) continue;
+            int page = paged ? Integer.parseInt(m.group(1)) : 1;
+            long time = entry.getValue().time;
+            if (time < since) continue;
+            seen.put(page, time);
+            // The number of pages can change; the newest title is right
+            if (time >= newest) {
+                newest = time;
+                total = paged ? Integer.parseInt(m.group(2)) : 1;
+            }
+        }
+        int read = 0;
+        for (int page : seen.keySet()) {
+            if (page <= total) read++;
+        }
+        return new Pages(read, total, newest);
+    }
+
+    public static String key(String name) {
+        String key = lower(name.trim());
+        return key.startsWith("the ") ? key.substring(4) : key;
+    }
+
+    static String lower(String text) {
+        return text.toLowerCase(Locale.ROOT);
+    }
+
+    static String readable(String text) {
+        return PRIVATE_SIGNS.matcher(text).replaceAll("").replaceAll(" {2,}", " ").trim();
+    }
+
+    static int roman(String text) {
+        int total = 0;
+        for (int i = 0; i < text.length(); i++) {
+            int now = digit(text.charAt(i));
+            total += i + 1 < text.length() && digit(text.charAt(i + 1)) > now ? -now : now;
+        }
+        return total;
+    }
+
+    private static int digit(char c) {
+        return switch (c) {
+            case 'I' -> 1;
+            case 'V' -> 5;
+            case 'X' -> 10;
+            case 'L' -> 50;
+            case 'C' -> 100;
+            case 'D' -> 500;
+            case 'M' -> 1000;
+            default -> 0;
+        };
+    }
+}

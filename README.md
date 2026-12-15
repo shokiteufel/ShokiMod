@@ -66,6 +66,11 @@ the game version at startup — the loader won't even load the wrong file.
   Hunting Box you opened last.
 - `/shoki craftprofit` — crafting and Forge recipes with cost, revenue, Forge time and
   coins per hour.
+- `/shoki fishingprofit` — what an hour of fishing brings at every spot, with your own stats, shards and
+  Bestiary: which items and creatures earn it, and the best hook, bait and pet for it. The Stats page opens
+  `/stats`, the Shards page `/am`; you flip through the pages, the mod reads along and comes back to the
+  window. What the game does not show you type in on the Setup page. Also inside: a stat builder, a guide to
+  what is still missing at a spot, and prices of your own.
 - `/shoki petprofit` — which pets are worth leveling.
 - `/shoki corpseprofitcheck` — what a corpse in the Glacite Mineshaft (Lapis, Umber, Tungsten,
   Vanguard) currently drops on average, with and without the Frozen Corpse RNG Meter; the output
@@ -224,6 +229,7 @@ the game version at startup — the loader won't even load the wrong file.
 | `/shoki effects` | The remembered potions: for each effect, box, alarm and the maps on which it appears in the box |
 | `/shoki shardprofit` | Profit per shard fusion |
 | `/shoki craftprofit` | Profit per crafting and Forge recipe |
+| `/shoki fishingprofit` | What an hour of fishing earns at every spot with your own stats, and the best gear for it |
 | `/shoki petprofit` | Profit per pet; for each pet the list shows the best offer and the best one at level 1 |
 | `/shoki corpseprofitcheck` | Profit per corpse in the Glacite Mineshaft (Lapis, Umber, Tungsten, Vanguard) with and without RNG Meter, in chat |
 | `/shoki topslayer` | The three fastest boss times per Slayer (and tier) in chat, from the times saved by Slayer > Boss Kill time |
