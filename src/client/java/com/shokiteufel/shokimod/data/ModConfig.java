@@ -7244,7 +7244,7 @@ public class ModConfig extends Config {
      */
     public static class AuctionDurationCategory {
 
-        @ConfigOption(name = "Auction duration", desc = "A gold button next to 'Custom Duration' in the 'Auction Duration' window picks the longest time and types the days. You still press Enter. Idea from Skyblocker.")
+        @ConfigOption(name = "Auction duration", desc = "A lapis block next to 'Custom Duration' in the 'Auction Duration' window picks the longest time and types the days. You still press Enter. Idea from Skyblocker.")
         @ConfigEditorInfoText
         public transient String about = "";
 

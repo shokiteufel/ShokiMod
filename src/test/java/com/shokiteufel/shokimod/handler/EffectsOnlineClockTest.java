@@ -35,4 +35,13 @@ class EffectsOnlineClockTest {
         assertEquals(5_000_000L, EffectsTracker.afterPause(5_000_000L, 0L, 9_000_000L));
         assertEquals(5_000_000L, EffectsTracker.afterPause(5_000_000L, 2_000_000L, 1_000_000L));
     }
+
+    @Test
+    void onThePrivateIslandEverySecondIsAdded() {
+        long lastOnline = 1_000_000L;
+        assertEquals(lastOnline + HOUR + 1000L, EffectsTracker.afterPause(lastOnline + HOUR, lastOnline, lastOnline + 1000L, true));
+        assertEquals(lastOnline + HOUR, EffectsTracker.afterPause(lastOnline + HOUR, lastOnline, lastOnline + 1000L, false));
+        // An effect that had run out stays so there too
+        assertEquals(900_000L, EffectsTracker.afterPause(900_000L, lastOnline, lastOnline + 1000L, true));
+    }
 }

@@ -63,9 +63,7 @@ public final class AuctionDuration {
     private static final long PENDING_MILLIS = 6_000L;
     /** Two clicks closer together than this count as one */
     private static final long CLICK_GAP_MILLIS = 400L;
-    private static final int FILL = 0xFF5A3D00;
-    private static final int FILL_HOVER = 0xFF8A5E00;
-    private static final int BORDER = 0xFFFFAA00;
+    private static ItemStack icon;
 
     /** A slot in the window, as the search for the slots needs it: number, empty?, does it hold a clock?, name, ID of the item (without "minecraft:", "" if empty) */
     record Cell(int index, boolean empty, boolean clock, String name, String item) {
@@ -301,7 +299,7 @@ public final class AuctionDuration {
     }
 
     /**
-     * Called by the injection after the slot has been drawn ({@code SlotBackgroundMixin}): On the button's slot there is a gold-framed field with "14d"; if the pointer is on it,
+     * Called by the injection after the slot has been drawn ({@code SlotBackgroundMixin}): On the button's slot there is a block of lapis, like the blocks of the other durations; if the pointer is on it,
      * the tooltip is added. Without a button the call costs one comparison per slot. Only slots of the window, not those of your own inventory.
      */
     public static void onSlotDrawn(GuiGraphicsExtractor graphics, Slot slot) {
@@ -313,22 +311,10 @@ public final class AuctionDuration {
         Minecraft client = Minecraft.getInstance();
         boolean hover = client.gui.screen() instanceof AbstractContainerScreen<?> screen
                 && ((AbstractContainerScreenAccessor) screen).shokimod$hoveredSlot() == slot;
-        int x = slot.x;
-        int y = slot.y;
-        graphics.fill(x, y, x + 16, y + 16, hover ? FILL_HOVER : FILL);
-        graphics.fill(x, y, x + 16, y + 1, BORDER);
-        graphics.fill(x, y + 15, x + 16, y + 16, BORDER);
-        graphics.fill(x, y, x + 1, y + 16, BORDER);
-        graphics.fill(x + 15, y, x + 16, y + 16, BORDER);
+        // A block like Hypixel's own durations next to it, in lapis blue (the user, 15.12.: "the 14d block should simply look like the other blocks, only in lapis blue")
+        if (icon == null) icon = new ItemStack(Items.LAPIS_BLOCK); // frame-ok: once on the first hit, after that it is in the field
+        graphics.fakeItem(icon, slot.x, slot.y);
         Font font = client.font;
-        Component text = builtLabel;
-        float scale = 0.75f;
-        float width = font.width(text) * scale;
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(x + (16f - width) / 2f, y + (16f - 9f * scale) / 2f);
-        graphics.pose().scale(scale, scale);
-        graphics.text(font, text, 0, 0, 0xFFFFFFFF, true);
-        graphics.pose().popMatrix();
         if (hover) {
             int[] m = mouse(client);
             graphics.setComponentTooltipForNextFrame(font, builtTooltip, m[0], m[1]);

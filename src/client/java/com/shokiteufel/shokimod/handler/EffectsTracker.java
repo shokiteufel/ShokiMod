@@ -39,7 +39,7 @@ import java.util.regex.Pattern;
  * separates what the God Potion grants from everything else (see groups).
  *
  * The time of the end is stored, not the remaining time. Potions only run down while you are in SkyBlock (the user's request of 15.12.; guides say the same of the God Potion), so
- * the time in which this tracker saw nobody in SkyBlock - game closed, another lobby - is added to every end that was still ahead ({@link #afterPause}).
+ * the time in which this tracker saw nobody in SkyBlock - game closed, another lobby - is added to every end that was still ahead ({@link #afterPause}). On the private island they stand still as well. Mixins are entries of the same list and follow the same clock.
  */
 public final class EffectsTracker {
 
@@ -564,9 +564,18 @@ public final class EffectsTracker {
      * a pause below {@link #PAUSE_MILLIS}, no remembered time ({@code lastOnline} 0) or a clock that went backwards change nothing.
      */
     static long afterPause(long expiry, long lastOnline, long now) {
+        return afterPause(expiry, lastOnline, now, false);
+    }
+
+    /**
+     * Like {@link #afterPause(long, long, long)}; {@code standing}: the effects stand still right now (the private island - the user, 15.12.: "the effects do not run on on your
+     * own island, everywhere else while you are online in SkyBlock; the same for mixins"). Then every bit of time since the last look is added, however short.
+     */
+    static long afterPause(long expiry, long lastOnline, long now, boolean standing) {
         if (lastOnline <= 0L || expiry <= lastOnline) return expiry;
         long pause = now - lastOnline;
-        return pause < PAUSE_MILLIS ? expiry : expiry + pause;
+        if (pause <= 0L) return expiry;
+        return !standing && pause < PAUSE_MILLIS ? expiry : expiry + pause;
     }
 
     /** Once per second in SkyBlock: pushes the ends back by a pause that has just ended, and remembers that you are there now */
@@ -574,9 +583,10 @@ public final class EffectsTracker {
         ModConfig.EffectsCategory c = cfg();
         long last = c.lastOnlineAt;
         c.lastOnlineAt = now;
+        boolean standing = "Private Island".equals(GameState.Server.map);
         boolean paused = last > 0L && now - last >= PAUSE_MILLIS;
-        if (paused) {
-            for (EffectEntry e : c.list.values()) e.expiry = afterPause(e.expiry, last, now);
+        if (paused || standing) {
+            for (EffectEntry e : c.list.values()) e.expiry = afterPause(e.expiry, last, now, standing);
         }
         if (paused || now - onlineSavedAt >= ONLINE_SAVE_MILLIS) {
             onlineSavedAt = now;
