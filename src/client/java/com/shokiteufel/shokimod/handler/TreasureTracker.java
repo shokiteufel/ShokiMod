@@ -3,8 +3,10 @@ package com.shokiteufel.shokimod.handler;
 import com.shokiteufel.shokimod.data.GameState;
 import com.shokiteufel.shokimod.data.ModConfig;
 import com.shokiteufel.shokimod.data.RareLootParser;
+import com.shokiteufel.shokimod.util.ItemNames;
 import com.shokiteufel.shokimod.util.ItemValue;
 import com.shokiteufel.shokimod.util.ScoreboardUtils;
+import com.shokiteufel.shokimod.util.SkyBlockItems;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
@@ -41,8 +43,11 @@ public final class TreasureTracker {
 
     public enum Tier { GOOD, GREAT, OUTSTANDING }
 
-    /** A row of loot for the panel: the name, how many, and what that is worth now (0: no price) */
-    public record Loot(String name, long count, double value) {
+    /** A row of loot for the panel: the name, how many, what that is worth now (0: no price) and the colour of the item's rarity (ARGB; 0: not known) */
+    public record Loot(String name, long count, double value, int colour) {
+        public Loot(String name, long count, double value) {
+            this(name, count, value, 0);
+        }
     }
 
     /** A bite counts for a reeled-in hook if the "!!!" was seen at most this long before the hook disappeared */
@@ -162,14 +167,40 @@ public final class TreasureTracker {
         }
     }
 
-    /** Every chat line, without colour codes */
-    public static void onChatMessage(String unformatted) {
+    /** Every chat line: the line as the game sent it (for the colour of the heading) and the same without colour codes */
+    public static void onChatMessage(Component message, String unformatted) {
         ModConfig.TreasureCategory c = cfg();
         if (!c.enabled || unformatted == null || !unformatted.contains("CATCH!")) return;
         Catch found = catchIn(unformatted);
         if (found == null) return;
         record(c, found, RareLootParser.parse(unformatted.trim()));
+        int colour = headingColour(message);
+        if (colour >= 0) {
+            switch (found.tier()) {
+                case GOOD -> c.goodColour = colour;
+                case GREAT -> c.greatColour = colour;
+                case OUTSTANDING -> c.outstandingColour = colour;
+            }
+        }
         save();
+    }
+
+    /** The colour (RGB) of the piece of the line that says "CATCH!", or -1 if it has none */
+    static int headingColour(Component message) {
+        if (message == null) return -1;
+        return message.visit((style, part) -> part.contains("CATCH!") && style.getColor() != null
+                ? java.util.Optional.of(style.getColor().getValue() & 0xFFFFFF) : java.util.Optional.<Integer>empty(),
+                net.minecraft.network.chat.Style.EMPTY).orElse(-1);
+    }
+
+    /** The colour (ARGB) of a tier's heading, as Hypixel last wrote it */
+    public static int colour(Tier tier) {
+        ModConfig.TreasureCategory c = cfg();
+        return 0xFF000000 | (switch (tier) {
+            case GOOD -> c.goodColour;
+            case GREAT -> c.greatColour;
+            case OUTSTANDING -> c.outstandingColour;
+        } & 0xFFFFFF);
     }
 
     /** Enters a catch into the counts; {@code drop} is what the Rare Loot reader made of the same line (null: it could not read it) */
@@ -228,16 +259,32 @@ public final class TreasureTracker {
             long count = entry.getValue() == null ? 0 : entry.getValue();
             if (count <= 0) continue;
             double value = 0;
-            List<String> ids = c.lootIds.get(entry.getKey());
-            if (ids != null && !ids.isEmpty()) {
-                ItemValue.Value one = ItemValue.resolve(ids, 1, prices.shardPriceMode, prices.bazaarPriceMode);
-                if (one != null) value = one.coins() * count;
+            List<String> ids = candidates(ItemNames.idsFor(entry.getKey()), c.lootIds.get(entry.getKey()));
+            if (!ids.isEmpty()) {
+                ItemValue.Value one = ItemValue.resolve(ids, (int) Math.min(Integer.MAX_VALUE, count), prices.shardPriceMode, prices.bazaarPriceMode);
+                if (one != null) value = one.coins();
             }
-            out.add(new Loot(entry.getKey(), count, value));
+            int colour = 0;
+            for (String id : ids) {
+                colour = SkyBlockItems.rarityColour(ItemNames.tier(id));
+                if (colour != 0) break;
+            }
+            out.add(new Loot(entry.getKey(), count, value, colour));
         }
         out.sort(Comparator.comparingDouble(Loot::value).reversed().thenComparing(Loot::name));
         valued = out;
         valuedAt = now;
+        return out;
+    }
+
+    /**
+     * Pure: the IDs under which a piece of loot is looked up. First the ones Hypixel's item list has for the name, then the ones guessed from the name: the list knows that
+     * "Enchanted Lily Pad" is ENCHANTED_WATER_LILY, the guess makes ENCHANTED_LILY_PAD of it and finds no price (the user's report of 15.12.)
+     */
+    static List<String> candidates(List<String> fromList, List<String> guessed) {
+        List<String> out = new ArrayList<>(3);
+        if (fromList != null) for (String id : fromList) if (id != null && !id.isBlank() && !out.contains(id)) out.add(id);
+        if (guessed != null) for (String id : guessed) if (id != null && !id.isBlank() && !out.contains(id)) out.add(id);
         return out;
     }
 

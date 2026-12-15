@@ -102,4 +102,14 @@ class TreasureTrackerTest {
         watch.observe(9, false, 1_500);
         assertFalse(watch.observe(-1, false, 6_000), "the bite had passed long before");
     }
+
+    @Test
+    void theItemListComesBeforeTheGuess() {
+        // "Enchanted Lily Pad" is ENCHANTED_WATER_LILY at Hypixel; the ID guessed from the name has no price
+        assertEquals(java.util.List.of("ENCHANTED_WATER_LILY", "ENCHANTED_LILY_PAD"),
+                TreasureTracker.candidates(java.util.List.of("ENCHANTED_WATER_LILY"), java.util.List.of("ENCHANTED_LILY_PAD")));
+        assertEquals(java.util.List.of("WET_BOOK"), TreasureTracker.candidates(java.util.List.of("WET_BOOK"), java.util.List.of("WET_BOOK")));
+        assertEquals(java.util.List.of("X"), TreasureTracker.candidates(null, java.util.List.of("X")));
+        assertEquals(java.util.List.of(), TreasureTracker.candidates(java.util.List.of(), null));
+    }
 }

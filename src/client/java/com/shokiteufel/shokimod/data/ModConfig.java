@@ -3143,6 +3143,16 @@ public class ModConfig extends Config {
         public int great = 0;
         @Expose
         public int outstanding = 0;
+        /**
+         * The colours (RGB) in which Hypixel writes "GOOD CATCH!", "GREAT CATCH!" and "OUTSTANDING CATCH!" - taken from the chat line each time one comes, so that the panel follows the game.
+         * From the start: gold for Good (the user's picture, 15.12.), gold for Great and pink for Outstanding (chat logs of November)
+         */
+        @Expose
+        public int goodColour = 0xFFAA00;
+        @Expose
+        public int greatColour = 0xFFAA00;
+        @Expose
+        public int outstandingColour = 0xFF55FF;
         /** Coins that came as treasure */
         @Expose
         public long coins = 0;
@@ -5654,6 +5664,10 @@ public class ModConfig extends Config {
         /** Which version of the list of known mixins has already been entered - this way a forgotten entry does not come back by itself */
         @Expose
         public int catalogueVersion = 0;
+
+        /** When the effects tracker last saw you in SkyBlock (milliseconds): the time since then does not count for the effects, they only run down while you are there. 0: not yet known */
+        @Expose
+        public long lastOnlineAt = 0L;
 
         /** The presets (at least five slots) and the currently selected one. Empty until the window needs them for the first time */
         @Expose

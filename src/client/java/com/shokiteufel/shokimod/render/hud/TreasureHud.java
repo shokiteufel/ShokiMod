@@ -34,10 +34,15 @@ public final class TreasureHud {
     public static HudPanel build() {
         boolean empty = TreasureTracker.hooks() == 0 && TreasureTracker.treasures() == 0;
         if (empty && editorOpen()) {
-            return build(1200, 110, 12, 1, 75_000, List.of(new Loot("Enchanted Lily Pad", 310, 2_700_000), new Loot("Wet Book", 3, 450_000)), 8);
+            return build(1200, 110, 12, 1, 75_000, colours(), List.of(new Loot("Enchanted Lily Pad", 310, 2_700_000, 0xFF55FF55), new Loot("Wet Book", 3, 450_000, 0xFF55FF55)), 8);
         }
         return build(TreasureTracker.hooks(), TreasureTracker.count(Tier.GOOD), TreasureTracker.count(Tier.GREAT), TreasureTracker.count(Tier.OUTSTANDING),
-                TreasureTracker.coins(), TreasureTracker.loot(), ModConfig.INSTANCE.fishing.treasure.maxRows);
+                TreasureTracker.coins(), colours(), TreasureTracker.loot(), ModConfig.INSTANCE.fishing.treasure.maxRows);
+    }
+
+    /** The colours of the three headings (Good, Great, Outstanding), as Hypixel last wrote them in the chat */
+    private static int[] colours() {
+        return new int[] {TreasureTracker.colour(Tier.GOOD), TreasureTracker.colour(Tier.GREAT), TreasureTracker.colour(Tier.OUTSTANDING)};
     }
 
     /** Pure: "12 (1.0%)" - the share of the hooks; without hooks only the number */
@@ -46,15 +51,15 @@ public final class TreasureHud {
         return count + " (" + String.format(Locale.ROOT, "%.1f", 100.0 * count / hooks) + "%)";
     }
 
-    /** Pure: the panel from the counts. {@code loot} sorted, most valuable first */
-    static HudPanel build(long hooks, int good, int great, int outstanding, long coins, List<Loot> loot, int maxRows) {
+    /** Pure: the panel from the counts. {@code colours}: the colours of the Good, Great and Outstanding line; {@code loot} sorted, most valuable first */
+    static HudPanel build(long hooks, int good, int great, int outstanding, long coins, int[] colours, List<Loot> loot, int maxRows) {
         HudPanel panel = new HudPanel();
         panel.title("Treasure", HudColours.AQUA);
         panel.pair("Hooks:", Long.toString(hooks), LABEL, HudColours.WHITE);
         panel.pair("Treasures:", withShare(good + great + outstanding, hooks), LABEL, HudColours.WHITE);
-        panel.pair("Good:", Integer.toString(good), LABEL, HudColours.GREEN);
-        panel.pair("Great:", Integer.toString(great), LABEL, HudColours.GOLD);
-        panel.pair("Outstanding:", Integer.toString(outstanding), LABEL, HudColours.LIGHT_PURPLE);
+        panel.pair("Good Catch:", Integer.toString(good), colours[0], HudColours.WHITE);
+        panel.pair("Great Catch:", Integer.toString(great), colours[1], HudColours.WHITE);
+        panel.pair("Outstanding Catch:", Integer.toString(outstanding), colours[2], HudColours.WHITE);
 
         double total = coins;
         for (Loot row : loot) total += row.value();
@@ -64,7 +69,7 @@ public final class TreasureHud {
         double rest = 0;
         for (Loot row : loot) {
             if (shown < limit) {
-                panel.pair("x" + row.count() + " " + row.name(), row.value() > 0 ? ItemValue.format(row.value()) : "?", HudColours.WHITE, HudColours.GOLD);
+                panel.pair("x" + row.count() + " " + row.name(), row.value() > 0 ? ItemValue.format(row.value()) : "?", row.colour() != 0 ? row.colour() : HudColours.WHITE, HudColours.GOLD);
                 shown++;
             } else {
                 rest += row.value();
