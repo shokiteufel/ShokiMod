@@ -119,6 +119,7 @@ public class ShokiMod implements ClientModInitializer {
         com.shokiteufel.shokimod.handler.FireVeil.register();
         com.shokiteufel.shokimod.handler.FrozenBlaze.register();
         com.shokiteufel.shokimod.handler.HideFishingMobs.register();
+        com.shokiteufel.shokimod.handler.TreasureTracker.register();
         com.shokiteufel.shokimod.handler.FishingHookDisplay.register();
         com.shokiteufel.shokimod.handler.CorpseTracker.register();
         com.shokiteufel.shokimod.handler.CrystalMap.register();

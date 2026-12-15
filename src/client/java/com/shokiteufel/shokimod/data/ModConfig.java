@@ -900,6 +900,8 @@ public class ModConfig extends Config {
             INSTANCE.guild.events.fallbackUrl = GuildEventsCategory.DEFAULT_FALLBACK_URL;
         }
         if (INSTANCE.fishing == null) INSTANCE.fishing = new FishingCategory();
+        if (INSTANCE.fishing.treasure == null) INSTANCE.fishing.treasure = new TreasureCategory();
+        INSTANCE.fishing.treasure.repair();
         if (INSTANCE.effects == null) INSTANCE.effects = new EffectsCategory();
         if (INSTANCE.effects.list == null) INSTANCE.effects.list = new java.util.LinkedHashMap<>();
         // The Forge lived in a category of its own up to 2.2.2, now under Mining
@@ -1272,7 +1274,8 @@ public class ModConfig extends Config {
                 com.shokiteufel.shokimod.handler.SeaCreatureTracker::askReset);
         // The HP display takes the same selection window as the alert: one more column
         INSTANCE.fishing.hp.openPicker = INSTANCE.fishing.rareCatch.openPicker;
-        INSTANCE.fishing.frozenBlaze.openHideMobs = () -> Minecraft.getInstance().execute(() ->
+        INSTANCE.fishing.treasure.resetTracker = () -> Minecraft.getInstance().execute(com.shokiteufel.shokimod.handler.TreasureTracker::askReset);
+        INSTANCE.fishing.frozenBlaze.openHideMobs =() -> Minecraft.getInstance().execute(() ->
                 Minecraft.getInstance().setScreenAndShow(new com.shokiteufel.shokimod.gui.HideMobsScreen(
                         Minecraft.getInstance().gui.screen())));
         INSTANCE.fishing.hp.openSound = soundPicker(() -> INSTANCE.fishing.hp.soundFile,
@@ -2781,6 +2784,11 @@ public class ModConfig extends Config {
         @Category(name = "Frozen Blaze", desc = "Fishing in full Frozen Blaze armor: clears the screen and chat.")
         public FrozenBlazeCategory frozenBlaze = new FrozenBlazeCategory();
 
+        // A feature of its own, not one from the 26.3 move: never paused by the 26.3 switch
+        @Expose
+        @Category(name = "Treasure", desc = "Counts your hooks, the Good, Great and Outstanding catches and the loot that came from treasure.")
+        public TreasureCategory treasure = new TreasureCategory();
+
         @Expose
         @Category(name = "Hook display", desc = "Big on-screen version of the timer Hypixel shows over your hook.")
         public HookDisplayCategory hookDisplay = new HookDisplayCategory();
@@ -3094,6 +3102,78 @@ public class ModConfig extends Config {
         /** Per sea creature: does it go into the group chat? Without an entry, "rare" applies */
         @Expose
         public Map<String, Boolean> sharePicks = new HashMap<>();
+    }
+
+    /**
+     * Fishing > Treasure: a tracker for treasure fishing (see TreasureTracker). The user's request (15.12.): count the hooks, whether a sea creature was on them or not, the Good / Great /
+     * Outstanding catches and the loot that came from treasure alone.
+     */
+    public static class TreasureCategory {
+
+        @ConfigOption(name = "Treasure tracker", desc = "Counts every hook you reel in, the GOOD, GREAT and OUTSTANDING CATCH lines and what they gave you. Only treasure loot, no sea creature drops.")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Enabled", desc = "Counts hooks and treasure catches. Off means nothing is read.")
+        @ConfigEditorBoolean
+        public boolean enabled = false;
+
+        @Expose
+        @ConfigOption(name = "Show panel", desc = "Shows the counts and the loot on screen. Move it in the HUD editor (/shoki hud).")
+        @ConfigEditorBoolean
+        public boolean showHud = true;
+
+        @Expose
+        @ConfigOption(name = "Loot rows", desc = "The most loot rows the panel shows, most valuable first. The rest is summed up in one line.")
+        @ConfigEditorSlider(minValue = 1f, maxValue = 20f, minStep = 1f)
+        public int maxRows = 8;
+
+        @ConfigOption(name = "Reset", desc = "Sets hooks, catches and loot back to zero.")
+        @ConfigEditorButton(buttonText = "Reset")
+        public transient Runnable resetTracker = () -> {
+        };
+
+        /** Hooks reeled in after a bite - with a sea creature on them or not */
+        @Expose
+        public long hooks = 0;
+        @Expose
+        public int good = 0;
+        @Expose
+        public int great = 0;
+        @Expose
+        public int outstanding = 0;
+        /** Coins that came as treasure */
+        @Expose
+        public long coins = 0;
+        /** Name of the item -> how many of it came from treasure */
+        @Expose
+        public Map<String, Long> loot = new java.util.LinkedHashMap<>();
+        /** Name of the item -> its possible IDs, for the price */
+        @Expose
+        public Map<String, List<String>> lootIds = new HashMap<>();
+
+        // Position of the box, set via /shoki hud
+        @Expose
+        public float hudX = 0.02f;
+        @Expose
+        public float hudY = 0.55f;
+        @Expose
+        public float hudScale = 1.0f;
+        @Expose
+        public float hudAlpha = HUD_BACKGROUND;
+
+        /** A damaged or missing part of the file falls back to its default */
+        void repair() {
+            if (loot == null) loot = new java.util.LinkedHashMap<>();
+            if (lootIds == null) lootIds = new HashMap<>();
+            maxRows = Math.max(1, Math.min(20, maxRows));
+            hooks = Math.max(0, hooks);
+            hudX = clampHud(hudX, 0f, 1f, 0.02f);
+            hudY = clampHud(hudY, 0f, 1f, 0.55f);
+            hudScale = clampHud(hudScale, 0.5f, 3f, 1.0f);
+            hudAlpha = clampHud(hudAlpha, 0f, 1f, HUD_BACKGROUND);
+        }
     }
 
     /**

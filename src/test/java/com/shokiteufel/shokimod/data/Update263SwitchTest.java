@@ -270,7 +270,8 @@ class Update263SwitchTest {
         // 38: Farming HUD (FARMING_HUD) was added - also a feature of its own, deliberately not in from263()
         // 39: Party panel (PARTY_LIST) was added - also a feature of its own, deliberately not in from263()
         // 40: Ubik's Cube (UBIK) was added - also a feature of its own, deliberately not in from263()
-        int known = 40;
+        // 41: Treasure tracker (TREASURE) was added - also a feature of its own, deliberately not in from263()
+        int known = 41;
         assertEquals(known, SafariHud.Panel.values().length,
                 "a new box: does it belong to a feature since 2.4.10? Then add it in SafariHud.Panel#from263() and update the number here and the test above");
     }

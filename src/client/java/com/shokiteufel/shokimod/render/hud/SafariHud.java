@@ -20,7 +20,7 @@ public final class SafariHud {
 
     /** A panel on the screen. Carries its own position and size in the config */
     public enum Panel {
-        PROGRESS, MISSING, CONTEST, NEARBY, GUILD, PROFIT, MINING, PET, PERFORMANCE, SEATRACKER, EFFECTS, SEAHP, DARK_AUCTION, FIRE_VEIL, DEPLOYABLES, FORGE, SKILL_XP, FROZEN_BLAZE, FISHING_HOOK, FISHING_BAIT, SKILL_PROGRESS, SKILL_BAR, BAZAAR_SELL, NPC_LIMIT, ITEM_VALUE, CURRENT_CHAT, VISITOR_LIST, GARDEN_PLOTS, LEGION_BOBBIN, SHOP_VALUE, RECIPE_COST, SACK_VALUE, HUNTING_BOX_VALUE, CRYSTAL_MAP, CHEST_VALUE, PEST_TIMER, CHOCOLATE_FACTORY, FARMING_HUD, PARTY_LIST, UBIK;
+        PROGRESS, MISSING, CONTEST, NEARBY, GUILD, PROFIT, MINING, PET, PERFORMANCE, SEATRACKER, EFFECTS, SEAHP, DARK_AUCTION, FIRE_VEIL, DEPLOYABLES, FORGE, SKILL_XP, FROZEN_BLAZE, FISHING_HOOK, FISHING_BAIT, SKILL_PROGRESS, SKILL_BAR, BAZAAR_SELL, NPC_LIMIT, ITEM_VALUE, CURRENT_CHAT, VISITOR_LIST, GARDEN_PLOTS, LEGION_BOBBIN, SHOP_VALUE, RECIPE_COST, SACK_VALUE, HUNTING_BOX_VALUE, CRYSTAL_MAP, CHEST_VALUE, PEST_TIMER, CHOCOLATE_FACTORY, FARMING_HUD, PARTY_LIST, UBIK, TREASURE;
 
         /**
          * Does the panel belong to a feature that was added since the migration to 26.3 (from 2.4.10 on)? With the 26.3 switch off it is dormant ({@link #visible()}); the
@@ -128,6 +128,8 @@ public final class SafariHud {
                 case PARTY_LIST -> PartyHud.shownNow();
                 // Depending on the choice always (with the remaining time) or only when Ubik's Cube is playable again; in the HUD editor always. Not a 26.3 feature: never dormant with the 26.3 switch
                 case UBIK -> UbikHud.shownNow();
+                // As long as the tracker and its panel are on; a feature of its own, never dormant with the 26.3 switch
+                case TREASURE -> TreasureHud.shownNow();
             };
         }
 
@@ -186,6 +188,7 @@ public final class SafariHud {
                 case FARMING_HUD -> "Farming HUD";
                 case PARTY_LIST -> "Show party panel";
                 case UBIK -> "Ubik's Cube";
+                case TREASURE -> "Treasure tracker";
             };
         }
 
@@ -284,6 +287,7 @@ public final class SafariHud {
                 case FARMING_HUD -> ModConfig.INSTANCE.garden.farmingHud.hudX;
                 case PARTY_LIST -> ModConfig.INSTANCE.guild.party.hudX;
                 case UBIK -> ModConfig.INSTANCE.chat.reminder.ubikHudX;
+                case TREASURE -> ModConfig.INSTANCE.fishing.treasure.hudX;
             };
         }
 
@@ -330,6 +334,7 @@ public final class SafariHud {
                 case FARMING_HUD -> ModConfig.INSTANCE.garden.farmingHud.hudY;
                 case PARTY_LIST -> ModConfig.INSTANCE.guild.party.hudY;
                 case UBIK -> ModConfig.INSTANCE.chat.reminder.ubikHudY;
+                case TREASURE -> ModConfig.INSTANCE.fishing.treasure.hudY;
             };
         }
 
@@ -376,6 +381,7 @@ public final class SafariHud {
                 case FARMING_HUD -> ModConfig.INSTANCE.garden.farmingHud.hudScale;
                 case PARTY_LIST -> ModConfig.INSTANCE.guild.party.hudScale;
                 case UBIK -> ModConfig.INSTANCE.chat.reminder.ubikHudScale;
+                case TREASURE -> ModConfig.INSTANCE.fishing.treasure.hudScale;
             };
         }
 
@@ -542,6 +548,10 @@ public final class SafariHud {
                     ModConfig.INSTANCE.chat.reminder.ubikHudX = x;
                     ModConfig.INSTANCE.chat.reminder.ubikHudY = y;
                 }
+                case TREASURE -> {
+                    ModConfig.INSTANCE.fishing.treasure.hudX = x;
+                    ModConfig.INSTANCE.fishing.treasure.hudY = y;
+                }
             }
         }
 
@@ -589,6 +599,7 @@ public final class SafariHud {
                 case FARMING_HUD -> ModConfig.INSTANCE.garden.farmingHud.hudAlpha;
                 case PARTY_LIST -> ModConfig.INSTANCE.guild.party.hudAlpha;
                 case UBIK -> ModConfig.INSTANCE.chat.reminder.ubikHudAlpha;
+                case TREASURE -> ModConfig.INSTANCE.fishing.treasure.hudAlpha;
             };
         }
 
@@ -638,6 +649,7 @@ public final class SafariHud {
                 case FARMING_HUD -> ModConfig.INSTANCE.garden.farmingHud.hudAlpha = clamped;
                 case PARTY_LIST -> ModConfig.INSTANCE.guild.party.hudAlpha = clamped;
                 case UBIK -> ModConfig.INSTANCE.chat.reminder.ubikHudAlpha = clamped;
+                case TREASURE -> ModConfig.INSTANCE.fishing.treasure.hudAlpha = clamped;
             }
         }
 
@@ -685,6 +697,7 @@ public final class SafariHud {
                 case FARMING_HUD -> ModConfig.INSTANCE.garden.farmingHud.hudScale = clamped;
                 case PARTY_LIST -> ModConfig.INSTANCE.guild.party.hudScale = clamped;
                 case UBIK -> ModConfig.INSTANCE.chat.reminder.ubikHudScale = clamped;
+                case TREASURE -> ModConfig.INSTANCE.fishing.treasure.hudScale = clamped;
             }
         }
 
@@ -775,6 +788,7 @@ public final class SafariHud {
                 case FARMING_HUD -> FarmingHud.build();
                 case PARTY_LIST -> PartyHud.build();
                 case UBIK -> UbikHud.build();
+                case TREASURE -> TreasureHud.build();
             };
         }
     }

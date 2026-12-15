@@ -132,6 +132,8 @@ public class NetworkHandler {
             PartyInvites.onChatMessage(message, unformattedMsg);
             // "!sprofit" in the party chat: the Session of the Profit Tracker goes into the party chat
             com.shokiteufel.shokimod.handler.ProfitPartyCommand.onChatMessage(unformattedMsg);
+            // Fishing > Treasure: " GOOD CATCH! You caught ..." goes into the treasure tracker - only with the switch, only reads along
+            com.shokiteufel.shokimod.handler.TreasureTracker.onChatMessage(unformattedMsg);
             // What it costs to start a slayer boss goes into the balance
             com.shokiteufel.shokimod.handler.SlayerSpawnCost.onChatMessage(unformattedMsg);
             // How long the boss took: start of the quest, spawn and death of the boss
