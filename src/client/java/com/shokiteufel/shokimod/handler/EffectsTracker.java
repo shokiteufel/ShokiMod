@@ -39,7 +39,7 @@ import java.util.regex.Pattern;
  * separates what the God Potion grants from everything else (see groups).
  *
  * The time of the end is stored, not the remaining time. Potions only run down while you are in SkyBlock (the user's request of 15.12.; guides say the same of the God Potion), so
- * the time in which this tracker saw nobody in SkyBlock - game closed, another lobby - is added to every end that was still ahead ({@link #afterPause}). On the private island they stand still as well. Mixins are entries of the same list and follow the same clock.
+ * the time in which this tracker saw nobody in SkyBlock - game closed, another lobby - is added to every end that was still ahead ({@link #afterPause}). On the private island and in a dungeon they stand still as well. Mixins are entries of the same list and follow the same clock.
  */
 public final class EffectsTracker {
 
@@ -583,7 +583,9 @@ public final class EffectsTracker {
         ModConfig.EffectsCategory c = cfg();
         long last = c.lastOnlineAt;
         c.lastOnlineAt = now;
-        boolean standing = "Private Island".equals(GameState.Server.map);
+        // The private island, and a dungeon (the user, 15.12.: "in the dungeon mixins and the God Potion do not run down either, just tested")
+        boolean standing = "Private Island".equals(GameState.Server.map)
+                || HidePlayers.detectDungeon(TabListScanner.lastLines(), com.shokiteufel.shokimod.util.ScoreboardUtils.getSidebarLines(Minecraft.getInstance()));
         boolean paused = last > 0L && now - last >= PAUSE_MILLIS;
         if (paused || standing) {
             for (EffectEntry e : c.list.values()) e.expiry = afterPause(e.expiry, last, now, standing);
