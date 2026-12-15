@@ -49,7 +49,9 @@ final class ContestRewards {
         Matcher behind = AMOUNT_BEHIND.matcher(text);
         if (behind.matches()) return reward(behind.group(1), behind.group(2));
         Matcher before = AMOUNT_BEFORE.matcher(text);
-        return before.matches() ? reward(before.group(2), before.group(1)) : null;
+        if (before.matches()) return reward(before.group(2), before.group(1));
+        // A single piece stands there without an amount ("Agatha's Prize")
+        return text.equals("REWARDS") ? null : new Reward(text, 1);
     }
 
     void clear() {

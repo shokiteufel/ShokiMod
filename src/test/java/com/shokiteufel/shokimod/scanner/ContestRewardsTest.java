@@ -33,6 +33,15 @@ class ContestRewardsTest {
     }
 
     @Test
+    void aSinglePieceHasNoAmount() {
+        // Older logs: one prize of the contest, and the farming contest
+        assertEquals(List.of(new Reward("Agatha's Coupon", 180), new Reward("Agatha's Prize", 1)),
+                all("  STARLYN CONTEST REWARDS CLAIMED", "  REWARDS", "    §7§aAgatha's Coupon §8x180", "    §7§9Agatha's Prize"));
+        assertEquals(List.of(new Reward("Jacob's Ticket", 227), new Reward("Overclocker 3000", 1), new Reward("Turbo-Melon I Book", 1)),
+                all("  FARMING CONTEST REWARDS CLAIMED", "  REWARDS", "    §7§aJacob's Ticket §8x227", "    §7§6Overclocker 3000", "    §7§81x §9Turbo-Melon I Book"));
+    }
+
+    @Test
     void theFirstLineAtTheMarginEndsTheBlock() {
         assertEquals(List.of(new Reward("Miria's Coupon", 5)),
                 all("  STARLYN CONTEST REWARDS CLAIMED", "    Miria's Coupon x5", "You caught a Brineling! (52)", "    Miria's Coupon x7"));
