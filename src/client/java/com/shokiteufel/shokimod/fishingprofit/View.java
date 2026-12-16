@@ -213,34 +213,100 @@ public final class View extends Surface {
         return Inputs.plain(value);
     }
 
+    private static final Map<String, Integer> DYE_COLOURS = Map.of("DYE_AQUAMARINE", 0xFF7FE8D4, "DYE_CARMINE", 0xFFFF7A85, "DYE_ICEBERG", 0xFFB5DCFF,
+            "DYE_MIDNIGHT", 0xFFA99BFF, "DYE_BONE", 0xFFE3DAC9, "DYE_TREASURE", 0xFFFCD34D);
+
+    private static int dyeColour(String id) {
+        return DYE_COLOURS.getOrDefault(id, 0xFFFF9FD6);
+    }
+
+    /** One dye of one spot, ready to be drawn */
+    private record DyeText(String text, int colour) {
+    }
+
+    /** The dyes of all spots, every kind on its own; put together once for every calculation and not in every frame */
+    private record Dyes(FishingProfit.Outcome outcome, List<List<DyeText>> yours, List<List<DyeText>> best) {
+    }
+
+    private Dyes dyes;
+
+    private Dyes dyes(FishingProfit.Outcome outcome) {
+        if (dyes != null && dyes.outcome == outcome) return dyes;
+        return dyes = new Dyes(outcome, outcome.rows().stream().map(row -> dyeTexts(row.worn())).toList(), outcome.rows().stream().map(row -> dyeTexts(row.best())).toList());
+    }
+
+    private static List<DyeText> dyeTexts(Calc.Result result) {
+        return result.dyeRows().stream().map(dye -> new DyeText(dye.name.replace(" Dye", "") + " " + oneIn(dye.amount()), dyeColour(dye.id))).toList();
+    }
+
+    /** How wide the n-th dye of every spot has to be, 0 if no spot has that many */
+    private int dyeWidth(List<List<DyeText>> spots, int n) {
+        int widest = 0;
+        for (List<DyeText> spot : spots) {
+            if (spot.size() > n) widest = Math.max(widest, c.width(spot.get(n).text) + 8);
+        }
+        return widest;
+    }
+
+    /** Draws the first dyes of a spot side by side, as many as there are columns for */
+    private void dyes(List<DyeText> spot, List<Integer> columns, int x, int y) {
+        for (int n = 0; n < columns.size() && n < spot.size(); n++) {
+            c.text(spot.get(n).text, x, y, spot.get(n).colour);
+            x += columns.get(n);
+        }
+    }
+
     private void spots(FishingProfit.Outcome outcome, int x1, int y1, int x2, int y2) {
-        boolean wide = x2 - x1 >= 420;
-        int name = wide ? 150 : 118, number = 56;
-        int yours = x1 + name + number + 6, dyes = yours + (wide ? 66 : 0), best = dyes + number + 10;
+        boolean forDyes = outcome.settings().forDyes;
+        Dyes all = dyes(outcome);
+        int name = x2 - x1 >= 420 ? 150 : 118, number = 56;
+        int yours = x1 + name + number + 6;
+        // Every dye gets a column of its own as long as the gear behind it still has room; what does not fit is in the description
+        int room = x2 - yours - 14 - 110 - (forDyes ? 0 : number);
+        List<Integer> mine = new ArrayList<>(), theirs = new ArrayList<>();
+        for (int n = 0; n < 4; n++) {
+            int wide = forDyes ? dyeWidth(all.best, n) : 0;
+            if (wide > 0 && theirs.size() == n && (wide <= room || n == 0)) {
+                theirs.add(wide);
+                room -= wide;
+            }
+            wide = dyeWidth(all.yours, n);
+            if (wide > 0 && mine.size() == n && wide <= room) {
+                mine.add(wide);
+                room -= wide;
+            }
+        }
+        int dyes = yours + 10, best = dyes + mine.stream().mapToInt(Integer::intValue).sum();
+        int gear = best + (forDyes ? theirs.stream().mapToInt(Integer::intValue).sum() : number) + 4;
         panel(x1, y1, x2, y2);
         c.text("Spot", x1 + 4, y1 + 4, MUTED);
         right("You/h", yours, y1 + 4, MUTED);
-        if (wide) right("Dyes/h", dyes, y1 + 4, MUTED);
-        right("Best/h", best, y1 + 4, MUTED);
-        c.text("with hook / bait / pet", best + 10, y1 + 4, MUTED);
+        if (!mine.isEmpty()) c.text("Your dyes", dyes, y1 + 4, MUTED);
+        if (forDyes) c.text("Best dyes", best, y1 + 4, MUTED);
+        else right("Best/h", best + number - 6, y1 + 4, MUTED);
+        left("with hook / bait / pet", gear, y1 + 4, x2 - gear - 4, MUTED);
         int y = begin("spots", x1, y1 + 15, x2, y2);
         int index = 0;
         String picked = picked(outcome).worn().spot.name();
-        boolean forDyes = outcome.settings().forDyes;
         for (Calc.SpotRow row : outcome.rows()) {
             Calc.Spot spot = row.worn().spot;
             if (visible(y)) {
                 line(index, x1, y, x2, spot.name().equals(picked));
                 left(spot.name(), x1 + 4, y + 2, name, TEXT);
                 right(coins(row.worn().total()), yours, y + 2, GOLD);
-                if (wide) right(amount(row.worn().dyes()), dyes, y + 2, TEXT);
-                right(forDyes ? amount(row.best().dyes()) : coins(row.best().total()), best, y + 2, GOOD);
-                left(rig(row.best().rig), best + 10, y + 2, x2 - best - 14, MUTED);
-                tip(x1, y, x2, y + ROW, List.of(spot.name(),
-                        "Your gear: " + coins(row.worn().total()) + "/h, " + amount(row.worn().dyes()) + " dyes",
-                        "Best gear: " + coins(row.best().total()) + "/h, " + amount(row.best().dyes()) + " dyes",
-                        row.best().rig.hook() + " / " + row.best().rig.bait() + " / " + row.best().rig.pet(),
-                        "Click for what it is made of"));
+                dyes(all.yours.get(index), mine, dyes, y + 2);
+                if (forDyes) dyes(all.best.get(index), theirs, best, y + 2);
+                else right(coins(row.best().total()), best + number - 6, y + 2, GOOD);
+                left(rig(row.best().rig), gear, y + 2, x2 - gear - 4, MUTED);
+                if (hover(x1, y, x2, y + ROW)) {
+                    List<String> lines = new ArrayList<>(List.of(spot.name(), "Your gear: " + coins(row.worn().total()) + "/h"));
+                    for (DyeText dye : all.yours.get(index)) lines.add("  " + dye.text);
+                    lines.add("Best gear: " + coins(row.best().total()) + "/h");
+                    for (DyeText dye : all.best.get(index)) lines.add("  " + dye.text);
+                    lines.add(row.best().rig.hook() + " / " + row.best().rig.bait() + " / " + row.best().rig.pet());
+                    lines.add("Click for what it is made of");
+                    tip(x1, y, x2, y + ROW, lines);
+                }
             }
             zone(x1, y, x2, y + ROW, () -> {
                 state.spot(spot.name());
@@ -311,12 +377,14 @@ public final class View extends Surface {
                 PriceList.Price price = outcome.prices().marketOf(item.id);
                 double each = outcome.prices().value(item.id), coins = each * item.amount();
                 line(index, x1, y, middle - 2, false);
-                left(item.name, x1 + 4, y + 2, d - x1 - 10 - c.width(amount(item.amount())), item.id.startsWith("DYE_") ? 0xFFFF9FD6 : TEXT);
-                right(amount(item.amount()), d, y + 2, TEXT);
+                boolean dye = item.id.startsWith("DYE_");
+                String hourly = dye ? oneIn(item.amount()) : amount(item.amount());
+                left(item.name, x1 + 4, y + 2, d - x1 - 10 - c.width(hourly), dye ? dyeColour(item.id) : TEXT);
+                right(hourly, d, y + 2, TEXT);
                 if (wide) right(each > 0 ? coins(each) : "no price", b, y + 2, each > 0 ? MUTED : WARN);
                 right(coins(coins), a, y + 2, GOLD);
-                List<String> lines = new ArrayList<>(List.of(item.name, amount(item.own) + " per hour from your own catches"));
-                if (item.shared > 0) lines.add(amount(item.shared) + " per hour from others");
+                List<String> lines = new ArrayList<>(List.of(item.name, dye ? oneIn(item.own) + " from your own catches" : amount(item.own) + " per hour from your own catches"));
+                if (item.shared > 0) lines.add(dye ? oneIn(item.shared) + " from others" : amount(item.shared) + " per hour from others");
                 lines.add(income > 0 ? String.format(Locale.ROOT, "%.1f%% of the income", coins / income * 100) : "");
                 lines.add(state.ownPrices().containsKey(item.id) ? "Your price: " + coins(each) + " each" : each > 0 ? price.source() + ": " + coins(each) + " each" : "No price known");
                 tip(x1, y, middle - 2, y + ROW, lines);
@@ -961,6 +1029,13 @@ public final class View extends Surface {
         if (value >= 100) return String.format(Locale.ROOT, "%,.0f", value);
         if (value >= 0.01) return Inputs.plain(value);
         return String.format(Locale.ROOT, "1 in %,.0f h", 1 / value);
+    }
+
+    /** A dye, always as "one in so many hours" */
+    static String oneIn(double perHour) {
+        if (perHour <= 0) return "-";
+        double hours = 1 / perHour;
+        return hours < 10 ? "1/" + Inputs.plain(Math.round(hours * 10) / 10.0) + "h" : String.format(Locale.ROOT, "1/%,.0fh", hours);
     }
 
     private static String percent(double chance) {

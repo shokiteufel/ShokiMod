@@ -28,6 +28,11 @@ abstract class Surface {
         void unclip();
     }
 
+    /** What a key means here. Which number the game gives it is not known in this class: those numbers changed with 26.3 */
+    public enum Key {
+        ESCAPE, ENTER, BACKSPACE, DELETE, OTHER
+    }
+
     static final int BACK = 0xF211141A, PANEL = 0xFF1A1E26, STRIPE = 0xFF1E232C, HOVER = 0xFF2A3340, PICKED = 0xFF0B3A57, FIELD = 0xFF272D38, LINE = 0xFF2E3542;
     static final int TEXT = 0xFFE6EAF0, MUTED = 0xFF8A95A6, ACCENT = 0xFF38BDF8, ACCENT_DARK = 0xFF0369A1, GOOD = 0xFF4ADE80, WARN = 0xFFFBBF24, GOLD = 0xFFFFC94D;
     static final int ROW = 12;
@@ -89,12 +94,13 @@ abstract class Surface {
 
     // ------------------------------------------------------------------ input
 
-    public final boolean mouse(double x, double y, int button) {
+    /** @param right the right button; false is the left one, and no other button gets here */
+    public final boolean mouse(double x, double y, boolean right) {
         commit();
         for (int i = zones.size() - 1; i >= 0; i--) {
             Zone zone = zones.get(i);
             if (x < zone.x1 || x >= zone.x2 || y < zone.y1 || y >= zone.y2) continue;
-            Runnable act = button == 1 ? zone.right : button == 0 ? zone.left : null;
+            Runnable act = right ? zone.right : zone.left;
             if (act == null) continue;
             act.run();
             return true;
@@ -116,21 +122,18 @@ abstract class Surface {
     }
 
     /** @return whether the key was used; Escape closes a selection or a field first and only then the window */
-    public final boolean press(int key) {
-        final int escape = 256, enter = 257, back = 259, delete = 261, keypadEnter = 335;
-        if (popup != null && key == escape) {
+    public final boolean press(Key key) {
+        if (popup != null && key == Key.ESCAPE) {
             popup = null;
             return true;
         }
         if (edit == null) return false;
         switch (key) {
-            case escape -> edit = null;
-            case enter, keypadEnter -> commit();
-            case back -> {
-                type(edit.fresh || edit.text.isEmpty() ? "" : edit.text.substring(0, edit.text.length() - 1));
-            }
-            case delete -> type("");
-            default -> {
+            case ESCAPE -> edit = null;
+            case ENTER -> commit();
+            case BACKSPACE -> type(edit.fresh || edit.text.isEmpty() ? "" : edit.text.substring(0, edit.text.length() - 1));
+            case DELETE -> type("");
+            case OTHER -> {
             }
         }
         return true;
@@ -140,6 +143,11 @@ abstract class Surface {
         if (edit == null || character.isEmpty() || character.charAt(0) < ' ' || edit.text.length() > 40) return edit != null;
         type((edit.fresh ? "" : edit.text) + character);
         return true;
+    }
+
+    /** Is a field open that waits for characters? The game only sends them when it is told so */
+    public final boolean typing() {
+        return edit != null;
     }
 
     private void type(String text) {

@@ -113,7 +113,7 @@ class ViewTest {
     /** Clicks on the first text that begins like this */
     private void click(String text, int button) {
         Word word = look(680, 440).words.stream().filter(w -> w.text.startsWith(text)).findFirst().orElseThrow(() -> new AssertionError("no " + text));
-        assertTrue(view.mouse(word.x + 1, word.y + 1, button), text);
+        assertTrue(view.mouse(word.x + 1, word.y + 1, button == 1), text);
         state.refresh(1_000_100);
     }
 
@@ -143,12 +143,42 @@ class ViewTest {
     }
 
     @Test
+    void everyDyeOnItsOwn() {
+        assertEquals("1/109h", View.oneIn(1 / 109.2));
+        assertEquals("1/2.5h", View.oneIn(0.4));
+        assertEquals("1/12,345h", View.oneIn(1 / 12345.0));
+        assertEquals("-", View.oneIn(0));
+        for (boolean forDyes : new boolean[] {false, true}) {
+            saved.own.put("FOR_DYES", String.valueOf(forDyes));
+            state.changed();
+            state.refresh(1_000_100);
+            List<Word> words = look(680, 440).words;
+            assertTrue(words.stream().anyMatch(w -> w.text.matches("Aquamarine 1/[0-9.,]+h")));
+            assertTrue(words.stream().anyMatch(w -> w.text.matches("Carmine 1/[0-9.,]+h")));
+            assertFalse(words.stream().anyMatch(w -> w.text.matches("Aquamarine (?!1/).*")));
+        }
+        Calc.Result hub = state.outcome().rows().stream().map(Calc.SpotRow::worn).filter(r -> r.items.containsKey("DYE_BONE")).findFirst().orElseThrow();
+        assertTrue(hub.dyeRows().size() >= 2);
+        assertEquals(hub.dyes(), hub.dyeRows().stream().mapToDouble(Calc.ItemRow::amount).sum(), 1e-12);
+    }
+
+    @Test
+    void asksForCharactersOnlyWhileAFieldIsOpen() {
+        view.open(View.Tab.SETUP);
+        assertFalse(view.typing());
+        click("100.5", 0);
+        assertTrue(view.typing());
+        assertTrue(view.press(View.Key.ENTER));
+        assertFalse(view.typing());
+    }
+
+    @Test
     void typingANumberAndTakingItBack() {
         view.open(View.Tab.SETUP);
         assertEquals("100.5", state.inputs.text(Input.MAGIC_FIND));
         click("100.5", 0);
         for (String key : "250".split("")) assertTrue(view.write(key));
-        assertTrue(view.press(257));
+        assertTrue(view.press(View.Key.ENTER));
         assertEquals("250", saved.own.get("MAGIC_FIND"));
         click("250", 1);
         assertEquals("100.5", state.inputs.text(Input.MAGIC_FIND));
@@ -157,10 +187,10 @@ class ViewTest {
     @Test
     void escapeClosesAFieldBeforeTheWindow() {
         view.open(View.Tab.SETUP);
-        assertFalse(view.press(256));
+        assertFalse(view.press(View.Key.ESCAPE));
         click("100.5", 0);
-        assertTrue(view.press(256));
-        assertFalse(view.press(256));
+        assertTrue(view.press(View.Key.ESCAPE));
+        assertFalse(view.press(View.Key.ESCAPE));
         assertTrue(saved.own.isEmpty());
     }
 

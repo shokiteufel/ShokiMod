@@ -176,6 +176,11 @@ public final class Calc {
             return sum;
         }
 
+        /** Every dye on its own, the most likely one first */
+        public List<ItemRow> dyeRows() {
+            return items.values().stream().filter(row -> row.id.startsWith("DYE_") && row.amount() > 0).sorted(Comparator.comparingDouble(row -> -row.amount())).toList();
+        }
+
         private void add(String id, String name, double amount, boolean shared) {
             ItemRow row = items.computeIfAbsent(id, key -> new ItemRow(key, name));
             if (shared) row.shared += amount;

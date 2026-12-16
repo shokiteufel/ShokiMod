@@ -1,8 +1,10 @@
 package com.shokiteufel.shokimod.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.shokiteufel.shokimod.fishingprofit.FishingProfit;
 import com.shokiteufel.shokimod.fishingprofit.View;
 import com.shokiteufel.shokimod.handler.FishingProfitReader;
+import com.shokiteufel.shokimod.handler.MouseButtons;
 import com.shokiteufel.shokimod.util.ModSound;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -26,6 +28,8 @@ public class FishingProfitScreen extends Screen {
 
     private final FishingProfit state;
     private final View view;
+    /** Was the game told that this window wants characters? */
+    private boolean typing;
 
     /** @param note a line to show at the bottom, empty for none */
     public FishingProfitScreen(String note) {
@@ -64,14 +68,23 @@ public class FishingProfitScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        askForCharacters(view.typing());
         state.refresh(System.currentTimeMillis());
         List<String> tip = view.frame(new GameCanvas(graphics, font, left(), top()), mouseX - left(), mouseY - top(), wide(), high());
         if (!tip.isEmpty()) graphics.setComponentTooltipForNextFrame(font, tip.stream().<Component>map(Component::literal).toList(), mouseX, mouseY);
     }
 
+    /** Since 26.3 typed characters only arrive while somebody has asked for them; the game's own text fields do that when they get the focus */
+    private void askForCharacters(boolean wanted) {
+        if (typing == wanted) return;
+        typing = wanted;
+        minecraft.textInputManager().onTextInputFocusChange(this, wanted);
+    }
+
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (view.mouse(event.x() - left(), event.y() - top(), event.button())) {
+        boolean right = MouseButtons.isRight(event.button());
+        if ((right || MouseButtons.isLeft(event.button())) && view.mouse(event.x() - left(), event.y() - top(), right)) {
             ModSound.playUi(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f, 0.25f);
             return true;
         }
@@ -85,7 +98,18 @@ public class FishingProfitScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        return view.press(event.key()) || super.keyPressed(event);
+        return view.press(keyOf(event.key())) || super.keyPressed(event);
+    }
+
+    /** The numbers come from the game: since 26.3 they are SDL's, Escape is 41 and no longer 256 */
+    static View.Key keyOf(int key) {
+        return switch (key) {
+            case InputConstants.KEY_ESCAPE -> View.Key.ESCAPE;
+            case InputConstants.KEY_RETURN, InputConstants.KEY_NUMPADENTER -> View.Key.ENTER;
+            case InputConstants.KEY_BACKSPACE -> View.Key.BACKSPACE;
+            case InputConstants.KEY_DELETE -> View.Key.DELETE;
+            default -> View.Key.OTHER;
+        };
     }
 
     @Override
@@ -96,6 +120,7 @@ public class FishingProfitScreen extends Screen {
     @Override
     public void removed() {
         view.leave();
+        askForCharacters(false);
         super.removed();
     }
 
