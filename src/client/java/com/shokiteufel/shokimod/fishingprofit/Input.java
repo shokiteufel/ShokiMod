@@ -7,6 +7,7 @@ public enum Input {
 
     HOOKS(Section.STATS, "Hooks per hour", "1000", "From the Sea Creature Tracker after 5 minutes of fishing. A double hook counts once."),
     DOUBLE_HOOK(Section.STATS, "Double Hook Chance %", "0", "From /stats."),
+    SEA_CREATURE_CHANCE(Section.STATS, "Sea Creature Chance %", "100", "From /stats. Hooks per hour are sea creatures already, so this only tells how many of them another Beacon effect would cost: above 100% it makes no difference."),
     MAGIC_FIND(Section.STATS, "Magic Find (base)", "100", "From /stats, without the shards that counted there: those, Bestiary and Bobbin' Time are added for each creature."),
     TRACKING(Section.STATS, "Tracking (base)", "0", "From /stats, without the tracker shards: those are added for each creature."),
     HUNTING_FORTUNE(Section.STATS, "Hunting Fortune", "0", "From /stats."),
@@ -20,7 +21,7 @@ public enum Input {
     BOBBIN_LEVEL(Section.GEAR, "Bobbin' Time", Inputs.AS_WORN, List.of(Inputs.AS_WORN, "None", "III", "IV", "V"),
             "As worn: from the armor in /stats. A level counts on all 4 pieces: +2.4, +3.2 or +4 Magic Find and Tracking for each bobber close by, yours and one per player with you, 5 at most."),
     BEACON(Section.GEAR, "Beacon effect", Inputs.AS_IN_STATS, List.of(Inputs.AS_IN_STATS, "None", "Sea Creature Chance", "Magic Find", "Tracking"),
-            "Another effect than the one that was on when you read /stats. Open the Flat Bonuses of Magic Find and Tracking once (Stats page, Sources), then one that is already in your stats is taken out first. Sea Creature Chance only counts in the Builder: hooks per hour are catches already."),
+            "Another effect than the one that was on when you read /stats. Open the Flat Bonuses of Magic Find and Tracking once (Stats page, Sources), then one that is already in your stats is taken out first. Below you see what each effect brings; the best gear on the Profit page names the best one."),
     BEACON_LEVEL(Section.GEAR, "Beacon level", "V Scorched", Inputs.BEACON_LEVELS, "V Scorched: level V with a Scorched Power Crystal. Only counts if you picked an effect."),
     SQUID_HAT(Section.GEAR, "Squid Hat", "From the helmet in /stats. Squid and Inkling bite twice as often."),
     SHARK_SCALE(Section.GEAR, "Shark Scale Armor (4 pieces)", "From the armor in /stats. +20% Shark chance."),
@@ -54,6 +55,8 @@ public enum Input {
     BOBBIN(Section.HIDDEN, "Bobbin' Time per bobber", "0", ""),
     BEACON_MF(Section.HIDDEN, "Beacon Magic Find in /stats", "0", ""),
     BEACON_TRACKING(Section.HIDDEN, "Beacon Tracking in /stats", "0", ""),
+
+    BEACON_SCC(Section.HIDDEN, "Beacon Sea Creature Chance in /stats", "0", ""),
 
     SPOOKY(Section.HIDDEN, "Spooky Festival", ""),
     SHARK(Section.HIDDEN, "Fishing Festival", ""),

@@ -222,6 +222,7 @@ public final class View extends Surface {
         if (state.inputs.origin(Input.HOOKS) == Inputs.Origin.STANDARD) missing.add("hooks per hour");
         PriceList prices = state.prices();
         if (prices != null && !prices.loaded) left("Prices are still loading", x1 + 2, y + 2, x2 - x1, WARN);
+        else if (state.inputs.text(Input.SELL).equals(PriceList.NPC)) left("Shopkeeper prices only (the emerald above): most drops are worth far more on the Bazaar", x1 + 2, y + 2, x2 - x1, WARN);
         else if (state.inputs.on(Input.TREASURE) && !p.stats.isEmpty()) left("Treasure Hook at every spot, " + plain(state.inputs.number(Input.TREASURE_CHANCE)) + "% Treasure Chance before place, bait and pet, +" + plain(outcomePercent()) + "% through Bobbin' Time, "
                 + plain(state.inputs.number(Input.HOOKS)) + " hooks per hour", x1 + 2, y + 2, x2 - x1, MUTED);
         else if (missing.isEmpty()) left("Calculated with your own stats, shards and Bestiary, " + plain(state.inputs.number(Input.HOOKS)) + " hooks per hour", x1 + 2, y + 2, x2 - x1, MUTED);
@@ -337,7 +338,8 @@ public final class View extends Surface {
                     lines.add("Best gear: " + coins(row.best().total()) + "/h");
                     if (row.best().treasure()) lines.add("  " + treasure(row.best()));
                     for (DyeText dye : all.best.get(index)) lines.add("  " + dye.name + " " + dye.text);
-                    if (row.missing().isEmpty()) lines.add(row.best().treasure() ? "You already have the best gear" : "You already have the best hook, bait and pet");
+                    if (!row.best().treasure()) lines.add("  " + beaconOf(outcome, row.best()));
+                    if (row.missing().isEmpty()) lines.add(row.best().treasure() ? "You already have the best gear" : "You already have the best hook, bait, pet and Beacon");
                     else lines.add("What you are missing:");
                     for (Calc.Step step : row.missing()) lines.add("  " + step.part() + ": " + step.from() + " -> " + step.to() + "  " + gain(step, forDyes));
                     if (row.best().treasure() && !row.missing().isEmpty()) lines.add("With the same hooks per hour: keep enough Fishing Speed when you change armor");
@@ -376,7 +378,7 @@ public final class View extends Surface {
         panel(x1, y, x2, y + Math.max(1, row.missing().size()) * ROW + 2);
         y++;
         if (row.missing().isEmpty()) {
-            c.text(row.best().treasure() ? "You already have the best gear for this spot" : "You already have the best hook, bait and pet for this spot", x1 + 4, y + 2, GOOD);
+            c.text(row.best().treasure() ? "You already have the best gear for this spot" : "You already have the best hook, bait, pet and Beacon for this spot", x1 + 4, y + 2, GOOD);
             return y + ROW + 4;
         }
         int from = x1 + 16 + row.missing().stream().mapToInt(step -> c.width(step.part())).max().orElse(0), widest = 0;
@@ -426,7 +428,7 @@ public final class View extends Surface {
         right -= c.width("Your gear") + 14;
         button("Your gear", right, y1, !showBest, () -> showBest = false);
         left(result.spot.name() + ": " + coins(result.total()) + "/h" + (result.baitCost > 0 ? " after " + coins(result.baitCost) + " for bait" : "")
-                + (result.sharedCoins > 0 ? ", " + coins(result.sharedCoins) + " from others" : ""), x1 + 2, y1 + 3, right - x1 - 8, TEXT);
+                + (result.sharedCoins > 0 ? ", " + coins(result.sharedCoins) + " from others" : "") + (result.treasure() ? "" : "   " + beaconOf(outcome, result)), x1 + 2, y1 + 3, right - x1 - 8, TEXT);
 
         int top = y1 + 17, middle = x1 + (x2 - x1) * 52 / 100;
         // In a small window the lists need the room; there it is in the description of the spot
@@ -537,10 +539,49 @@ public final class View extends Surface {
                 if (input.section != section) continue;
                 if (visible(y)) input(input, x1, y, x2);
                 y += ROW + 1;
+                if (input == Input.BEACON_LEVEL) y = beacons(x1, y, x2);
             }
             y += 4;
         }
         return y;
+    }
+
+    /** What your gear brings at the picked spot with each Beacon effect; a click takes it. @return where the column goes on */
+    private int beacons(int x1, int y, int x2) {
+        FishingProfit.Outcome outcome = state.outcome();
+        if (outcome == null || outcome.rows().isEmpty() || state.inputs.on(Input.TREASURE)) return y;
+        Calc.SpotRow row = picked(outcome);
+        left("With your gear at " + row.worn().spot.name() + ":", x1 + 9, y + 2, x2 - x1 - 12, MUTED);
+        y += ROW + 1;
+        if (row.beacons().isEmpty()) {
+            left("Pick the effect you have on now to compare", x1 + 9, y + 2, x2 - x1 - 12, WARN);
+            return y + ROW + 1;
+        }
+        boolean forDyes = outcome.settings().forDyes;
+        double most = row.beacons().values().stream().mapToDouble(result -> forDyes ? result.dyes() : result.total()).max().orElse(0);
+        for (Map.Entry<String, Calc.Result> entry : row.beacons().entrySet()) {
+            Calc.Result result = entry.getValue();
+            boolean now = entry.getKey().equals(outcome.settings().beacon), best = (forDyes ? result.dyes() : result.total()) >= most;
+            if (hover(x1, y, x2, y + ROW)) c.fill(x1, y, x2, y + ROW, HOVER);
+            String brings = coins(result.total()) + "/h" + (result.dyes() > 0 ? "  dye " + oneIn(result.dyes()) : "");
+            left(entry.getKey() + (now ? " (now)" : ""), x1 + 15, y + 2, x2 - x1 - 20 - c.width(brings), now ? ACCENT : TEXT);
+            right(brings, x2, y + 2, best ? GOOD : GOLD);
+            tip(x1, y, x2, y + ROW, List.of(entry.getKey() + ", level " + Inputs.BEACON_LEVELS.get(outcome.settings().beaconLevel - 1), brings, "Green: the best one for " + (forDyes ? "dyes" : "coins"), "Click to calculate with it"));
+            int level = outcome.settings().beaconLevel;
+            zone(x1, y, x2, y + ROW, () -> {
+                state.inputs.set(Input.BEACON_LEVEL, Inputs.BEACON_LEVELS.get(level - 1));
+                set(Input.BEACON, entry.getKey());
+            }, null);
+            y += ROW;
+        }
+        return y + 2;
+    }
+
+    /** The Beacon effect behind a result, in words; empty where it changes nothing */
+    private static String beaconOf(FishingProfit.Outcome outcome, Calc.Result result) {
+        if (result.treasure()) return "";
+        String effect = outcome.calc().beacon(result.rig);
+        return effect.isEmpty() ? "Beacon: not read, pick it on the Setup page" : "Beacon: " + effect;
     }
 
     private void input(Input input, int x1, int y, int x2) {

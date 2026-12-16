@@ -440,6 +440,11 @@ public final class Sources {
         return 1 + 0.02 * levelOf(attribute) * (1 + 0.05 * levelOf("Echo of Echoes"));
     }
 
+    /** Is Marina's perk on that makes double hooks out of Sea Creature Chance? */
+    boolean doubleTrouble() {
+        return levelOf("Marina: Double Trouble") > 0;
+    }
+
     private int levelOf(String name) {
         for (Source source : all()) {
             if (source.name.equals(name) || source.attribute.equals(name)) return level(source);

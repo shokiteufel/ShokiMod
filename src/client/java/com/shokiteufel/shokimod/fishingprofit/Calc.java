@@ -34,6 +34,8 @@ public final class Calc {
             "Spooky Bait", "Shark Bait", "Hotspot Bait", "Carrot Bait", "Worm Bait", "Golden Bait", "Treasure Bait", "Blessed Bait");
     public static final List<String> PETS = List.of(NONE, "Bat (Mythic)", "Megalodon (Legendary)", HERMIT_CRAB, "Baby Yeti (Legendary)", "Baby Yeti (Mythic)", DRONE, DOLPHIN, SEAL, REINDEER);
     public static final List<String> BAIT_ACCESSORIES = List.of(NONE, "Bait Talisman", "Bait Ring", "Bait Artifact");
+    /** The Beacon effects that change something here */
+    public static final List<String> BEACONS = List.of("Sea Creature Chance", "Magic Find", "Tracking");
     public static final List<String> WEATHER = List.of(NONE, "Smog", "Acid Rain");
     private static final double[] BAIT_ACCESSORY_VALUE = {0, 2.5, 5, 10};
 
@@ -111,10 +113,15 @@ public final class Calc {
      * The exchangeable part of the gear, which the search for the best one goes through.
      *
      * @param changes only for treasure fishing: gear that is not worn now
+     * @param beacon  another Beacon effect than the one that is on, one of {@link #BEACONS}; empty = as it is
      */
-    public record Rig(String hook, String bait, String pet, Set<TreasureGear.Upgrade> changes) {
+    public record Rig(String hook, String bait, String pet, Set<TreasureGear.Upgrade> changes, String beacon) {
         public Rig(String hook, String bait, String pet) {
-            this(hook, bait, pet, Set.of());
+            this(hook, bait, pet, Set.of(), "");
+        }
+
+        Rig withBeacon(String effect) {
+            return new Rig(hook, bait, pet, changes, effect);
         }
     }
 
@@ -130,6 +137,11 @@ public final class Calc {
         /** What Bobbin' Time adds to Magic Find and Tracking on sea creatures, all bobbers together */
         public double bobbin;
         public Rig rig = new Rig(NONE, NONE, NONE);
+        /** The Beacon effect inside these values: one of {@link #BEACONS}, {@link #NONE}, or empty if nobody knows; and its level, which every other effect would have too */
+        public String beacon = "";
+        public int beaconLevel = 6;
+        /** Percent, with the Beacon that is on. Only to tell how many sea creatures another effect would cost */
+        public double seaCreatureChance = 100;
         /** Level of the Carnival perk, 0 to 2 */
         public double elusiveHunter;
         /** Levels of the perks from Doug: 0 to 5, 0 to 5 and 0 to 2 */
@@ -256,8 +268,8 @@ public final class Calc {
         }
     }
 
-    /** One spot with the gear worn now and with the best hook, bait and pet for it, for treasure fishing with everything else that helps too. "Missing": what to change for that, the change that brings most first; all of them together are the whole difference */
-    public record SpotRow(Result worn, Result best, List<Step> missing) {
+    /** One spot with the gear worn now and with the best hook, bait and pet for it, for treasure fishing with everything else that helps too. "Missing": what to change for that, the change that brings most first; all of them together are the whole difference. "Beacons": the gear worn now with each effect */
+    public record SpotRow(Result worn, Result best, List<Step> missing, Map<String, Result> beacons) {
     }
 
     private final GameData data;
@@ -336,7 +348,7 @@ public final class Calc {
         shards += sources.onMob(c);
         // Level 100 pets on their own kind
         double pet = rig.pet.startsWith("Baby Yeti") && c.pool.equals("Winter") || rig.pet.startsWith("Megalodon") && c.pool.equals("Shark") ? 10 : 0;
-        return Math.min(500, s.magicFind + 3 * tier(c) + shards + s.bobbin + pet);
+        return Math.min(500, s.magicFind + beaconChange(rig, "Magic Find") + 3 * tier(c) + shards + s.bobbin + pet);
     }
 
     public double tracking(Creature c, Spot spot, Rig rig) {
@@ -349,8 +361,39 @@ public final class Calc {
         // The mythic Baby Yeti tracks in Jerry's Workshop
         double pet = rig.pet.equals("Baby Yeti (Mythic)") && spot.pools.contains("Winter") ? 10 : 0;
         double carnival = c.is("Elusive") ? 2.5 * s.elusiveHunter : 0;
-        return s.tracking + carnival + menuTrackers(profile, spot.fishingIsland, spot.foragingIsland, spot.mining(), spot.combat())
+        return s.tracking + beaconChange(rig, "Tracking") + carnival + menuTrackers(profile, spot.fishingIsland, spot.foragingIsland, spot.mining(), spot.combat())
                 + single * 0.5 * trackerEcho(profile) + s.bobbin + pet;
+    }
+
+    /** The Beacon effect with this gear: the one of the gear, or the one that is on */
+    public String beacon(Rig rig) {
+        return rig.beacon.isEmpty() ? s.beacon : rig.beacon;
+    }
+
+    /** What a Beacon gives to a stat: half a point per level, Sea Creature Chance a whole one */
+    private double beaconValue(String effect, String stat) {
+        return effect.equals(stat) ? s.beaconLevel * (stat.equals("Sea Creature Chance") ? 1 : 0.5) : 0;
+    }
+
+    private double beaconChange(Rig rig, String stat) {
+        return rig.beacon.isEmpty() ? 0 : beaconValue(rig.beacon, stat) - beaconValue(s.beacon, stat);
+    }
+
+    /** Sea Creature Chance with another Beacon effect; Bobbin' Time raises that part too */
+    private double seaCreatureChance(Rig rig) {
+        return Math.max(0, s.seaCreatureChance + beaconChange(rig, "Sea Creature Chance") * (1 + s.bobbin / 100));
+    }
+
+    /** Catches of sea creatures per hour: less Sea Creature Chance than now means fewer of them, above 100 percent it changes nothing */
+    private double catches(Rig rig) {
+        double now = Math.min(100, s.seaCreatureChance);
+        return rig.beacon.isEmpty() || now <= 0 ? s.hooks : s.hooks * Math.min(100, seaCreatureChance(rig)) / now;
+    }
+
+    /** Marina's Double Trouble: 0.1 percent for every whole point of Sea Creature Chance */
+    private double doubleHook(Rig rig) {
+        double change = rig.beacon.isEmpty() || !sources.doubleTrouble() ? 0 : 0.1 * (Math.floor(seaCreatureChance(rig) + 1e-6) - Math.floor(s.seaCreatureChance + 1e-6));
+        return Math.clamp(s.doubleHook + change, 0, 100);
     }
 
     /** Decent, Good, Great and Excellent Karma: Hunting Fortune on shards of one rarity, not part of the stat in the menu */
@@ -490,8 +533,8 @@ public final class Calc {
     // ------------------------------------------------------------------ an hour
 
     /** Creatures per hour: every catch is one, a double hook brings a second */
-    private double perHour() {
-        return s.hooks * (1 + Math.min(100, s.doubleHook) / 100);
+    private double perHour(Rig rig) {
+        return catches(rig) * (1 + doubleHook(rig) / 100);
     }
 
     public Result run(Spot spot, Rig rig) {
@@ -518,8 +561,8 @@ public final class Calc {
         addKills(result, chances, 1, false);
         // Every sea creature killed near placed Chumcap Buckets drops one Chum per bucket, up to four; Bucket Lover gives 5 percent per level for an extra one
         double buckets = Math.min(4, Math.max(Math.floor(s.buckets), s.ownBucket ? 1 : 0));
-        if (buckets > 0 && !spot.lava) result.add("CHUM", "Chum", perHour() * buckets * (1 + 0.05 * level("Bucket Lover")), false);
-        if (rig.pet.equals(DRONE)) addTreasure(result, spot, s.hooks * CONTRABAND_CHANCE, 0, 0);
+        if (buckets > 0 && !spot.lava) result.add("CHUM", "Chum", perHour(rig) * buckets * (1 + 0.05 * level("Bucket Lover")), false);
+        if (rig.pet.equals(DRONE)) addTreasure(result, spot, catches(rig) * CONTRABAND_CHANCE, 0, 0);
         if (s.mates > 0) {
             int from = GameData.RARITIES.indexOf(s.shareFrom);
             Map<Creature, Double> shared = new LinkedHashMap<>();
@@ -537,7 +580,7 @@ public final class Calc {
         for (Map.Entry<Creature, Double> entry : chances.entrySet()) {
             Creature c = entry.getKey();
             // A Puddle Jumper never comes as a double hook
-            double kills = entry.getValue() * anglers * (c.name.equals("Puddle Jumper") ? s.hooks : perHour());
+            double kills = entry.getValue() * anglers * (c.name.equals("Puddle Jumper") ? catches(result.rig) : perHour(result.rig));
             CreatureRow row = result.creatures.computeIfAbsent(c.name, name -> new CreatureRow(c));
             if (shared) {
                 row.shared += kills;
@@ -737,7 +780,19 @@ public final class Calc {
             }
             if (withPet != null && better(withPet, best)) best = withPet;
         }
-        return s.treasure ? upgraded(spot, best) : best;
+        return s.treasure ? upgraded(spot, best) : withBeacon(spot, best);
+    }
+
+    /** The best Beacon effect for the best gear; which hook and bait are best hardly depends on it. Nothing changes if nobody knows what is on now */
+    private Result withBeacon(Spot spot, Result start) {
+        Result best = start;
+        if (s.beacon.isEmpty()) return best;
+        for (String effect : BEACONS) {
+            if (effect.equals(s.beacon)) continue;
+            Result with = run(spot, start.rig.withBeacon(effect));
+            if (better(with, best)) best = with;
+        }
+        return best;
     }
 
     /** Treasure fishing: goes on from the best hook, bait and pet with everything else that can be changed, until no single change brings more */
@@ -755,7 +810,7 @@ public final class Calc {
                 if (!canMatter(pet, spot)) continue;
                 for (String bait : BAITS) {
                     if (!canMatter(bait, spot)) continue;
-                    Result with = run(spot, new Rig(now.rig.hook, bait, pet, now.rig.changes));
+                    Result with = run(spot, new Rig(now.rig.hook, bait, pet, now.rig.changes, now.rig.beacon));
                     if (better(with, best)) best = with;
                 }
             }
@@ -768,7 +823,7 @@ public final class Calc {
         Set<TreasureGear.Upgrade> changes = new LinkedHashSet<>(rig.changes);
         if (change.part().equals(TreasureGear.REFORGE)) changes.removeIf(other -> other.part().equals(TreasureGear.REFORGE));
         changes.add(change);
-        return new Rig(rig.hook, rig.bait, rig.pet, changes);
+        return new Rig(rig.hook, rig.bait, rig.pet, changes, rig.beacon);
     }
 
     /** Every spot under the events switched on, best first */
@@ -778,7 +833,11 @@ public final class Calc {
         if (s.treasure) spots.addAll(List.of(JUNK, TOMB));
         for (Spot spot : spots) {
             Result worn = run(spot, s.treasure ? new Rig(TREASURE_HOOK, s.rig.bait, s.rig.pet) : s.rig), best = best(spot);
-            list.add(new SpotRow(worn, best, missing(spot, worn, best)));
+            Map<String, Result> beacons = new LinkedHashMap<>();
+            if (!s.treasure && !s.beacon.isEmpty()) {
+                for (String effect : BEACONS) beacons.put(effect, run(spot, worn.rig.withBeacon(effect.equals(s.beacon) ? "" : effect)));
+            }
+            list.add(new SpotRow(worn, best, missing(spot, worn, best), beacons));
         }
         list.sort(Comparator.comparingDouble((SpotRow row) -> s.forDyes ? row.best.dyes() : row.best.total()).reversed());
         return list;
@@ -792,9 +851,10 @@ public final class Calc {
         while (true) {
             Step next = null;
             Rig has = now.rig, goal = best.rig;
-            if (!has.hook.equals(goal.hook)) next = step(spot, "Hook", has.hook, goal.hook, now, new Rig(goal.hook, has.bait, has.pet, has.changes), next);
-            if (!has.bait.equals(goal.bait)) next = step(spot, "Bait", has.bait, goal.bait, now, new Rig(has.hook, goal.bait, has.pet, has.changes), next);
-            if (!has.pet.equals(goal.pet)) next = step(spot, "Pet", has.pet, goal.pet, now, new Rig(has.hook, has.bait, goal.pet, has.changes), next);
+            if (!has.hook.equals(goal.hook)) next = step(spot, "Hook", has.hook, goal.hook, now, new Rig(goal.hook, has.bait, has.pet, has.changes, has.beacon), next);
+            if (!has.bait.equals(goal.bait)) next = step(spot, "Bait", has.bait, goal.bait, now, new Rig(has.hook, goal.bait, has.pet, has.changes, has.beacon), next);
+            if (!has.pet.equals(goal.pet)) next = step(spot, "Pet", has.pet, goal.pet, now, new Rig(has.hook, has.bait, goal.pet, has.changes, has.beacon), next);
+            if (!has.beacon.equals(goal.beacon)) next = step(spot, "Beacon", s.beacon, goal.beacon, now, has.withBeacon(goal.beacon), next);
             for (TreasureGear.Upgrade change : goal.changes) {
                 if (!has.changes.contains(change)) next = step(spot, change.part(), change.from(), change.to(), now, with(has, change), next);
             }

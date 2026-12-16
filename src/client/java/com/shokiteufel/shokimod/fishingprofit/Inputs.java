@@ -129,6 +129,40 @@ public final class Inputs {
         return (beacon() == stat ? 0.5 * beaconLevel() : 0) - (origin(value) == Origin.READ ? number(inside) : 0);
     }
 
+    /** In the order of {@link Calc#BEACONS}. No constant: {@link Input} needs this class while it loads */
+    private static List<Input> insideStats() {
+        return List.of(Input.BEACON_SCC, Input.BEACON_MF, Input.BEACON_TRACKING);
+    }
+
+    /** The effect that is on: the picked one, otherwise the one in the game's lists; {@link Calc#NONE} if complete lists name none, empty if nobody knows */
+    private String activeBeacon() {
+        if (beacon() >= 0) return beacon() == Stat.COUNT ? Calc.NONE : Stat.NAMES.get(beacon());
+        int known = 0;
+        for (Input inside : insideStats()) {
+            if (origin(inside) != Origin.READ) continue;
+            if (number(inside) > 0) return Calc.BEACONS.get(insideStats().indexOf(inside));
+            known++;
+        }
+        return known == insideStats().size() ? Calc.NONE : "";
+    }
+
+    /** The level of that effect; what the game showed counts before the standard */
+    private int activeLevel() {
+        if (beacon() >= 0) return beaconLevel();
+        for (Input inside : insideStats()) {
+            double value = origin(inside) == Origin.READ ? number(inside) : 0;
+            if (value > 0) return (int) Math.clamp(Math.round(value / (inside == Input.BEACON_SCC ? 1 : 0.5)), 1, 6);
+        }
+        return beaconLevel();
+    }
+
+    /** Sea Creature Chance with the Beacon that is on now. Nobody knows what was on when the stats were read: then it is taken for the same one */
+    private double seaCreatureChance(double bobbin) {
+        double value = number(Input.SEA_CREATURE_CHANCE);
+        if (beacon() < 0 || origin(Input.SEA_CREATURE_CHANCE) != Origin.READ || origin(Input.BEACON_SCC) != Origin.READ) return value;
+        return Math.max(0, value + ((beacon() == Stat.SCC ? beaconLevel() : 0) - number(Input.BEACON_SCC)) * (1 + bobbin / 100));
+    }
+
     public Calc.Settings settings() {
         Calc.Settings s = new Calc.Settings();
         s.hooks = number(Input.HOOKS);
@@ -138,6 +172,9 @@ public final class Inputs {
         s.huntingFortune = number(Input.HUNTING_FORTUNE);
         s.charm = number(Input.CHARM);
         s.bobbin = (bobbin() < 0 ? Math.min(4, number(Input.BOBBIN)) : 4 * Sources.BOBBIN_VALUE[bobbin()]) * bobbers();
+        s.beacon = activeBeacon();
+        s.beaconLevel = activeLevel();
+        s.seaCreatureChance = seaCreatureChance(s.bobbin);
         s.rig = rig();
         s.squidHat = on(Input.SQUID_HAT);
         s.sharkScale = on(Input.SHARK_SCALE);
@@ -180,6 +217,7 @@ public final class Inputs {
         Map<Input, String> out = new EnumMap<>(Input.class);
         if (live.hooksPerHour > 0) out.put(Input.HOOKS, plain(Math.round(live.hooksPerHour)));
         stat(out, Input.DOUBLE_HOOK, profile.stat("Double Hook Chance"), 0);
+        stat(out, Input.SEA_CREATURE_CHANCE, profile.stat("Sea Creature Chance"), 0);
         stat(out, Input.HUNTING_FORTUNE, profile.stat("Hunting Fortune"), 0);
         stat(out, Input.CHARM, profile.stat("Charm Chance"), 0);
         // The menu shows the stats with the shards already in them that count where the player stands; the calculation adds those itself
@@ -195,6 +233,8 @@ public final class Inputs {
         if (treasure != null) out.put(Input.TREASURE_PERCENT, plain(treasure.additive()));
 
         double beaconMf = profile.beacon("Magic Find"), beaconTracking = profile.beacon("Tracking");
+        double beaconScc = profile.beacon("Sea Creature Chance");
+        if (beaconScc >= 0) out.put(Input.BEACON_SCC, plain(beaconScc));
         if (beaconMf >= 0) out.put(Input.BEACON_MF, plain(beaconMf));
         if (beaconTracking >= 0) out.put(Input.BEACON_TRACKING, plain(beaconTracking));
         Profile.Task piper = profile.tasks.get("drake piper 1");

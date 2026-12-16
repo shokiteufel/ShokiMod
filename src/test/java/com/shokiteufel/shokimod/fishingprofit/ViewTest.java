@@ -157,6 +157,21 @@ class ViewTest {
     }
 
     @Test
+    void beaconsAreComparedOnTheSetupPage() {
+        view.open(View.Tab.SETUP);
+        assertTrue(look(680, 1200).words.stream().anyMatch(w -> w.text.startsWith("Pick the effect you have on")));
+        saved.own.put("BEACON", "Sea Creature Chance");
+        state.changed();
+        state.refresh(1_000_100);
+        Word tracking = look(680, 1200).words.stream().filter(w -> w.text.equals("Tracking")).reduce((first, second) -> second).orElseThrow();
+        assertTrue(view.mouse(tracking.x + 1, tracking.y + 1, false));
+        assertEquals("Tracking", saved.own.get("BEACON"));
+        view.open(View.Tab.PROFIT);
+        state.refresh(1_000_200);
+        assertTrue(look(680, 440).words.stream().anyMatch(w -> w.text.contains("Beacon: Tracking")));
+    }
+
+    @Test
     void whatIsMissingForTheBestGear() {
         for (boolean forDyes : new boolean[] {false, true}) {
             saved.own.put("FOR_DYES", String.valueOf(forDyes));
