@@ -16,6 +16,8 @@ import com.shokiteufel.shokimod.util.ShopPrices;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -163,10 +165,8 @@ public final class SackOverview {
     private static int menuTicks = 0;
     private static String lastMenuLog = "";
 
-    private static boolean leftWasDown = false;
-    private static boolean rightWasDown = false;
-    private static boolean upWasDown = false;
-    private static boolean downWasDown = false;
+    /** The arrow keys that are down right now: the game repeats a held key, but only the press counts */
+    private static final Set<Integer> HELD = new HashSet<>();
 
     private SackOverview() {
     }
@@ -174,6 +174,29 @@ public final class SackOverview {
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(SackOverview::tick);
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> onTooltip(stack.getHoverName().getString(), lines));
+        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            if (screen instanceof AbstractContainerScreen<?>) ScreenKeyboardEvents.allowKeyPress(screen).register((open, key) -> allowKey(key.key()));
+        });
+    }
+
+    /**
+     * An arrow key with the pointer on "Sell Sacks Now" belongs to the list. It must not get to the window as well: the game walks from button to button with the arrow keys, marks one
+     * (a quick search for example) and shows its description instead of the list (the user's report, 16.12.).
+     */
+    private static boolean allowKey(int key) {
+        boolean side = key == InputConstants.KEY_LEFT || key == InputConstants.KEY_RIGHT, price = key == InputConstants.KEY_UP || key == InputConstants.KEY_DOWN;
+        if (!side && !price) return true;
+        boolean fresh = pressed(true, !HELD.add(key));
+        if (!FeatureGate.sackOverview() || !overSellSacks(Minecraft.getInstance())) return true;
+        if (!fresh) return false;
+        if (key == InputConstants.KEY_LEFT) page = Math.max(0, page - 1);
+        else if (key == InputConstants.KEY_RIGHT) page = page + 1;
+        else {
+            cfg().mode = cfg().mode.other();
+            ModConfig.INSTANCE.saveNow();
+            rankedAt = 0L;
+        }
+        return false;
     }
 
     private static ModConfig.SackOverviewCategory cfg() {
@@ -946,6 +969,7 @@ public final class SackOverview {
     }
 
     private static void tick(Minecraft client) {
+        if (!HELD.isEmpty()) HELD.removeIf(key -> !ShortcutHandler.isDown(key));
         if (!FeatureGate.sackOverview() || client.player == null) {
             if (!redSlots.isEmpty()) redSlots = Set.of();
             return;
@@ -953,29 +977,6 @@ public final class SackOverview {
         saveIfDue(System.currentTimeMillis());
         readMenu(client);
         PvSacks.tick(client);
-        if (!overSellSacks(client)) {
-            // Even a key that is still held does not count as a press when the pointer later gets onto the button
-            leftWasDown = ShortcutHandler.isDown(InputConstants.KEY_LEFT);
-            rightWasDown = ShortcutHandler.isDown(InputConstants.KEY_RIGHT);
-            upWasDown = ShortcutHandler.isDown(InputConstants.KEY_UP);
-            downWasDown = ShortcutHandler.isDown(InputConstants.KEY_DOWN);
-            return;
-        }
-        boolean left = ShortcutHandler.isDown(InputConstants.KEY_LEFT);
-        boolean right = ShortcutHandler.isDown(InputConstants.KEY_RIGHT);
-        boolean up = ShortcutHandler.isDown(InputConstants.KEY_UP);
-        boolean down = ShortcutHandler.isDown(InputConstants.KEY_DOWN);
-        if (pressed(left, leftWasDown)) page = Math.max(0, page - 1);
-        if (pressed(right, rightWasDown)) page = page + 1;
-        if (pressed(up, upWasDown) || pressed(down, downWasDown)) {
-            cfg().mode = cfg().mode.other();
-            ModConfig.INSTANCE.saveNow();
-            rankedAt = 0L;
-        }
-        leftWasDown = left;
-        rightWasDown = right;
-        upWasDown = up;
-        downWasDown = down;
     }
 
     /** Only for checks: forget everything remembered */

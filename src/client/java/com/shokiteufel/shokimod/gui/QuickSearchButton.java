@@ -6,6 +6,8 @@ import com.shokiteufel.shokimod.util.QuickSearchRules;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ComponentPath;
+import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
@@ -71,6 +73,12 @@ public class QuickSearchButton extends AbstractWidget {
         QuickSearchButton button = new QuickSearchButton(x, y, Component.literal("Add a quick search"), null, PLUS, PLUS_COLOUR, null, onEdit);
         button.setTooltip(Tooltip.create(ADD_HINT));
         return button;
+    }
+
+    /** Not reachable with the arrow keys or Tab: in a Bazaar window they belong to other things, and a marked button would put its description over the window */
+    @Override
+    public ComponentPath nextFocusPath(FocusNavigationEvent event) {
+        return null;
     }
 
     // ------------------------------------------------------------------ Click
