@@ -52,7 +52,7 @@ class CalcTest {
         for (Calc.SpotRow row : calc(busy()).compare()) rows.put(row.worn().spot.name(), row);
         assertEquals(Calc.SPOTS.size(), rows.size());
         check(rows.get("Jerry's Workshop"), 1642561226.737, 1091694540.180, 0.012123, 20021907624.203, "Epic Hook/Epic Bait/Drone (Contraband)"); // calculator; the best gear has the Drone and counts Wet Books and Shinyfish differently since 2.16.10
-        check(rows.get("Moonglade Marsh (water)"), 2599801102.540, 1367150988.820, 0.008438, 17378567575.536, "Rare Hook/Rare Bait/Drone (Contraband)"); // calculator
+        check(rows.get("Moonglade Marsh (water)"), 2599801102.540, 1367150988.820, 0.008438, 17167918477.886, "Rare Hook/Rare Bait/Drone (Contraband)"); // calculator; the best gear has the Drone and counts Wet Books and Shinyfish differently since 2.16.10
         check(rows.get("Hub"), 1245209976.537, 830584601.688, 0.008177, 2851365317.686, "Spooky Hook/Epic Bait/Bat (Mythic)"); // calculator
         assertEquals(20793600, rows.get("Hub").worn().baitCost, 0.01); // calculator
     }
