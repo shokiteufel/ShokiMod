@@ -31,7 +31,7 @@ class ViewTest {
         }
 
         @Override
-        public void item(String icon, int x, int y) {
+        public void item(String icon, int x, int y, int size) {
             words.add(new Word(icon, x, y));
         }
 
@@ -179,6 +179,22 @@ class ViewTest {
     }
 
     @Test
+    void treasureFishing() {
+        click("TREASURE_HOOK", 0);
+        assertTrue(state.inputs.on(Input.TREASURE));
+        for (Calc.SpotRow row : state.outcome().rows()) {
+            for (Calc.Result result : List.of(row.worn(), row.best())) {
+                assertEquals(Calc.TREASURE_HOOK, result.rig.hook());
+                assertTrue(result.creatures.isEmpty());
+            }
+        }
+        List<Word> words = look(680, 440).words;
+        assertTrue(words.stream().anyMatch(w -> w.text.startsWith("No sea creatures")));
+        click("TREASURE_HOOK", 0);
+        assertFalse(state.outcome().rows().get(0).worn().creatures.isEmpty());
+    }
+
+    @Test
     void everyDyeOnItsOwn() {
         assertEquals("1/109h", View.oneIn(1 / 109.2));
         assertEquals("1/2.5h", View.oneIn(0.4));
@@ -189,9 +205,10 @@ class ViewTest {
             state.changed();
             state.refresh(1_000_100);
             List<Word> words = look(680, 440).words;
-            assertTrue(words.stream().anyMatch(w -> w.text.matches("Aquamarine 1/[0-9.,]+h")));
-            assertTrue(words.stream().anyMatch(w -> w.text.matches("Carmine 1/[0-9.,]+h")));
-            assertFalse(words.stream().anyMatch(w -> w.text.matches("Aquamarine (?!1/).*")));
+            for (String dye : List.of("DYE_AQUAMARINE", "DYE_CARMINE")) {
+                assertTrue(words.stream().anyMatch(icon -> icon.text.equals(dye) && words.stream().anyMatch(w -> w.text.matches("1/[0-9.,]+h") && w.y == icon.y + 1 && w.x == icon.x + 12)), dye);
+            }
+            assertFalse(words.stream().anyMatch(w -> w.text.equals("DYE_TREASURE")), "only when fishing for treasure");
         }
         Calc.Result hub = state.outcome().rows().stream().map(Calc.SpotRow::worn).filter(r -> r.items.containsKey("DYE_BONE")).findFirst().orElseThrow();
         assertTrue(hub.dyeRows().size() >= 2);

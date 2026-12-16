@@ -275,10 +275,10 @@ public final class ProfitHud {
 
     /** Only the session can be paused, and only while the box shows a time or a profit per hour */
     private static String pauseButton() {
-        return TitleButtons.pause(ProfitTracker.clockRuns(), ProfitTracker.pausedByHand());
+        return TitleButtons.pause(ProfitTracker.canPause());
     }
 
-    /** Is a click in the heading on "[Pause]" (or "[Resume]")? */
+    /** Is a click in the heading on "[Pause]"? */
     public static boolean pauseAt(Font font, double localX) {
         if (ProfitTracker.view() != ModConfig.ProfitView.SESSION) return false;
         return TitleButtons.at(font, "Profit Tracker " + ProfitTracker.view() + addButton() + TitleButtons.GAP + TitleButtons.RESET, pauseButton(), localX);

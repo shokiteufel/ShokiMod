@@ -3,25 +3,25 @@ package com.shokiteufel.shokimod.render.hud;
 import net.minecraft.client.gui.Font;
 
 /**
- * The buttons in the heading of a tracker: [Reset], and for trackers with a clock [Pause] or [Resume]. The pause only stands there with the inventory open, because only there can it be
- * clicked (the user's request, 16.12.).
+ * The buttons in the heading of a tracker: [Reset], and while a clock runs [Pause]. The pause only stands there with the inventory open, because only there can it be clicked. There is no
+ * button to go on: the clock does that by itself with the next find, and until then "(paused)" stands in its place (the user's request, 16.12.).
  */
 final class TitleButtons {
 
     static final String RESET = "§c[Reset]";
-    private static final String PAUSE = "§e[Pause]", RESUME = "§a[Resume]";
+    private static final String PAUSE = "§e[Pause]";
     static final String GAP = "  ";
 
     private TitleButtons() {
     }
 
-    /** The pause button with its gap in front, empty while nothing can be clicked or no clock is shown */
-    static String pause(boolean clock, boolean byHand) {
-        return pause(clock, byHand, NearbyOverlay.interactive());
+    /** The pause button with its gap in front, empty while nothing can be clicked or no clock runs */
+    static String pause(boolean running) {
+        return pause(running, NearbyOverlay.interactive());
     }
 
-    static String pause(boolean clock, boolean byHand, boolean clickable) {
-        return clock && clickable ? GAP + (byHand ? RESUME : PAUSE) : "";
+    static String pause(boolean running, boolean clickable) {
+        return running && clickable ? GAP + PAUSE : "";
     }
 
     /** What stands behind the buttons while the clock is stopped */

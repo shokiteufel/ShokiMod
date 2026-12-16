@@ -67,6 +67,38 @@ class CalcTest {
     }
 
     @Test
+    void treasureHookCatchesOnlyItemsAndTreasure() {
+        Calc.Settings s = busy();
+        s.treasure = true;
+        s.treasureChance = 4;
+        s.bayouTreasure = 8.5;
+        s.blessing = 6;
+        Calc calc = calc(s);
+        Calc.Spot hub = Calc.SPOTS.get(1), bayou = Calc.SPOTS.get(2);
+        Calc.Rig rig = new Calc.Rig(Calc.TREASURE_HOOK, "Golden Bait", Calc.NONE);
+        assertEquals(9, calc.treasureChance(hub, rig), 1e-9);
+        assertEquals(17.5, calc.treasureChance(bayou, rig), 1e-9);
+        Calc.Result result = calc.run(hub, rig);
+        assertTrue(result.creatures.isEmpty());
+        assertEquals(0, result.sharedCoins);
+        // 1200 hooks: 108 treasures, the rest is one Raw Cod each
+        assertEquals(1092, result.items.get("RAW_FISH").own, 1e-6);
+        // 10 and 1 percent, 10 percent more through the attributes and 12 through Blessing
+        double great = 0.122, outstanding = 0.0122;
+        assertEquals(108 * ((1 - great - outstanding) * 1e-6 + great * 1e-5 + outstanding * 1e-4), result.dyes(), 1e-12);
+        List<Calc.SpotRow> rows = calc.compare();
+        assertEquals(Calc.SPOTS.size() - 1, rows.size(), "nothing is known about the lava of Galatea");
+        for (Calc.SpotRow row : rows) assertTrue(row.best().total() >= row.worn().total() - 1, row.worn().spot.name());
+    }
+
+    @Test
+    void theTreasureDyeOfTheDroneIsNotListed() {
+        Calc.Result result = calc(busy()).run(Calc.SPOTS.get(1), new Calc.Rig(Calc.NONE, Calc.NONE, Calc.DRONE));
+        assertTrue(result.items.containsKey("DYE_TREASURE"));
+        assertTrue(result.dyeRows().stream().noneMatch(row -> row.id.equals("DYE_TREASURE")));
+    }
+
+    @Test
     void chancesAddUp() {
         Calc calc = calc(busy());
         for (Calc.Spot spot : Calc.SPOTS) {

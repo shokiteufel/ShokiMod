@@ -8,10 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class TitleButtonsTest {
 
     @Test
-    void thePauseOnlyStandsThereWithAClockAndTheInventoryOpen() {
-        assertTrue(TitleButtons.pause(true, false, true).endsWith("[Pause]"));
-        assertTrue(TitleButtons.pause(true, true, true).endsWith("[Resume]"));
-        assertEquals("", TitleButtons.pause(false, false, true));
-        assertEquals("", TitleButtons.pause(true, true, false));
+    void thePauseOnlyStandsThereWhileAClockRunsAndTheInventoryIsOpen() {
+        assertTrue(TitleButtons.pause(true, true).endsWith("[Pause]"));
+        assertEquals("", TitleButtons.pause(false, true));
+        assertEquals("", TitleButtons.pause(true, false));
     }
 }

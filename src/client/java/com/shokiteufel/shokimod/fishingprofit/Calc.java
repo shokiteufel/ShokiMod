@@ -23,10 +23,14 @@ public final class Calc {
     /** Precursor Drone with the Contraband mod: every catch of a sea creature has a chance for a treasure on top */
     public static final String DRONE = "Drone (Contraband)";
     public static final String DOLPHIN = "Dolphin (Mythic)";
-    public static final List<String> HOOKS = List.of(NONE, "Common Hook", "Uncommon Hook", "Rare Hook", "Epic Hook", "Puddle Jumper Hook", "Spooky Hook", "Hotspot Hook");
+    /** Only items and treasure bite: no sea creatures, so no double hooks and no trophies either. It gives no Treasure Chance itself */
+    public static final String TREASURE_HOOK = "Treasure Hook";
+    private static final String HERMIT_CRAB = "Hermit Crab (Mythic)", SEAL = "Seal (Legendary)", REINDEER = "Reindeer (Legendary)";
+    static final String TREASURE_DYE = "DYE_TREASURE";
+    public static final List<String> HOOKS = List.of(NONE, "Common Hook", "Uncommon Hook", "Rare Hook", "Epic Hook", "Puddle Jumper Hook", "Spooky Hook", "Hotspot Hook", TREASURE_HOOK);
     public static final List<String> BAITS = List.of(NONE, "Common Bait", "Uncommon Bait", "Rare Bait", "Epic Bait", "Legendary Bait", "Mythic Bait", "Whale Bait",
-            "Spooky Bait", "Shark Bait", "Hotspot Bait", "Carrot Bait", "Worm Bait");
-    public static final List<String> PETS = List.of(NONE, "Bat (Mythic)", "Megalodon (Legendary)", "Hermit Crab (Mythic)", "Baby Yeti (Legendary)", "Baby Yeti (Mythic)", DRONE, DOLPHIN);
+            "Spooky Bait", "Shark Bait", "Hotspot Bait", "Carrot Bait", "Worm Bait", "Golden Bait", "Treasure Bait", "Blessed Bait");
+    public static final List<String> PETS = List.of(NONE, "Bat (Mythic)", "Megalodon (Legendary)", HERMIT_CRAB, "Baby Yeti (Legendary)", "Baby Yeti (Mythic)", DRONE, DOLPHIN, SEAL, REINDEER);
     public static final List<String> BAIT_ACCESSORIES = List.of(NONE, "Bait Talisman", "Bait Ring", "Bait Artifact");
     private static final double[] BAIT_ACCESSORY_VALUE = {0, 2.5, 5, 10};
 
@@ -117,6 +121,14 @@ public final class Calc {
         public String shareFrom = "COMMON";
         /** The best gear is the one with the most dyes instead of the most coins */
         public boolean forDyes;
+        /** Treasure fishing: every spot with the Treasure Hook */
+        public boolean treasure;
+        /** Percent, without what only the Backwater Bayou, the bait and the pet add */
+        public double treasureChance;
+        /** What only counts in the Backwater Bayou */
+        public double bayouTreasure;
+        /** Level of the enchantment, 0 to 6 */
+        public double blessing;
     }
 
     public static final class ItemRow {
@@ -167,18 +179,28 @@ public final class Calc {
             return ownCoins + sharedCoins - baitCost;
         }
 
+        /** A Treasure Dye through the Drone is so rare that it only gets in the way; it counts where treasure is what one fishes for (the user's rule, 16.12.) */
+        private boolean countsAsDye(ItemRow row) {
+            return row.id.startsWith("DYE_") && (treasure() || !row.id.equals(TREASURE_DYE));
+        }
+
+        /** With the Treasure Hook no sea creature bites */
+        public boolean treasure() {
+            return rig.hook.equals(TREASURE_HOOK);
+        }
+
         /** Dyes of any kind per hour */
         public double dyes() {
             double sum = 0;
             for (ItemRow row : items.values()) {
-                if (row.id.startsWith("DYE_")) sum += row.amount();
+                if (countsAsDye(row)) sum += row.amount();
             }
             return sum;
         }
 
         /** Every dye on its own, the most likely one first */
         public List<ItemRow> dyeRows() {
-            return items.values().stream().filter(row -> row.id.startsWith("DYE_") && row.amount() > 0).sorted(Comparator.comparingDouble(row -> -row.amount())).toList();
+            return items.values().stream().filter(row -> countsAsDye(row) && row.amount() > 0).sorted(Comparator.comparingDouble(row -> -row.amount())).toList();
         }
 
         private void add(String id, String name, double amount, boolean shared) {
@@ -434,21 +456,8 @@ public final class Calc {
 
     public Result run(Spot spot, Rig rig) {
         Result result = new Result(spot, rig);
-        Map<Creature, Double> chances = chances(spot, rig);
-        addKills(result, chances, 1, false);
-        // Every sea creature killed near placed Chumcap Buckets drops one Chum per bucket, up to four; Bucket Lover gives 5 percent per level for an extra one
-        double buckets = Math.min(4, Math.max(Math.floor(s.buckets), s.ownBucket ? 1 : 0));
-        if (buckets > 0 && !spot.lava) result.add("CHUM", "Chum", perHour() * buckets * (1 + 0.05 * level("Bucket Lover")), false);
-        if (rig.pet.equals(DRONE)) addTreasure(result, spot, s.hooks * CONTRABAND_CHANCE);
-        if (s.mates > 0) {
-            int from = GameData.RARITIES.indexOf(s.shareFrom);
-            Map<Creature, Double> shared = new LinkedHashMap<>();
-            chances.forEach((c, p) -> {
-                // The others keep some creatures to themselves
-                if (GameData.RARITIES.indexOf(c.rarity) >= from && !NEVER_SHARED.contains(c.name)) shared.put(c, p);
-            });
-            addKills(result, shared, s.mates, true);
-        }
+        if (result.treasure()) addTreasureFishing(result);
+        else addCreatureFishing(result);
         for (ItemRow row : result.items.values()) {
             double each = price.applyAsDouble(row.id);
             result.ownCoins += row.own * each;
@@ -460,6 +469,26 @@ public final class Calc {
         // A bait is used up by every catch; a double hook takes no second one
         if (s.baitCost && !rig.bait.equals(NONE)) result.baitCost = s.hooks * (1 - baitSaved(rig) / 100) * cost.applyAsDouble(baitId(rig.bait));
         return result;
+    }
+
+    private void addCreatureFishing(Result result) {
+        Spot spot = result.spot;
+        Rig rig = result.rig;
+        Map<Creature, Double> chances = chances(spot, rig);
+        addKills(result, chances, 1, false);
+        // Every sea creature killed near placed Chumcap Buckets drops one Chum per bucket, up to four; Bucket Lover gives 5 percent per level for an extra one
+        double buckets = Math.min(4, Math.max(Math.floor(s.buckets), s.ownBucket ? 1 : 0));
+        if (buckets > 0 && !spot.lava) result.add("CHUM", "Chum", perHour() * buckets * (1 + 0.05 * level("Bucket Lover")), false);
+        if (rig.pet.equals(DRONE)) addTreasure(result, spot, s.hooks * CONTRABAND_CHANCE, 0);
+        if (s.mates > 0) {
+            int from = GameData.RARITIES.indexOf(s.shareFrom);
+            Map<Creature, Double> shared = new LinkedHashMap<>();
+            chances.forEach((c, p) -> {
+                // The others keep some creatures to themselves
+                if (GameData.RARITIES.indexOf(c.rarity) >= from && !NEVER_SHARED.contains(c.name)) shared.put(c, p);
+            });
+            addKills(result, shared, s.mates, true);
+        }
     }
 
     private void addKills(Result result, Map<Creature, Double> chances, int anglers, boolean shared) {
@@ -517,14 +546,43 @@ public final class Calc {
     }
 
     private static final String[] QUALITIES = {"good", "great", "outstanding"};
-    /** 89 / 10 / 1 percent; Great Treasure and Outstanding Treasure give 10 percent more of theirs */
-    private static final double[] QUALITY_SHARE = {0.879, 0.11, 0.011};
+    /** 10 / 1 percent, the rest is good */
+    private static final double GREAT = 0.10, OUTSTANDING = 0.01;
     private static final double[] QUALITY_DYE = {1e-6, 1e-5, 1e-4};
 
-    /** Treasure catches with maxed attribute shards and nothing else that changes them */
-    private void addTreasure(Result result, Spot spot, double rolls) {
+    /** Chance in percent that a catch without a sea creature is a treasure */
+    public double treasureChance(Spot spot, Rig rig) {
+        double chance = s.treasureChance + (spot.pools.contains("Bayou") ? s.bayouTreasure : 0);
+        if (rig.bait.equals("Golden Bait")) chance += 5;
+        if (rig.bait.equals("Treasure Bait")) chance += 2.5;
+        if (rig.pet.equals(SEAL)) chance += 1;
+        if (rig.pet.equals(REINDEER) && spot.pools.contains("Winter")) chance += 5;
+        return Math.min(100, chance);
+    }
+
+    /** Every catch is a treasure or one of the plain items of the place. Nobody shares them, and the Chumcap Bucket and the Drone need sea creatures */
+    private void addTreasureFishing(Result result) {
+        Spot spot = result.spot;
         List<Treasure> table = data.treasure.get(treasurePool(spot));
         if (table == null) return;
+        double treasures = s.hooks * treasureChance(spot, result.rig) / 100;
+        double more = 0.02 * Math.min(6, s.blessing) + (result.rig.bait.equals("Blessed Bait") ? 0.5 : 0) + (result.rig.pet.equals(HERMIT_CRAB) ? 0.1 : 0);
+        addTreasure(result, spot, treasures, more);
+        List<Treasure> plain = table.stream().filter(t -> t.quality.equals("normal")).toList();
+        double sum = plain.stream().mapToDouble(t -> t.weight).sum();
+        for (Treasure t : plain) result.add(t.id, t.item, (s.hooks - treasures) * t.weight / sum * t.count, false);
+    }
+
+    /**
+     * Treasure catches with maxed attribute shards: Great Treasure and Outstanding Treasure give 10 percent more of theirs.
+     *
+     * @param more what else makes great and outstanding catches more likely, 0.1 = 10 percent; all of it adds up
+     */
+    private void addTreasure(Result result, Spot spot, double rolls, double more) {
+        List<Treasure> table = data.treasure.get(treasurePool(spot));
+        if (table == null) return;
+        double great = GREAT * (1.1 + more), outstanding = OUTSTANDING * (1.1 + more);
+        double[] qualityShare = {1 - great - outstanding, great, outstanding};
         for (int q = 0; q < QUALITIES.length; q++) {
             String quality = QUALITIES[q];
             List<Treasure> pool = new ArrayList<>(table.stream().filter(t -> t.quality.equals(quality)).toList());
@@ -536,7 +594,7 @@ public final class Calc {
                 if (spot.pools.contains("Crimson Isle")) pool.add(extra("Inferno Koi Shard", 0.5));
             }
             if (q == 1) pool.add(extra("Wet Book", 1));
-            double catches = rolls * QUALITY_SHARE[q];
+            double catches = rolls * qualityShare[q];
             // The Treasure Dye takes the place of a catch of any quality
             result.add(data.extras.get("Treasure Dye"), "Treasure Dye", catches * QUALITY_DYE[q], false);
             catches *= 1 - QUALITY_DYE[q];
@@ -567,6 +625,12 @@ public final class Calc {
 
     /** False for gear that changes nothing at this spot right now, so the search can leave it out */
     private boolean canMatter(String gear, Spot spot) {
+        boolean forTreasure = List.of(TREASURE_HOOK, "Golden Bait", "Treasure Bait", "Blessed Bait", SEAL, REINDEER).contains(gear);
+        if (s.treasure) {
+            if (gear.equals(REINDEER)) return spot.pools.contains("Winter");
+            return forTreasure || gear.equals(HERMIT_CRAB) || gear.equals(DOLPHIN) && s.baitCost || gear.equals(NONE);
+        }
+        if (forTreasure) return false;
         if (gear.startsWith("Spooky") || gear.startsWith("Bat ")) return s.spooky && !spot.lava;
         if (gear.startsWith("Shark") || gear.startsWith("Megalodon")) return s.shark && !spot.lava;
         if (gear.startsWith("Hotspot") || gear.startsWith("Hermit Crab")) return s.hotspot && spot.canHotspot();
@@ -589,7 +653,7 @@ public final class Calc {
             if (!canMatter(pet, spot)) continue;
             Result withPet = null;
             for (String hook : HOOKS) {
-                if (!canMatter(hook, spot)) continue;
+                if (!canMatter(hook, spot) || s.treasure && hook.equals(NONE)) continue;
                 for (String bait : BAITS) {
                     if (!canMatter(bait, spot)) continue;
                     Result now = run(spot, new Rig(hook, bait, pet));
@@ -605,7 +669,9 @@ public final class Calc {
     public List<SpotRow> compare() {
         List<SpotRow> list = new ArrayList<>();
         for (Spot spot : SPOTS) {
-            Result worn = run(spot, s.rig), best = best(spot);
+            // Nobody knows what treasure there is in the lava of Galatea
+            if (s.treasure && !data.treasure.containsKey(treasurePool(spot))) continue;
+            Result worn = run(spot, s.treasure ? new Rig(TREASURE_HOOK, s.rig.bait, s.rig.pet) : s.rig), best = best(spot);
             list.add(new SpotRow(worn, best, missing(spot, worn, best)));
         }
         list.sort(Comparator.comparingDouble((SpotRow row) -> s.forDyes ? row.best.dyes() : row.best.total()).reversed());

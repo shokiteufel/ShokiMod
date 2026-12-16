@@ -44,19 +44,16 @@ class SkillXpTrackerTest {
     }
 
     @Test
-    void aPauseByHandCountsNeitherExperienceNorTime() {
+    void aPauseByHandLastsUntilTheNextGain() {
         SkillXpTracker.onActionBar("+10 Mining (1,010/4,100)", 1_000L);
         SkillXpTracker.onActionBar("+10 Mining (1,020/4,100)", 11_000L);
-        SkillXpTracker.togglePause(13_000L);
-        SkillXpTracker.onActionBar("+10 Mining (1,030/4,100)", 14_000L);
-        Row row = SkillXpTracker.rows(20_000L).get(0);
-        assertEquals(20.0, row.xp(), 0.0001);
-        assertEquals(12_000L, row.activeMs());
-        SkillXpTracker.togglePause(21_000L);
-        SkillXpTracker.onActionBar("+10 Mining (1,030/4,100)", 21_500L);
-        assertEquals(20.0, SkillXpTracker.rows(21_500L).get(0).xp(), 0.0001, "the bar from the pause is still shown");
-        SkillXpTracker.onActionBar("+10 Mining (1,040/4,100)", 22_000L);
-        row = SkillXpTracker.rows(25_000L).get(0);
+        assertTrue(SkillXpTracker.running(13_000L));
+        SkillXpTracker.pauseByHand(13_000L);
+        SkillXpTracker.onActionBar("+10 Mining (1,020/4,100)", 13_500L);
+        assertFalse(SkillXpTracker.running(14_000L), "the bar from before is still shown");
+        SkillXpTracker.onActionBar("+10 Mining (1,030/4,100)", 40_000L);
+        assertTrue(SkillXpTracker.running(41_000L));
+        Row row = SkillXpTracker.rows(43_000L).get(0);
         assertEquals(30.0, row.xp(), 0.0001);
         assertEquals(15_000L, row.activeMs());
     }

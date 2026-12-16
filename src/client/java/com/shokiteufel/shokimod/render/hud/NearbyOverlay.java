@@ -417,7 +417,7 @@ public final class NearbyOverlay {
                     return true;
                 }
                 if (ProfitHud.pauseAt(Minecraft.getInstance().font, titleX)) {
-                    com.shokiteufel.shokimod.handler.ProfitTracker.togglePause();
+                    com.shokiteufel.shokimod.handler.ProfitTracker.pauseByHand();
                     SafariHud.invalidate(panel);
                     return true;
                 }
@@ -443,7 +443,7 @@ public final class NearbyOverlay {
                     // Steps of ten with Shift: clicking away thirty pieces one by one
                     // would no longer be a touch-up
                     int step = shiftDown() ? 10 : 1;
-                    com.shokiteufel.shokimod.handler.ProfitTracker.adjustByHand(itemId, direction * step);
+                    com.shokiteufel.shokimod.handler.ProfitTracker.adjust(itemId, direction * step);
                     SafariHud.invalidate(panel);
                     return true;
                 }
@@ -463,7 +463,7 @@ public final class NearbyOverlay {
                     return true;
                 }
                 if (SeaTrackerHud.pauseAt(Minecraft.getInstance().font, localX)) {
-                    com.shokiteufel.shokimod.handler.SeaCreatureTracker.togglePause();
+                    com.shokiteufel.shokimod.handler.SeaCreatureTracker.pauseByHand();
                     SafariHud.invalidate(panel);
                     return true;
                 }
@@ -486,7 +486,7 @@ public final class NearbyOverlay {
                 return true;
             }
             if (row == 0 && SkillXpHud.pauseAt(Minecraft.getInstance().font, titleX)) {
-                com.shokiteufel.shokimod.handler.SkillXpTracker.togglePause();
+                com.shokiteufel.shokimod.handler.SkillXpTracker.pauseByHand(System.currentTimeMillis());
                 SafariHud.invalidate(panel);
                 return true;
             }

@@ -162,6 +162,10 @@ public final class Inputs {
         s.lootShare = number(Input.LOOT_SHARE);
         s.shareFrom = choice(Input.SHARE_FROM);
         s.forDyes = on(Input.FOR_DYES);
+        s.treasure = on(Input.TREASURE);
+        s.treasureChance = number(Input.TREASURE_CHANCE);
+        s.bayouTreasure = number(Input.BAYOU_TREASURE);
+        s.blessing = number(Input.BLESSING);
         return s;
     }
 
@@ -180,6 +184,20 @@ public final class Inputs {
         stat(out, Input.MAGIC_FIND, profile.stat("Magic Find"), Calc.menuShards(profile, fishing, foraging));
         stat(out, Input.TRACKING, profile.stat("Tracking"), Calc.menuTrackers(profile, fishing, foraging, tags.contains("mining"), tags.contains("combat")));
 
+        double bayou = 0.1 * Calc.level(profile, "Bayou Treasure");
+        for (int i = 2; i >= 0; i--) {
+            String junk = List.of("Junk Talisman", "Junk Ring", "Junk Artifact").get(i);
+            if (profile.accessories.stream().noneMatch(a -> a.endsWith(junk))) continue;
+            bayou += 2.5 * (i + 1);
+            break;
+        }
+        out.put(Input.BAYOU_TREASURE, plain(bayou));
+        // The calculation adds the place and the pet itself
+        Gear petOut = profile.worn("pet");
+        String seen = petOut == null ? "" : plainPet(petOut.name);
+        stat(out, Input.TREASURE_CHANCE, profile.stat("Treasure Chance"), (profile.statsArea.contains("Bayou") ? bayou : 0)
+                + (seen.equals("Seal") ? 1 : seen.equals("Reindeer") && profile.statsArea.contains("Jerry") ? 5 : 0));
+
         double beaconMf = profile.beacon("Magic Find"), beaconTracking = profile.beacon("Tracking");
         if (beaconMf >= 0) out.put(Input.BEACON_MF, plain(beaconMf));
         if (beaconTracking >= 0) out.put(Input.BEACON_TRACKING, plain(beaconTracking));
@@ -193,6 +211,7 @@ public final class Inputs {
         Gear rod = profile.worn("rod");
         if (rod != null) {
             out.put(Input.HOOK, Calc.HOOKS.contains(rod.hook) ? rod.hook : Calc.NONE);
+            out.put(Input.BLESSING, String.valueOf(rod.enchant("Blessing")));
             out.put(Input.CASTER, String.valueOf(rod.enchant("Caster")));
             out.put(Input.STINGY_SINKER, String.valueOf(rod.sinker.equals("Stingy Sinker")));
         }

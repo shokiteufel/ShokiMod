@@ -229,7 +229,21 @@
   "REVERSE_REFORGE_STONE_CORE": 25000,
   "SPELL_POWDER": 500,
   "SLIME_BALL": 5,
-  "ENCHANTED_GLOWSTONE_DUST": 320
+  "ENCHANTED_GLOWSTONE_DUST": 320,
+  "NETHERRACK": 1,
+  "SAND:1": 5,
+  "MYCEL": 5,
+  "QUARTZ": 4,
+  "BURNING_EYE": 1000,
+  "WITHER_SOUL": 50,
+  "SPECTRE_DUST": 50,
+  "BLAZE_ASHES": 50,
+  "MUTATED_BLAZE_ASHES": 200,
+  "MAGMA_CHUNK": 50,
+  "BEZOS": 200,
+  "DIGESTED_MUSHROOMS": 50,
+  "KADA_LEAD": 50,
+  "MAGMAG": 50
  },
  "creatures": [
   {
@@ -6545,6 +6559,34 @@
     "count": 37500.0,
     "quality": "good",
     "weight": 100.0
+   },
+   {
+    "item": "Raw Cod",
+    "id": "RAW_FISH",
+    "count": 1.0,
+    "quality": "normal",
+    "weight": 40.0
+   },
+   {
+    "item": "Raw Salmon",
+    "id": "RAW_FISH:1",
+    "count": 1.0,
+    "quality": "normal",
+    "weight": 27.27
+   },
+   {
+    "item": "Tropical Fish",
+    "id": "RAW_FISH:2",
+    "count": 1.0,
+    "quality": "normal",
+    "weight": 18.18
+   },
+   {
+    "item": "Pufferfish",
+    "id": "RAW_FISH:3",
+    "count": 1.0,
+    "quality": "normal",
+    "weight": 14.55
    }
   ],
   "Hub": [
@@ -6568,6 +6610,13 @@
     "count": 1.5,
     "quality": "good",
     "weight": 100.0
+   },
+   {
+    "item": "Raw Cod",
+    "id": "RAW_FISH",
+    "count": 1.0,
+    "quality": "normal",
+    "weight": 1.0
    }
   ],
   "Backwater Bayou": [
@@ -6591,6 +6640,13 @@
     "count": 1.5,
     "quality": "good",
     "weight": 100.0
+   },
+   {
+    "item": "Lily Pad",
+    "id": "WATER_LILY",
+    "count": 1.0,
+    "quality": "normal",
+    "weight": 1.0
    }
   ],
   "Lotus Atoll": [
@@ -6614,6 +6670,13 @@
     "count": 1.5,
     "quality": "good",
     "weight": 100.0
+   },
+   {
+    "item": "Lotus",
+    "id": "LOTUS",
+    "count": 1.0,
+    "quality": "normal",
+    "weight": 1.0
    }
   ],
   "Moonglade Marsh": [
@@ -6728,6 +6791,20 @@
     "count": 1.0,
     "quality": "good",
     "weight": 0.05
+   },
+   {
+    "item": "Fig Log",
+    "id": "FIG_LOG",
+    "count": 40.0,
+    "quality": "normal",
+    "weight": 1.0
+   },
+   {
+    "item": "Mangrove Log",
+    "id": "MANGROVE_LOG",
+    "count": 40.0,
+    "quality": "normal",
+    "weight": 1.0
    }
   ],
   "Torrhus Canyon": [
@@ -6856,6 +6933,20 @@
     "count": 1.0,
     "quality": "good",
     "weight": 7.14
+   },
+   {
+    "item": "Ruby Veilshroom",
+    "id": "RUBY_VEILSHROOM",
+    "count": 1.0,
+    "quality": "normal",
+    "weight": 1.0
+   },
+   {
+    "item": "Helix Log",
+    "id": "HELIX_LOG",
+    "count": 3.0,
+    "quality": "normal",
+    "weight": 1.0
    }
   ],
   "Winter": [
@@ -7054,6 +7145,55 @@
     "count": 37500.0,
     "quality": "good",
     "weight": 20.0
+   },
+   {
+    "item": "Ice",
+    "id": "ICE",
+    "count": 32.0,
+    "quality": "normal",
+    "weight": 38.1
+   },
+   {
+    "item": "Packed Ice",
+    "id": "PACKED_ICE",
+    "count": 8.0,
+    "quality": "normal",
+    "weight": 19.05
+   },
+   {
+    "item": "Snow Block",
+    "id": "SNOW_BLOCK",
+    "count": 16.0,
+    "quality": "normal",
+    "weight": 19.05
+   },
+   {
+    "item": "Ice Essence",
+    "id": "ESSENCE_ICE",
+    "count": 1.0,
+    "quality": "normal",
+    "weight": 9.52
+   },
+   {
+    "item": "Hunk of Ice",
+    "id": "ICE_HUNK",
+    "count": 1.0,
+    "quality": "normal",
+    "weight": 4.76
+   },
+   {
+    "item": "White Gift",
+    "id": "WHITE_GIFT",
+    "count": 1.0,
+    "quality": "normal",
+    "weight": 4.76
+   },
+   {
+    "item": "Raw Salmon",
+    "id": "RAW_FISH:1",
+    "count": 1.0,
+    "quality": "normal",
+    "weight": 4.76
    }
   ],
   "Lava": [
@@ -7104,6 +7244,20 @@
     "id": "COINS",
     "count": 75000.0,
     "quality": "good",
+    "weight": 20.0
+   },
+   {
+    "item": "Netherrack",
+    "id": "NETHERRACK",
+    "count": 24.0,
+    "quality": "normal",
+    "weight": 80.0
+   },
+   {
+    "item": "Coal",
+    "id": "COAL",
+    "count": 24.0,
+    "quality": "normal",
     "weight": 20.0
    }
   ],
@@ -7415,6 +7569,146 @@
     "count": 37500.0,
     "quality": "good",
     "weight": 10.0
+   },
+   {
+    "item": "Magmafish",
+    "id": "MAGMA_FISH",
+    "count": 3.0,
+    "quality": "normal",
+    "weight": 16.95
+   },
+   {
+    "item": "Magma Cream",
+    "id": "MAGMA_CREAM",
+    "count": 24.0,
+    "quality": "normal",
+    "weight": 10.17
+   },
+   {
+    "item": "Netherrack",
+    "id": "NETHERRACK",
+    "count": 48.0,
+    "quality": "normal",
+    "weight": 3.39
+   },
+   {
+    "item": "Blaze Rod",
+    "id": "BLAZE_ROD",
+    "count": 6.0,
+    "quality": "normal",
+    "weight": 2.54
+   },
+   {
+    "item": "Coal",
+    "id": "COAL",
+    "count": 48.0,
+    "quality": "normal",
+    "weight": 0.85
+   },
+   {
+    "item": "Glowstone Dust",
+    "id": "GLOWSTONE_DUST",
+    "count": 24.0,
+    "quality": "normal",
+    "weight": 10.17
+   },
+   {
+    "item": "Sulphur",
+    "id": "SULPHUR_ORE",
+    "count": 3.0,
+    "quality": "normal",
+    "weight": 1.69
+   },
+   {
+    "item": "Red Sand",
+    "id": "SAND:1",
+    "count": 24.0,
+    "quality": "normal",
+    "weight": 6.78
+   },
+   {
+    "item": "Mycelium",
+    "id": "MYCEL",
+    "count": 24.0,
+    "quality": "normal",
+    "weight": 6.78
+   },
+   {
+    "item": "Nether Quartz",
+    "id": "QUARTZ",
+    "count": 24.0,
+    "quality": "normal",
+    "weight": 10.17
+   },
+   {
+    "item": "Burning Eye",
+    "id": "BURNING_EYE",
+    "count": 1.0,
+    "quality": "normal",
+    "weight": 3.39
+   },
+   {
+    "item": "Wither Soul",
+    "id": "WITHER_SOUL",
+    "count": 1.0,
+    "quality": "normal",
+    "weight": 3.39
+   },
+   {
+    "item": "Spectre Dust",
+    "id": "SPECTRE_DUST",
+    "count": 1.0,
+    "quality": "normal",
+    "weight": 3.39
+   },
+   {
+    "item": "Blaze Ashes",
+    "id": "BLAZE_ASHES",
+    "count": 1.0,
+    "quality": "normal",
+    "weight": 3.39
+   },
+   {
+    "item": "Mutated Blaze Ashes",
+    "id": "MUTATED_BLAZE_ASHES",
+    "count": 1.0,
+    "quality": "normal",
+    "weight": 3.39
+   },
+   {
+    "item": "Magma Chunk",
+    "id": "MAGMA_CHUNK",
+    "count": 1.0,
+    "quality": "normal",
+    "weight": 3.39
+   },
+   {
+    "item": "Bezos",
+    "id": "BEZOS",
+    "count": 1.0,
+    "quality": "normal",
+    "weight": 3.39
+   },
+   {
+    "item": "Digested Mushrooms",
+    "id": "DIGESTED_MUSHROOMS",
+    "count": 1.0,
+    "quality": "normal",
+    "weight": 3.39
+   },
+   {
+    "item": "Kada Lead",
+    "id": "KADA_LEAD",
+    "count": 1.0,
+    "quality": "normal",
+    "weight": 1.69
+   },
+   {
+    "item": "Magmag",
+    "id": "MAGMAG",
+    "count": 1.0,
+    "quality": "normal",
+    "weight": 1.69
    }
   ]
  },

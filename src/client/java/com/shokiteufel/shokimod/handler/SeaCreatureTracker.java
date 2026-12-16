@@ -47,8 +47,6 @@ public final class SeaCreatureTracker {
     private static final int PAUSE_MAX_SECONDS = 60;
     private static long sessionActiveMillis = 0L;
     private static long lastCatchAt = 0L;
-    /** [Pause] in the heading: the session counts neither time nor catches until [Resume]; Total goes on */
-    private static boolean handPaused = false;
 
     /** A tally: catches (Double Hook counted twice), Double Hooks, Cocoons */
     public static final class Count {
@@ -91,7 +89,6 @@ public final class SeaCreatureTracker {
     private static void bump(String name, boolean doppelt, boolean cocoon) {
         for (java.util.Map<String, Count> map : java.util.List.of(cfg().counts, session,
                 cfg().areaCounts.computeIfAbsent(area(), k -> new java.util.HashMap<>()))) {
-            if (handPaused && map == session) continue;
             Count count = map.computeIfAbsent(name, k -> new Count());
             if (cocoon) {
                 count.cc++;
@@ -102,7 +99,7 @@ public final class SeaCreatureTracker {
         }
         long now = System.currentTimeMillis();
         lastHookAt = now;
-        if (!handPaused) markCatch(now, pauseAfterMillis(cfg().pauseAfterSeconds));
+        markCatch(now, pauseAfterMillis(cfg().pauseAfterSeconds));
         ModConfig.INSTANCE.saveNow();
     }
 
@@ -133,25 +130,24 @@ public final class SeaCreatureTracker {
         return sessionActiveMillis + running;
     }
 
-    public static boolean pausedByHand() {
-        return handPaused;
+    /** Is there a clock running that [Pause] can stop? */
+    public static boolean canPause() {
+        return lastCatchAt > 0L && !isPaused();
     }
 
-    /** [Pause] or [Resume] in the heading of the box */
-    public static void togglePause() {
-        togglePause(System.currentTimeMillis(), pauseAfterMillis(cfg().pauseAfterSeconds));
+    /** [Pause] in the heading: the clock stops at once and goes on with the next catch */
+    public static void pauseByHand() {
+        pauseByHand(System.currentTimeMillis(), pauseAfterMillis(cfg().pauseAfterSeconds));
     }
 
-    /** On a pause the time up to the click stays; on going on the clock runs at once, and without a catch the waiting time drops out again as always */
-    static void togglePause(long now, long pauseAfterMillis) {
-        handPaused = !handPaused;
-        if (handPaused) sessionActiveMillis = sessionMillisAt(now, pauseAfterMillis);
-        lastCatchAt = handPaused ? 0L : now;
+    /** What has run up to the click stays: the user was there until then */
+    static void pauseByHand(long now, long pauseAfterMillis) {
+        sessionActiveMillis = sessionMillisAt(now, pauseAfterMillis);
+        lastCatchAt = 0L;
     }
 
     /** Is the clock stopped because of a pause? Before the first catch there is nothing to pause */
     static boolean pausedAt(long now, long pauseAfterMillis) {
-        if (handPaused) return true;
         boolean runs = lastCatchAt > 0L && now - lastCatchAt <= pauseAfterMillis;
         return (lastCatchAt > 0L || sessionActiveMillis > 0L) && !runs;
     }
@@ -170,7 +166,6 @@ public final class SeaCreatureTracker {
     static void clockReset() {
         sessionActiveMillis = 0L;
         lastCatchAt = 0L;
-        handPaused = false;
     }
 
     /** How often the rod has brought something in this session: a Double Hook counts two catches, but one cast */

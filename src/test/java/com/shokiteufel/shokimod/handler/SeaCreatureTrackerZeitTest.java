@@ -33,16 +33,15 @@ class SeaCreatureTrackerZeitTest {
     }
 
     @Test
-    void aPauseByHandStopsTheClockUntilResume() {
+    void aPauseByHandLastsUntilTheNextCatch() {
         SeaCreatureTracker.markCatch(1_000L, P);
         SeaCreatureTracker.markCatch(11_000L, P);
-        SeaCreatureTracker.togglePause(16_000L, P);
+        SeaCreatureTracker.pauseByHand(16_000L, P);
         assertTrue(SeaCreatureTracker.pausedAt(17_000L, P));
         assertEquals(15_000L, SeaCreatureTracker.sessionMillisAt(26_000L, P), "up to the click");
-        SeaCreatureTracker.togglePause(100_000L, P);
-        assertFalse(SeaCreatureTracker.pausedAt(101_000L, P));
-        SeaCreatureTracker.markCatch(104_000L, P);
-        assertEquals(19_000L, SeaCreatureTracker.sessionMillisAt(104_000L, P), "the pause itself never counts");
+        SeaCreatureTracker.markCatch(30_000L, P);
+        assertFalse(SeaCreatureTracker.pausedAt(31_000L, P));
+        assertEquals(19_000L, SeaCreatureTracker.sessionMillisAt(34_000L, P), "the pause itself never counts");
     }
 
     @Test

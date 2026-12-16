@@ -156,6 +156,7 @@ public final class View extends Surface {
         int x = toggle("minecraft:jack_o_lantern", "Spooky Festival", Input.SPOOKY, x1, y1);
         x = toggle("MEGALODON;4", "Fishing Festival (sharks)", Input.SHARK, x, y1);
         x = toggle("HOTSPOT_RADAR", "Fishing in a hotspot", Input.HOTSPOT, x, y1);
+        x = toggle("TREASURE_HOOK", "Treasure fishing (Treasure Hook everywhere, no sea creatures)", Input.TREASURE, x, y1);
         int mates = state.inputs.settings().mates;
         x = icon("minecraft:player_head", mates == 0 ? "" : "+" + mates, x, y1, mates > 0, List.of("Party: " + (mates == 0 ? "solo" : mates + (mates == 1 ? " other" : " others")),
                 "How many others share their loot with you", "Click: one more, right-click: one less"), () -> mates((mates + 1) % 6), () -> mates((mates + 5) % 6));
@@ -221,6 +222,8 @@ public final class View extends Surface {
         if (state.inputs.origin(Input.HOOKS) == Inputs.Origin.STANDARD) missing.add("hooks per hour");
         PriceList prices = state.prices();
         if (prices != null && !prices.loaded) left("Prices are still loading", x1 + 2, y + 2, x2 - x1, WARN);
+        else if (state.inputs.on(Input.TREASURE) && !p.stats.isEmpty()) left("Treasure Hook at every spot, " + plain(state.inputs.number(Input.TREASURE_CHANCE)) + "% Treasure Chance before bait and pet, "
+                + plain(state.inputs.number(Input.HOOKS)) + " hooks per hour", x1 + 2, y + 2, x2 - x1, MUTED);
         else if (missing.isEmpty()) left("Calculated with your own stats, shards and Bestiary, " + plain(state.inputs.number(Input.HOOKS)) + " hooks per hour", x1 + 2, y + 2, x2 - x1, MUTED);
         else left("Not read yet: " + String.join(", ", missing) + (shards + creatures > 0 ? ". Shards and Bestiary count as maxed until then" : ""), x1 + 2, y + 2, x2 - x1, WARN);
     }
@@ -237,7 +240,7 @@ public final class View extends Surface {
     }
 
     /** One dye of one spot, ready to be drawn */
-    private record DyeText(String text, int colour) {
+    private record DyeText(String id, String name, String text, int colour) {
     }
 
     /** The dyes of all spots, every kind on its own; put together once for every calculation and not in every frame */
@@ -252,22 +255,26 @@ public final class View extends Surface {
     }
 
     private static List<DyeText> dyeTexts(Calc.Result result) {
-        return result.dyeRows().stream().map(dye -> new DyeText(dye.name.replace(" Dye", "") + " " + oneIn(dye.amount()), dyeColour(dye.id))).toList();
+        return result.dyeRows().stream().map(dye -> new DyeText(dye.id, dye.name, oneIn(dye.amount()), dyeColour(dye.id))).toList();
     }
 
     /** How wide the n-th dye of every spot has to be, 0 if no spot has that many */
     private int dyeWidth(List<List<DyeText>> spots, int n) {
         int widest = 0;
         for (List<DyeText> spot : spots) {
-            if (spot.size() > n) widest = Math.max(widest, c.width(spot.get(n).text) + 8);
+            if (spot.size() > n) widest = Math.max(widest, DYE + 2 + c.width(spot.get(n).text) + 8);
         }
         return widest;
     }
 
+    /** Size of a dye's picture in a line */
+    private static final int DYE = 10;
+
     /** Draws the first dyes of a spot side by side, as many as there are columns for */
     private void dyes(List<DyeText> spot, List<Integer> columns, int x, int y) {
         for (int n = 0; n < columns.size() && n < spot.size(); n++) {
-            c.text(spot.get(n).text, x, y, spot.get(n).colour);
+            c.item(spot.get(n).id, x, y - 1, DYE);
+            c.text(spot.get(n).text, x + DYE + 2, y, spot.get(n).colour);
             x += columns.get(n);
         }
     }
@@ -316,9 +323,9 @@ public final class View extends Surface {
                 left(missing(row), gear, y + 2, x2 - gear - 4, row.missing().isEmpty() ? GOOD : WARN);
                 if (hover(x1, y, x2, y + ROW)) {
                     List<String> lines = new ArrayList<>(List.of(spot.name(), "Your gear: " + coins(row.worn().total()) + "/h"));
-                    for (DyeText dye : all.yours.get(index)) lines.add("  " + dye.text);
+                    for (DyeText dye : all.yours.get(index)) lines.add("  " + dye.name + " " + dye.text);
                     lines.add("Best gear: " + coins(row.best().total()) + "/h");
-                    for (DyeText dye : all.best.get(index)) lines.add("  " + dye.text);
+                    for (DyeText dye : all.best.get(index)) lines.add("  " + dye.name + " " + dye.text);
                     if (row.missing().isEmpty()) lines.add("You already have the best hook, bait and pet");
                     else lines.add("What you are missing:");
                     for (Calc.Step step : row.missing()) lines.add("  " + step.part() + ": " + step.from() + " -> " + step.to() + "  " + gain(step, forDyes));
@@ -470,6 +477,7 @@ public final class View extends Surface {
             y += ROW;
             index++;
         }
+        if (result.treasure()) left("No sea creatures with the Treasure Hook", middle + 6, y + 2, x2 - middle - 12, MUTED);
         end("creatures", y);
     }
 

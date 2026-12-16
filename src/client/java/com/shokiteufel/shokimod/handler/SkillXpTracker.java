@@ -63,9 +63,6 @@ public final class SkillXpTracker {
 
     private static final Map<String, Entry> entries = new LinkedHashMap<>();
 
-    /** [Pause] in the heading: neither experience nor time counts until [Resume] */
-    private static boolean handPaused = false;
-
     private SkillXpTracker() {
     }
 
@@ -104,11 +101,6 @@ public final class SkillXpTracker {
         Gain gain = parse(plain);
         if (gain == null) return;
         Entry entry = entries.get(gain.skill());
-        if (handPaused) {
-            // Only remember the bar, so that it does not count afterwards
-            if (entry != null) entry.lastKey = gain.key();
-            return;
-        }
         if (entry == null) {
             if (entries.size() >= MAX_SKILLS) return;
             entry = new Entry();
@@ -163,19 +155,13 @@ public final class SkillXpTracker {
 
     // ------------------------------------------------------------------ Pausing
 
-    public static synchronized boolean pausedByHand() {
-        return handPaused;
+    /** Is the clock of any skill running? */
+    public static synchronized boolean running(long now) {
+        return entries.values().stream().anyMatch(e -> e.lastAt > 0L && now - e.lastAt < gapMillis());
     }
 
-    /** [Pause] or [Resume] in the heading of the box */
-    public static void togglePause() {
-        togglePause(System.currentTimeMillis());
-    }
-
-    /** On a pause the time up to the click stays. Afterwards the clock of each skill goes on with its next gain: which one is trained then is not known before */
-    static synchronized void togglePause(long now) {
-        handPaused = !handPaused;
-        if (!handPaused) return;
+    /** [Pause] in the heading: the clocks stop at once, and each goes on with the next gain of its skill. What has run up to the click stays */
+    public static synchronized void pauseByHand(long now) {
         for (Entry e : entries.values()) {
             e.activeMs = active(e, now);
             e.lastAt = 0L;
@@ -186,7 +172,6 @@ public final class SkillXpTracker {
 
     public static synchronized void reset() {
         entries.clear();
-        handPaused = false;
     }
 
     /** The reset button: ask first */

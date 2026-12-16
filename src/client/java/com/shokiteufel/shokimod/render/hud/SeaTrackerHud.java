@@ -107,10 +107,10 @@ public final class SeaTrackerHud {
 
     /** Only the session has a clock */
     private static String pauseButton() {
-        return TitleButtons.pause(SeaCreatureTracker.sessionView(), SeaCreatureTracker.pausedByHand());
+        return TitleButtons.pause(SeaCreatureTracker.sessionView() && SeaCreatureTracker.canPause());
     }
 
-    /** Is a click in the heading on "[Pause]" (or "[Resume]")? */
+    /** Is a click in the heading on "[Pause]"? */
     public static boolean pauseAt(net.minecraft.client.gui.Font font, double localX) {
         return TitleButtons.at(font, beforeReset() + TitleButtons.RESET, pauseButton(), localX);
     }

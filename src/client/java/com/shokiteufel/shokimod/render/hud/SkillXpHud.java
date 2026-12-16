@@ -41,17 +41,17 @@ public final class SkillXpHud {
     }
 
     private static String pauseButton() {
-        return TitleButtons.pause(true, SkillXpTracker.pausedByHand());
+        return TitleButtons.pause(SkillXpTracker.running(System.currentTimeMillis()));
     }
 
-    /** Is a click in the heading on "[Pause]" (or "[Resume]")? */
+    /** Is a click in the heading on "[Pause]"? */
     public static boolean pauseAt(net.minecraft.client.gui.Font font, double localX) {
         return TitleButtons.at(font, TITLE + TitleButtons.RESET, pauseButton(), localX);
     }
 
     public static HudPanel build() {
         HudPanel panel = new HudPanel();
-        panel.title(TITLE + TitleButtons.RESET + pauseButton() + TitleButtons.stopped(SkillXpTracker.pausedByHand()), TITLE_COLOUR);
+        panel.title(TITLE + TitleButtons.RESET + pauseButton() + TitleButtons.stopped(SkillXpTracker.hasRows() && !SkillXpTracker.running(System.currentTimeMillis())), TITLE_COLOUR);
 
         long now = System.currentTimeMillis();
         List<Row> rows = SkillXpTracker.rows(now);

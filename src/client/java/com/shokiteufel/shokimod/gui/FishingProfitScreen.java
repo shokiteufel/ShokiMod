@@ -155,7 +155,7 @@ public class FishingProfitScreen extends Screen {
         }
 
         @Override
-        public void item(String icon, int atX, int atY) {
+        public void item(String icon, int atX, int atY, int size) {
             ItemStack stack = icons.get(icon);
             if (stack == null) {
                 boolean own = icon.startsWith("minecraft:");
@@ -163,7 +163,15 @@ public class FishingProfitScreen extends Screen {
                 // The look of some items only arrives over the network; until then there is a placeholder
                 if (own || ItemIcons.isSettled(icon)) icons.put(icon, stack);
             }
-            graphics.fakeItem(stack, x + atX, y + atY);
+            if (size == 16) {
+                graphics.fakeItem(stack, x + atX, y + atY);
+                return;
+            }
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(x + atX, y + atY);
+            graphics.pose().scale(size / 16f, size / 16f);
+            graphics.fakeItem(stack, 0, 0);
+            graphics.pose().popMatrix();
         }
 
         @Override

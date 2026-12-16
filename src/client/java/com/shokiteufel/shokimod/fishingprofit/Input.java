@@ -11,6 +11,7 @@ public enum Input {
     TRACKING(Section.STATS, "Tracking (base)", "0", "From /stats, without the tracker shards: those are added for each creature."),
     HUNTING_FORTUNE(Section.STATS, "Hunting Fortune", "0", "From /stats."),
     CHARM(Section.STATS, "Charm Chance %", "0", "From /stats. Chance for a shard from creatures that are not Elusive."),
+    TREASURE_CHANCE(Section.STATS, "Treasure Chance %", "0", "From /stats. Only counts for treasure fishing. What only works in the Backwater Bayou is added there, bait and pet everywhere."),
 
     HOOK(Section.GEAR, "Rod hook", Calc.NONE, Calc.HOOKS, "From the rod in /stats."),
     BAIT(Section.GEAR, "Bait", Calc.NONE, Calc.BAITS, "From the last hotbar slot while you hold your rod."),
@@ -22,6 +23,8 @@ public enum Input {
     BEACON_LEVEL(Section.GEAR, "Beacon level", "V Scorched", Inputs.BEACON_LEVELS, "V Scorched: level V with a Scorched Power Crystal. Only counts if you picked an effect."),
     SQUID_HAT(Section.GEAR, "Squid Hat", "From the helmet in /stats. Squid and Inkling bite twice as often."),
     SHARK_SCALE(Section.GEAR, "Shark Scale Armor (4 pieces)", "From the armor in /stats. +20% Shark chance."),
+
+    BLESSING(Section.GEAR, "Blessing level", "0", "From the rod in /stats, 6 at most. Great and outstanding treasures come 2% more often per level; only counts for treasure fishing."),
 
     CASTER(Section.BAIT, "Caster level", "0", "From the rod in /stats. 5% per level to keep the bait."),
     STINGY_SINKER(Section.BAIT, "Stingy Sinker", "From the rod in /stats. 10% to keep the bait."),
@@ -53,6 +56,9 @@ public enum Input {
     SPOOKY(Section.HIDDEN, "Spooky Festival", ""),
     SHARK(Section.HIDDEN, "Fishing Festival", ""),
     HOTSPOT(Section.HIDDEN, "Hotspot", ""),
+    TREASURE(Section.HIDDEN, "Treasure fishing", ""),
+    /** Read from the game: Bayou Treasure and the Junk accessory */
+    BAYOU_TREASURE(Section.HIDDEN, "Treasure Chance in the Backwater Bayou", "0", ""),
     FOR_DYES(Section.HIDDEN, "Best gear for dyes", "");
 
     public enum Section {

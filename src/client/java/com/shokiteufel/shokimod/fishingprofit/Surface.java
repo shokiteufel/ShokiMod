@@ -24,7 +24,12 @@ abstract class Surface {
         int width(String text);
 
         /** An item of 16 by 16: "minecraft:hopper" for one of the game, otherwise SkyBlock's ID */
-        void item(String icon, int x, int y);
+        default void item(String icon, int x, int y) {
+            item(icon, x, y, 16);
+        }
+
+        /** The same in another size */
+        void item(String icon, int x, int y, int size);
 
         void clip(int x1, int y1, int x2, int y2);
 
