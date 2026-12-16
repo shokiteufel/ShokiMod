@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 /**
@@ -104,12 +105,36 @@ public final class CalcExport {
         public Viewer viewer;
     }
 
-    /** What a profile viewer knew: Bestiary family in lower case to tier, and the perks of the essence shops by Hypixel's ID */
+    /** What a profile viewer knew: Bestiary family in lower case to tier, and the perks of the essence shops by Hypixel's ID. Null = that part was not there */
     public static final class Viewer {
         public long time;
         public Map<String, Integer> bestiary = new LinkedHashMap<>();
         public Map<String, Integer> upgrades = new LinkedHashMap<>();
+        /** Attribute by Hypixel's ID to the number of shards in it; what is missing has none */
+        public Map<String, Integer> attributes;
+        public List<String> accessories;
+        /** The perks of both skill trees by Hypixel's ID, 0 = switched off */
+        public Map<String, Integer> mountain, forest;
+
+        /** The parts that were there, by the names they have in the window */
+        public List<String> parts() {
+            List<String> parts = new ArrayList<>();
+            if (!bestiary.isEmpty()) parts.add("Bestiary");
+            if (attributes != null) parts.add("shards");
+            if (accessories != null) parts.add("Accessory Bag");
+            if (mountain != null) parts.add("HotM");
+            if (forest != null) parts.add("HotF");
+            return parts;
+        }
+
+        boolean same(Viewer other) {
+            return bestiary.equals(other.bestiary) && upgrades.equals(other.upgrades) && Objects.equals(attributes, other.attributes)
+                    && Objects.equals(accessories, other.accessories) && Objects.equals(mountain, other.mountain) && Objects.equals(forest, other.forest);
+        }
     }
+
+    /** How many parts {@link Viewer#parts} can name */
+    public static final int VIEWER_PARTS = 5;
 
     private static Export export;
     private static boolean dirty;
@@ -155,7 +180,7 @@ public final class CalcExport {
         Export export = current(client);
         Viewer before = export.viewer;
         export.viewer = found;
-        if (before != null && found.time - before.time < 10_000L && before.bestiary.equals(found.bestiary) && before.upgrades.equals(found.upgrades)) return;
+        if (before != null && found.time - before.time < 10_000L && before.same(found)) return;
         dirty = true;
         revision++;
     }

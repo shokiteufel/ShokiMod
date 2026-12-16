@@ -229,7 +229,7 @@ public final class NearbyOverlay {
                 / client.getWindow().getScreenHeight();
         HudPanel content = panel.build();
         int row = content.rowAt(client.font, SafariHud.originX(panel), SafariHud.originY(panel),
-                panel.scale(), mouseX, mouseY);
+                SafariHud.scaleNow(panel, panel.scale()), mouseX, mouseY);
         if (row < 0) return;
         // Pointer on "+N more": which goods the line summarises, with their value
         if (row == ProfitHud.moreRow()) {
@@ -393,7 +393,7 @@ public final class NearbyOverlay {
             SafariHud.Panel panel = SafariHud.Panel.NEARBY;
             HudPanel content = NearbyHud.build();
             int row = content.rowAt(Minecraft.getInstance().font,
-                    SafariHud.originX(panel), SafariHud.originY(panel), panel.scale(), mouseX, mouseY);
+                    SafariHud.originX(panel), SafariHud.originY(panel), SafariHud.scaleNow(panel, panel.scale()), mouseX, mouseY);
             if (row >= 0 && NearbyHud.click(row)) return true;
         }
 
@@ -401,11 +401,11 @@ public final class NearbyOverlay {
             SafariHud.Panel panel = SafariHud.Panel.PROFIT;
             HudPanel content = panel.build();
             int row = content.rowAt(Minecraft.getInstance().font,
-                    SafariHud.originX(panel), SafariHud.originY(panel), panel.scale(), mouseX, mouseY);
+                    SafariHud.originX(panel), SafariHud.originY(panel), SafariHud.scaleNow(panel, panel.scale()), mouseX, mouseY);
             // In the heading: behind it the reset button (only in the current run), otherwise a
             // click switches the period - run, day, all
             if (row == 0) {
-                double titleX = (mouseX - SafariHud.originX(panel)) / panel.scale() - HudPanel.padding();
+                double titleX = (mouseX - SafariHud.originX(panel)) / SafariHud.scaleNow(panel, panel.scale()) - HudPanel.padding();
                 // [Add]: the selection mode, in which a click on a stack in the inventory takes it into the tracker
                 if (ProfitHud.addAt(Minecraft.getInstance().font, titleX)) {
                     com.shokiteufel.shokimod.handler.InventoryPick.toggle();
@@ -425,8 +425,8 @@ public final class NearbyOverlay {
             // from the left edge of the text - calculated in the dimensions of the panel, because
             // it is drawn enlarged
             String itemId = ProfitHud.itemAt(row);
-            if (itemId != null && panel.scale() > 0) {
-                double localX = (mouseX - SafariHud.originX(panel)) / panel.scale() - HudPanel.padding();
+            if (itemId != null && SafariHud.scaleNow(panel, panel.scale()) > 0) {
+                double localX = (mouseX - SafariHud.originX(panel)) / SafariHud.scaleNow(panel, panel.scale()) - HudPanel.padding();
                 int direction = ProfitHud.buttonAt(Minecraft.getInstance().font, localX);
                 if (direction == 2) {
                     // The red cross removes the item completely - but only after the
@@ -449,10 +449,10 @@ public final class NearbyOverlay {
             SafariHud.Panel panel = SafariHud.Panel.SEATRACKER;
             HudPanel content = panel.build();
             int row = content.rowAt(Minecraft.getInstance().font,
-                    SafariHud.originX(panel), SafariHud.originY(panel), panel.scale(), mouseX, mouseY);
+                    SafariHud.originX(panel), SafariHud.originY(panel), SafariHud.scaleNow(panel, panel.scale()), mouseX, mouseY);
             // The heading switches between Total and Session
             if (row == 0) {
-                double localX = (mouseX - SafariHud.originX(panel)) / panel.scale() - HudPanel.padding();
+                double localX = (mouseX - SafariHud.originX(panel)) / SafariHud.scaleNow(panel, panel.scale()) - HudPanel.padding();
                 if (SeaTrackerHud.resetAt(Minecraft.getInstance().font, localX)) {
                     com.shokiteufel.shokimod.handler.SeaCreatureTracker.askReset();
                     return true;
@@ -467,9 +467,9 @@ public final class NearbyOverlay {
             SafariHud.Panel panel = SafariHud.Panel.SKILL_XP;
             HudPanel content = panel.build();
             int row = content.rowAt(Minecraft.getInstance().font,
-                    SafariHud.originX(panel), SafariHud.originY(panel), panel.scale(), mouseX, mouseY);
+                    SafariHud.originX(panel), SafariHud.originY(panel), SafariHud.scaleNow(panel, panel.scale()), mouseX, mouseY);
             // The reset button sits in the heading, next to the name
-            double titleX = (mouseX - SafariHud.originX(panel)) / panel.scale() - HudPanel.padding();
+            double titleX = (mouseX - SafariHud.originX(panel)) / SafariHud.scaleNow(panel, panel.scale()) - HudPanel.padding();
             if (row == 0 && SkillXpHud.resetAt(Minecraft.getInstance().font, titleX)) {
                 com.shokiteufel.shokimod.handler.SkillXpTracker.askReset();
                 SafariHud.invalidate(panel);

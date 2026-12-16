@@ -55,6 +55,66 @@ class PvProfileTest {
         public Map<String, Integer> getEssenceUpgrades() {
             return Map.of("drake_piper", 1);
         }
+
+        public Attributes getAttributeData() {
+            return new Attributes(List.of(new Attribute("MAGIC_FIND", 24), new Attribute("only_owned", 0)));
+        }
+
+        public Bag getInventory() {
+            Stack none = new Stack(true, null);
+            return new Bag(List.of(List.of(new Stack(false, new Name("§9Sea Ring")), none), List.of(none)));
+        }
+
+        public Trees getSkillTrees() {
+            return new Trees(new Tree(Map.of("subterranean_fisher", 40, "mole", 5), List.of("mole", "unknown")), new Tree(Map.of(), List.of()));
+        }
+    }
+
+    public record Attribute(String getId, int getSyphoned) {
+    }
+
+    public record Attributes(List<Attribute> getData) {
+    }
+
+    public record Name(String getString) {
+    }
+
+    public record Stack(boolean isEmpty, Name getHoverName) {
+    }
+
+    public record Bag(List<List<Stack>> getTalismans) {
+    }
+
+    public record Tree(Map<String, Integer> getNodes, List<String> getDisabled) {
+    }
+
+    public record Trees(Tree getSelectedMining, Tree getSelectedForaging) {
+    }
+
+    /** A version of that mod that calls everything differently but the Bestiary */
+    public record Changed(FakeProfile old) {
+        public UUID getUserId() {
+            return ME;
+        }
+
+        public boolean getSelected() {
+            return true;
+        }
+
+        public boolean isEmpty() {
+            return false;
+        }
+
+        public Object getDataFuture() {
+            return null;
+        }
+
+        public List<Mob> getBestiaryData() {
+            return old.getBestiaryData();
+        }
+    }
+
+    public record ChangedWindow(Changed getProfile) {
     }
 
     public record Window(FakeProfile getProfile) {
@@ -71,6 +131,22 @@ class PvProfileTest {
         assertEquals(Map.of("drake_piper", 1), found.upgrades);
         assertEquals(15, PvProfile.tier(5000, 1000, STEPS));
         assertEquals(0, PvProfile.tier(1, 1000, STEPS));
+    }
+
+    @Test
+    void theRestOfTheProfile() throws ReflectiveOperationException {
+        CalcExport.Viewer found = read(ME, true, CompletableFuture.completedFuture(null));
+        assertEquals(Map.of("magic_find", 24), found.attributes);
+        assertEquals(List.of("Sea Ring"), found.accessories);
+        assertEquals(Map.of("subterranean_fisher", 40, "mole", 0), found.mountain);
+        assertNull(found.forest, "an empty tree says nothing");
+        assertEquals(List.of("Bestiary", "shards", "Accessory Bag", "HotM"), found.parts());
+    }
+
+    @Test
+    void aMissingPartDoesNotHurtTheOthers() throws ReflectiveOperationException {
+        CalcExport.Viewer found = PvProfile.read(new ChangedWindow(new Changed(new FakeProfile(ME, true, null))), ME, Table.class);
+        assertEquals(List.of("Bestiary"), found.parts());
     }
 
     @Test

@@ -170,7 +170,7 @@ final class GardenPlotsPanel extends HudPanel {
         Minecraft client = Minecraft.getInstance();
         if (client.getWindow() == null) return -1;
         SafariHud.Panel panel = SafariHud.Panel.GARDEN_PLOTS;
-        float scale = panel.scale();
+        float scale = SafariHud.scaleNow(panel, panel.scale());
         if (scale <= 0) return -1;
         double mouseX = client.mouseHandler.xpos() * client.getWindow().getGuiScaledWidth() / client.getWindow().getScreenWidth();
         double mouseY = client.mouseHandler.ypos() * client.getWindow().getGuiScaledHeight() / client.getWindow().getScreenHeight();

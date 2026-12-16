@@ -13,17 +13,24 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Future;
 
 /**
- * The Bestiary for {@code /shoki fishingprofit} out of the mod SkyBlockPv ({@code /pv}): one window instead of nine menu pages.
+ * What the mod SkyBlockPv ({@code /pv}) knows for {@code /shoki fishingprofit}: Bestiary, attributes, Accessory Bag, both skill trees and the essence shop perks. One window instead of
+ * some thirty menu pages.
  *
  * <p>As in {@link PvSacks} there is no reference to its classes, only reflection on public methods, and only while one of its windows is open (checked in the jar of 1.10.1 with javap):
- * {@code BasePvScreen.getProfile()}, there {@code getBestiaryData()} with the kills per mob and {@code getEssenceUpgrades()}, and {@code BestiaryCodecs.getData()} with the table of families.
- * If a name no longer matches, nothing happens but one entry in the log, and the game's own menu is still there. Only the player's own, selected profile is read.
+ * {@code BasePvScreen.getProfile()}, there {@code getBestiaryData()} with the kills per mob, {@code getAttributeData()}, {@code getInventory()}, {@code getSkillTrees()} and
+ * {@code getEssenceUpgrades()}, and {@code BestiaryCodecs.getData()} with the table of families.
+ * Every part is read on its own: if a name no longer matches, that part is missing with one entry in the log, and the game's own menu is still there. Only the player's own, selected
+ * profile is read.
  */
 public final class PvProfile {
 
@@ -31,7 +38,7 @@ public final class PvProfile {
     private static final int SCAN_TICKS = 10;
 
     private static int ticks;
-    private static boolean warned;
+    private static final Set<String> WARNED = new HashSet<>();
 
     private PvProfile() {
     }
@@ -55,10 +62,12 @@ public final class PvProfile {
             CalcExport.Viewer found = read(screen, client.player.getUUID(), Class.forName(TABLE, true, screen.getClass().getClassLoader()));
             if (found != null) CalcExport.take(client, found);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-            if (warned) return;
-            warned = true;
-            ShokiMod.LOGGER.warn("[ShokiMod] Could not read the Bestiary of the /pv window: {}", e.toString());
+            warn("profile", e);
         }
+    }
+
+    private static void warn(String part, Throwable e) {
+        if (WARNED.add(part)) ShokiMod.LOGGER.warn("[ShokiMod] Could not read the {} of the /pv window: {}", part, e.toString());
     }
 
     // ------------------------------------------------------------------ reading
@@ -78,13 +87,79 @@ public final class PvProfile {
         // Asking for a part that is not there yet would make the game wait for it
         if (call(profile, "getDataFuture") instanceof Future<?> loading && !loading.isDone()) return null;
 
+        CalcExport.Viewer out = new CalcExport.Viewer();
+        out.time = System.currentTimeMillis();
+        part("Bestiary", () -> bestiary(profile, table, out));
+        part("attributes", () -> attributes(profile, out));
+        part("Accessory Bag", () -> accessories(profile, out));
+        part("skill trees", () -> trees(profile, out));
+        part("essence perks", () -> {
+            for (Map.Entry<?, ?> upgrade : ((Map<?, ?>) call(profile, "getEssenceUpgrades")).entrySet()) {
+                if (upgrade.getValue() instanceof Number level) out.upgrades.put(String.valueOf(upgrade.getKey()), level.intValue());
+            }
+        });
+        return out.parts().isEmpty() ? null : out;
+    }
+
+    private interface Reading {
+        void run() throws ReflectiveOperationException;
+    }
+
+    private static void part(String name, Reading reading) {
+        try {
+            reading.run();
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            warn(name, e);
+        }
+    }
+
+    /** How many shards were syphoned into each attribute; the list also has shards that are only owned */
+    private static void attributes(Object profile, CalcExport.Viewer out) throws ReflectiveOperationException {
+        Map<String, Integer> found = new LinkedHashMap<>();
+        for (Object attribute : (Collection<?>) call(call(profile, "getAttributeData"), "getData")) {
+            int syphoned = ((Number) call(attribute, "getSyphoned")).intValue();
+            if (syphoned > 0) found.put(((String) call(attribute, "getId")).toLowerCase(Locale.ROOT), syphoned);
+        }
+        if (!found.isEmpty()) out.attributes = found;
+    }
+
+    /** Empty when the player does not share the inventory with Hypixel's interface: then nothing is known */
+    private static void accessories(Object profile, CalcExport.Viewer out) throws ReflectiveOperationException {
+        Object inventory = call(profile, "getInventory");
+        if (inventory == null || !(call(inventory, "getTalismans") instanceof Collection<?> pages)) return;
+        List<String> found = new ArrayList<>();
+        for (Object page : pages) {
+            for (Object each : (Collection<?>) page) {
+                if (!Boolean.TRUE.equals(call(each, "isEmpty"))) found.add(((String) call(call(each, "getHoverName"), "getString")).replaceAll("§.", "").trim());
+            }
+        }
+        if (!found.isEmpty()) out.accessories = found;
+    }
+
+    /** The trees in use right now; a perk that is switched off has level 0 */
+    private static void trees(Object profile, CalcExport.Viewer out) throws ReflectiveOperationException {
+        Object trees = call(profile, "getSkillTrees");
+        if (trees == null) return;
+        out.mountain = perks(call(trees, "getSelectedMining"));
+        out.forest = perks(call(trees, "getSelectedForaging"));
+    }
+
+    private static Map<String, Integer> perks(Object tree) throws ReflectiveOperationException {
+        if (tree == null) return null;
+        Map<String, Integer> found = new LinkedHashMap<>();
+        for (Map.Entry<?, ?> perk : ((Map<?, ?>) call(tree, "getNodes")).entrySet()) {
+            if (perk.getValue() instanceof Number level) found.put(String.valueOf(perk.getKey()), level.intValue());
+        }
+        for (Object off : (Collection<?>) call(tree, "getDisabled")) found.replace(String.valueOf(off), 0);
+        return found.isEmpty() ? null : found;
+    }
+
+    private static void bestiary(Object profile, Class<?> table, CalcExport.Viewer out) throws ReflectiveOperationException {
         Map<String, Long> kills = new HashMap<>();
         for (Object mob : (Collection<?>) call(profile, "getBestiaryData")) kills.merge((String) call(mob, "getMobId"), ((Number) call(mob, "getKills")).longValue(), Long::sum);
         Object data = call(table.getField("INSTANCE").get(null), "getData");
-        if (kills.isEmpty() || data == null) return null;
+        if (kills.isEmpty() || data == null) return;
 
-        CalcExport.Viewer out = new CalcExport.Viewer();
-        out.time = System.currentTimeMillis();
         Map<?, ?> brackets = (Map<?, ?>) call(data, "getBrackets");
         for (Object family : families((Map<?, ?>) call(data, "getCategories"))) {
             // Critters have brackets of their own, and none of them is fished
@@ -95,10 +170,6 @@ public final class PvProfile {
             String name = Profile.key(((String) call(family, "getName")).replaceAll("§.", ""));
             out.bestiary.merge(name, tier(sum, ((Number) call(family, "getCap")).longValue(), steps), Math::max);
         }
-        for (Map.Entry<?, ?> upgrade : ((Map<?, ?>) call(profile, "getEssenceUpgrades")).entrySet()) {
-            if (upgrade.getValue() instanceof Number level) out.upgrades.put(String.valueOf(upgrade.getKey()), level.intValue());
-        }
-        return out.bestiary.isEmpty() ? null : out;
     }
 
     /** The categories hold their families themselves or in groups below ("Fishing": "Lava", "Winter" ...) */

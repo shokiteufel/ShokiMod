@@ -42,6 +42,16 @@ public final class MenuGuide {
     // ------------------------------------------------------------------ what is read
 
     public static Progress progress(View.Menu menu, CalcExport.Export export, Profile profile, long from) {
+        CalcExport.Viewer viewer = export.viewer;
+        if (menu == View.Menu.VIEWER) return new Progress(viewer == null || viewer.time < from ? 0 : viewer.parts().size(), CalcExport.VIEWER_PARTS);
+        // What /pv already told need not be looked up in the menu; whoever opens it all the same wants it fresh
+        if (from == 0 && viewer != null && switch (menu) {
+            case ATTRIBUTES -> viewer.attributes != null;
+            case ACCESSORIES -> viewer.accessories != null;
+            case MOUNTAIN -> viewer.mountain != null;
+            case FOREST -> viewer.forest != null;
+            default -> false;
+        }) return one(true);
         return switch (menu) {
             case STATS -> one(export.screens.entrySet().stream().anyMatch(e -> e.getValue().time >= from && e.getKey().contains("Equipment")));
             case ATTRIBUTES -> paged(export, ATTRIBUTES, from);
@@ -50,7 +60,8 @@ public final class MenuGuide {
             case PERKS -> new Progress((eventRead(export, from) ? 1 : 0) + (iceRead(export, from) ? 1 : 0), 2);
             case MOUNTAIN -> one(perkSeen(export, MOUNTAIN, "subterranean fisher", from));
             case FOREST -> new Progress((perkSeen(export, FOREST, "hunter's luck", from) ? 1 : 0) + (perkSeen(export, FOREST, "fisher", from) ? 1 : 0), 2);
-            case BESTIARY, VIEWER -> bestiary(export, profile, from);
+            case BESTIARY -> bestiary(export, profile, from);
+            case VIEWER -> one(false);
         };
     }
 
@@ -76,7 +87,7 @@ public final class MenuGuide {
     }
 
     private static boolean iceRead(CalcExport.Export export, long from) {
-        return seen(export, "Ice Essence Shop", from);
+        return from == 0 && export.viewer != null && !export.viewer.upgrades.isEmpty() || seen(export, "Ice Essence Shop", from);
     }
 
     private static boolean perkSeen(CalcExport.Export export, String title, String perk, long from) {
@@ -88,7 +99,7 @@ public final class MenuGuide {
         int total = FISHING_PAGES.size() + ISLAND_PAGES.size();
         // However they were read, from the menu or the profile viewer: with every creature known nothing is missing
         boolean known = from == 0 && GameData.get().creatures.stream().allMatch(c -> c.maxTier == 0 || profile.bestiary.containsKey(Profile.key(c.label())));
-        if (known || from > 0 && export.viewer != null && export.viewer.time >= from) return new Progress(total, total);
+        if (known) return new Progress(total, total);
         long done = FISHING_PAGES.stream().filter(page -> fishingRead(export, page, from)).count() + ISLAND_PAGES.stream().filter(page -> islandRead(export, page, from)).count();
         return new Progress((int) done, total);
     }

@@ -23,6 +23,9 @@ abstract class Surface {
 
         int width(String text);
 
+        /** An item of 16 by 16: "minecraft:hopper" for one of the game, otherwise SkyBlock's ID */
+        void item(String icon, int x, int y);
+
         void clip(int x1, int y1, int x2, int y2);
 
         void unclip();
@@ -229,6 +232,24 @@ abstract class Surface {
         zone(x, y, x2, y2, left, right);
         tip(x, y, x2, y2, help);
         return x2 + 4;
+    }
+
+    static final int ICON = 20;
+
+    /** An option as a picture: green while it is on, grey while it is off. "corner" is a short text in its lower right corner; @return where the next one begins */
+    protected final int icon(String icon, String corner, int x, int y, boolean on, List<String> help, Runnable left, Runnable right) {
+        int x2 = x + ICON + 2, y2 = y + ICON;
+        boolean over = hover(x, y, x2, y2);
+        c.fill(x, y, x2, y2, on ? over ? DONE_HOVER : DONE : over ? HOVER : FIELD);
+        c.fill(x, y2 - 1, x2, y2, on ? GOOD : over ? ACCENT : LINE);
+        c.item(icon, x + 3, y + 1);
+        if (!corner.isEmpty()) {
+            c.text(corner, x2 - c.width(corner), y2 - 9, 0xFF000000);
+            c.text(corner, x2 - 1 - c.width(corner), y2 - 10, 0xFFFFFFFF);
+        }
+        zone(x, y, x2, y2, left, right);
+        tip(x, y, x2, y2, help);
+        return x2 + 3;
     }
 
     protected final int button(String label, int x, int y, boolean on, Runnable left) {

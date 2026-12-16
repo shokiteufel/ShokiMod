@@ -6,6 +6,7 @@ import com.shokiteufel.shokimod.scanner.ItemChanges;
 import com.shokiteufel.shokimod.util.DungeonLog;
 import com.shokiteufel.shokimod.util.TextCache;
 
+import com.shokiteufel.shokimod.render.hud.WindowRoom;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -71,6 +72,16 @@ public final class FunnyKarteHud {
         int hoehe = zeile ? HOEHE_MIT_ZEILE : HOEHE;
         float referenz = noamm != null
                 ? NoammLage.referenzFaktor(client.getWindow().getGuiScaledWidth(), client.getWindow().getGuiScaledHeight()) : 1f;
+
+        // Not onto an open window with slots, like every panel
+        WindowRoom.Window fenster = WindowRoom.open();
+        if (fenster != null) {
+            WindowRoom.Spot platz = WindowRoom.fit(new WindowRoom.Spot(x * referenz, y * referenz, s * referenz), HOEHE, hoehe, fenster, g.guiWidth());
+            if (platz == null) return;
+            x = platz.x() / referenz;
+            y = platz.y() / referenz;
+            s = platz.scale() / referenz;
+        }
 
         g.pose().pushMatrix();
         if (referenz != 1f) g.pose().scale(referenz, referenz);

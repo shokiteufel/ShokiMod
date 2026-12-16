@@ -45,25 +45,29 @@ public final class Profile {
     public record Task(boolean done, int level, int max) {
     }
 
-    /** Attribute and the shard it comes from; menus may list either name */
+    /** Attribute, the shard it comes from (menus may list either name), the first letter of its rarity, and Hypixel's ID where it is not simply the name */
     public static final List<String[]> SHARDS = List.of(new String[][] {
-            {"Tracking", "Dodo"}, {"Echo of Tracking", "Doomspiral"}, {"Echo of Echoes", "Tiamat"},
-            {"Underwater Tracker", "Nozzlenose"}, {"Foraging Tracker", "Fluffling"}, {"Cavernous Tracker", "Rockmite"},
-            {"Battle Tracker", "Badger"}, {"Titanoboa Tracker", "Water Snake"}, {"Yeti Tracker", "Shuddersquid"},
-            {"Tiki Tracker", "Sneaky Tiki"}, {"Magic Find", "Cinderbat"}, {"Fisher's Fortune", "Giant Isopod"},
-            {"Forager's Fortune", "Silkbreeze"}, {"Blazing Fortune", "Lava Flame"}, {"Frozen Fortune", "Billygoat"},
-            {"Animal Fortune", "Wild Hog"}, {"Arthropod Fortune", "Black Widow"}, {"Subterranean Fortune", "Chuckwalla"},
-            {"Undead Fortune", "Drowned"}, {"Aquatic Fortune", "Giant Water Bug"}, {"Critter Fortune", "Hewver"},
-            {"Woodland Fortune", "Hideonfloor"}, {"Arcane Fortune", "Hideonwall"}, {"Elusive Fortune", "Hideyho"},
-            {"Cubic Fortune", "Hivethief"}, {"Flying Fortune", "Parakeet"}, {"Construct Fortune", "Wiki Tiki"},
-            {"Mythological Fortune", "Minotaur"}, {"Decent Karma", "Newt"}, {"Good Karma", "Salamander"},
-            {"Great Karma", "Lizard King"}, {"Excellent Karma", "Leviathan"}, {"Hunter's Karma", "Megalith"},
-            {"Fisherman", "Inkling"}, {"Bucket Lover", "Coralot"}, {"Creature Fisher", "Bogged"},
-            {"Fishing Speed", "Water Hydra"}, {"Lake Fishing", "Tepid"}, {"Forest Fishing", "Verdant"},
-            {"Cave Fishing", "Cavernfish"}, {"Bayou Hook", "Titanoboa"}, {"Loch Hook", "Nessie"},
-            {"Crimson Hook", "Lord Jawbus"}, {"Trophy Hunter", "Fire Eel"}, {"Lotus Trophy", "Lotusfish"},
-            {"Treasure Fisher", "Ghost Crab"}, {"Bayou Treasure", "Cheeky Tiki"}, {"Echo of Hunter", "Sea Serpent"}
+            {"Tracking", "Dodo", "L", "rare_bird"}, {"Echo of Tracking", "Doomspiral", "L"}, {"Echo of Echoes", "Tiamat", "L"},
+            {"Underwater Tracker", "Nozzlenose", "R"}, {"Foraging Tracker", "Fluffling", "R"}, {"Cavernous Tracker", "Rockmite", "R"},
+            {"Battle Tracker", "Badger", "R"}, {"Titanoboa Tracker", "Water Snake", "U"}, {"Yeti Tracker", "Shuddersquid", "U"},
+            {"Tiki Tracker", "Sneaky Tiki", "U"}, {"Magic Find", "Cinderbat", "L"}, {"Fisher's Fortune", "Giant Isopod", "E"},
+            {"Forager's Fortune", "Silkbreeze", "E"}, {"Blazing Fortune", "Lava Flame", "R"}, {"Frozen Fortune", "Billygoat", "R"},
+            {"Animal Fortune", "Wild Hog", "R"}, {"Arthropod Fortune", "Black Widow", "R"}, {"Subterranean Fortune", "Chuckwalla", "R"},
+            {"Undead Fortune", "Drowned", "R", "humanoid_ruler"}, {"Aquatic Fortune", "Giant Water Bug", "R"}, {"Critter Fortune", "Hewver", "R"},
+            {"Woodland Fortune", "Hideonfloor", "R"}, {"Arcane Fortune", "Hideonwall", "R"}, {"Elusive Fortune", "Hideyho", "R"},
+            {"Cubic Fortune", "Hivethief", "R"}, {"Flying Fortune", "Parakeet", "R"}, {"Construct Fortune", "Wiki Tiki", "R"},
+            {"Mythological Fortune", "Minotaur", "R"}, {"Decent Karma", "Newt", "C"}, {"Good Karma", "Salamander", "U"},
+            {"Great Karma", "Lizard King", "R"}, {"Excellent Karma", "Leviathan", "E"}, {"Hunter's Karma", "Megalith", "L", "hunter_karma"},
+            {"Fisherman", "Inkling", "C"}, {"Bucket Lover", "Coralot", "C"}, {"Creature Fisher", "Bogged", "C", "hunter"},
+            {"Fishing Speed", "Water Hydra", "E"}, {"Lake Fishing", "Tepid", "C"}, {"Forest Fishing", "Verdant", "C"},
+            {"Cave Fishing", "Cavernfish", "C"}, {"Bayou Hook", "Titanoboa", "L", "bayou_biter"}, {"Loch Hook", "Nessie", "L"},
+            {"Crimson Hook", "Lord Jawbus", "L", "double_hook"}, {"Trophy Hunter", "Fire Eel", "E"}, {"Lotus Trophy", "Lotusfish", "C"},
+            {"Treasure Fisher", "Ghost Crab", "L"}, {"Bayou Treasure", "Cheeky Tiki", "U"}, {"Echo of Hunter", "Sea Serpent", "E"}
     });
+
+    /** How many shards each level costs, by the rarity of the shard */
+    private static final Map<String, int[]> SYPHON = Map.of("C", new int[] {1, 3, 5, 6, 7, 8, 10, 14, 18, 24}, "U", new int[] {1, 2, 3, 4, 5, 6, 7, 8, 12, 16},
+            "R", new int[] {1, 2, 3, 3, 4, 4, 5, 6, 8, 12}, "E", new int[] {1, 1, 2, 2, 3, 3, 4, 4, 5, 7}, "L", new int[] {1, 1, 1, 2, 2, 2, 3, 3, 4, 5});
 
     private static final Map<String, String> ATTRIBUTE_BY_NAME = new HashMap<>();
 
@@ -192,7 +196,54 @@ public final class Profile {
         profile.attributePages = pages(export, "Attribute Menu");
         profile.boxPages = pages(export, "Hunting Box");
         profile.accessoryPages = pages(export, "Accessory Bag");
+        if (export.viewer != null) profile.readViewerMenus(export);
         return profile;
+    }
+
+    /** The parts of a profile viewer that stand for a whole menu. What can change in both directions is taken from where it was seen last */
+    private void readViewerMenus(CalcExport.Export export) {
+        CalcExport.Viewer viewer = export.viewer;
+        if (viewer.attributes != null) {
+            for (String[] shard : SHARDS) {
+                // Levels never go down, so the higher one is the newer one
+                attributes.merge(lower(shard[0]), syphoned(shard[2], viewer.attributes.getOrDefault(idOf(shard), 0)), Math::max);
+            }
+            if (!attributePages.complete() || viewer.time > attributePages.time()) attributePages = new Pages(1, 1, viewer.time);
+        }
+        if (viewer.accessories != null) {
+            boolean newer = viewer.time > accessoryPages.time();
+            if (newer) accessories.clear();
+            if (newer || !accessoryPages.complete()) {
+                for (String name : viewer.accessories) accessories.add(readable(name));
+                accessoryPages = new Pages(1, 1, viewer.time);
+            }
+        }
+        viewerPerk(export, "Heart of the Mountain", viewer.mountain, "subterranean_fisher", "subterranean fisher");
+        viewerPerk(export, "Heart of the Forest", viewer.forest, "hunters_luck", "hunter's luck");
+        viewerPerk(export, "Heart of the Forest", viewer.forest, "forest_fisher", FOREST_FISHER);
+    }
+
+    private void viewerPerk(CalcExport.Export export, String menu, Map<String, Integer> perks, String id, String name) {
+        if (perks == null) return;
+        Integer level = perks.get(id);
+        CalcExport.Screen seen = export.screens.get(menu);
+        // A perk that is not bought is missing in the list, but that alone does not outdo what the menu showed
+        if (tree.containsKey(name) && (level == null || seen != null && seen.time > export.viewer.time)) return;
+        tree.put(name, new Perk(level == null ? 0 : level, new double[Stat.COUNT]));
+    }
+
+    static String idOf(String[] shard) {
+        return shard.length > 3 ? shard[3] : lower(shard[0]).replace("'", "").replace(' ', '_');
+    }
+
+    /** The level that a number of shards is enough for */
+    static int syphoned(String rarity, int shards) {
+        int level = 0, needed = 0;
+        for (int step : SYPHON.get(rarity)) {
+            needed += step;
+            if (shards >= needed) level++;
+        }
+        return level;
     }
 
     /** Tiers never go down, so of the menu and the profile viewer the higher one is the newer one */
@@ -200,9 +251,10 @@ public final class Profile {
         for (Map.Entry<String, Integer> family : viewer.bestiary.entrySet()) {
             if (creatures.contains(family.getKey())) bestiary.merge(family.getKey(), family.getValue(), Math::max);
         }
-        bestiaryTime = Math.max(bestiaryTime, viewer.time);
-        // Only a perk that is there says something: what is not bought may simply be missing in the list
+        if (!viewer.bestiary.isEmpty()) bestiaryTime = Math.max(bestiaryTime, viewer.time);
         if (viewer.upgrades.getOrDefault("drake_piper", 0) > 0) tasks.put("drake piper 1", new Task(true, 0, 0));
+        // What is not bought is missing in the list
+        else if (!viewer.upgrades.isEmpty()) tasks.putIfAbsent("drake piper 1", new Task(false, 0, 0));
     }
 
     private void readBonuses(CalcExport.Export export) {

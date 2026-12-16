@@ -59,7 +59,7 @@ public final class GardenPlotsHud {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || client.getConnection() == null) return false;
 
-        float scale = panel.scale();
+        float scale = SafariHud.scaleNow(panel, panel.scale());
         if (scale <= 0 || !(panel.build() instanceof GardenPlotsPanel grid)) return false;
         int plot = grid.plotAt(client.font, (mouseX - SafariHud.originX(panel)) / scale, (mouseY - SafariHud.originY(panel)) / scale);
         if (plot < 0) return false;

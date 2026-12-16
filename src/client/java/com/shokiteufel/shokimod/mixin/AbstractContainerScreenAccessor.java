@@ -25,4 +25,10 @@ public interface AbstractContainerScreenAccessor {
     /** The top edge of the window on the screen: the slots (Slot.y) are counted from here */
     @Accessor("topPos")
     int shokimod$topPos();
+
+    @Accessor("imageWidth")
+    int shokimod$imageWidth();
+
+    @Accessor("imageHeight")
+    int shokimod$imageHeight();
 }

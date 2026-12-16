@@ -126,7 +126,7 @@ public final class ShopValueHud {
         double mouseX = client.mouseHandler.xpos() * client.getWindow().getGuiScaledWidth() / client.getWindow().getScreenWidth();
         double mouseY = client.mouseHandler.ypos() * client.getWindow().getGuiScaledHeight() / client.getWindow().getScreenHeight();
         HudPanel content = panel.build();
-        int row = content.rowAt(client.font, SafariHud.originX(panel), SafariHud.originY(panel), effectiveScale(panel), mouseX, mouseY);
+        int row = content.rowAt(client.font, SafariHud.originX(panel), SafariHud.originY(panel), SafariHud.scaleNow(panel, effectiveScale(panel)), mouseX, mouseY);
         List<Integer> slots = slotAt;
         ShopValues.setHoverSlot(row >= 0 && row < slots.size() ? slots.get(row) : -1);
     }

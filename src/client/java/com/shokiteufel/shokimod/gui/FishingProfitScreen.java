@@ -5,6 +5,7 @@ import com.shokiteufel.shokimod.fishingprofit.FishingProfit;
 import com.shokiteufel.shokimod.fishingprofit.View;
 import com.shokiteufel.shokimod.handler.FishingProfitReader;
 import com.shokiteufel.shokimod.handler.MouseButtons;
+import com.shokiteufel.shokimod.util.ItemIcons;
 import com.shokiteufel.shokimod.util.ModSound;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -12,10 +13,15 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.ItemStack;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The window of {@code /shoki fishingprofit}: what an hour of fishing brings at every spot, with the player's own stats.
@@ -26,6 +32,8 @@ public class FishingProfitScreen extends Screen {
 
     private static final int WIDEST = 680, HIGHEST = 440, MARGIN = 6;
 
+    /** The pictures on the buttons. */
+    private final Map<String, ItemStack> icons = new HashMap<>();
     private final FishingProfit state;
     private final View view;
     /** Was the game told that this window wants characters? */
@@ -70,7 +78,7 @@ public class FishingProfitScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         askForCharacters(view.typing());
         state.refresh(System.currentTimeMillis());
-        List<String> tip = view.frame(new GameCanvas(graphics, font, left(), top()), mouseX - left(), mouseY - top(), wide(), high());
+        List<String> tip = view.frame(new GameCanvas(graphics, font, icons, left(), top()), mouseX - left(), mouseY - top(), wide(), high());
         if (!tip.isEmpty()) graphics.setComponentTooltipForNextFrame(font, tip.stream().<Component>map(Component::literal).toList(), mouseX, mouseY);
     }
 
@@ -130,7 +138,7 @@ public class FishingProfitScreen extends Screen {
     }
 
     /** Draws at the place of the window; the view itself starts at 0, 0 */
-    private record GameCanvas(GuiGraphicsExtractor graphics, Font font, int x, int y) implements View.Painter {
+    private record GameCanvas(GuiGraphicsExtractor graphics, Font font, Map<String, ItemStack> icons, int x, int y) implements View.Painter {
         @Override
         public void fill(int x1, int y1, int x2, int y2, int colour) {
             graphics.fill(x + x1, y + y1, x + x2, y + y2, colour);
@@ -144,6 +152,18 @@ public class FishingProfitScreen extends Screen {
         @Override
         public int width(String text) {
             return font.width(text);
+        }
+
+        @Override
+        public void item(String icon, int atX, int atY) {
+            ItemStack stack = icons.get(icon);
+            if (stack == null) {
+                boolean own = icon.startsWith("minecraft:");
+                stack = own ? new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(icon))) : ItemIcons.stackFor(icon);
+                // The look of some items only arrives over the network; until then there is a placeholder
+                if (own || ItemIcons.isSettled(icon)) icons.put(icon, stack);
+            }
+            graphics.fakeItem(stack, x + atX, y + atY);
         }
 
         @Override

@@ -31,6 +31,11 @@ class ViewTest {
         }
 
         @Override
+        public void item(String icon, int x, int y) {
+            words.add(new Word(icon, x, y));
+        }
+
+        @Override
         public int width(String text) {
             return text.length() * 6;
         }
@@ -129,13 +134,22 @@ class ViewTest {
     @Test
     void partyAndEvents() {
         double alone = total();
-        click("Party: solo", 0);
+        click("minecraft:player_head", 0);
         assertEquals("1", saved.own.get("MATES"));
         assertTrue(total() > alone);
-        click("Party: +1", 1);
+        assertTrue(look(680, 440).words.stream().anyMatch(w -> w.text.equals("+1")));
+        click("minecraft:player_head", 1);
         assertEquals(alone, total(), 1e-6);
-        click("Sharks", 0);
+        click("MEGALODON;4", 0);
         assertTrue(state.inputs.on(Input.SHARK));
+        click("MEGALODON;4", 0);
+        assertFalse(state.inputs.on(Input.SHARK));
+        click("DYE_CARMINE", 0);
+        assertTrue(state.inputs.on(Input.FOR_DYES));
+        click("minecraft:gold_ingot", 0);
+        assertFalse(state.inputs.on(Input.FOR_DYES));
+        click("minecraft:hopper", 0);
+        assertEquals(PriceList.MODES.get(1), state.inputs.text(Input.SELL));
     }
 
     private double total() {

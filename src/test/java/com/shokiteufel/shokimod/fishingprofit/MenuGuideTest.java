@@ -111,7 +111,62 @@ class MenuGuideTest {
         assertEquals(5, p.bestiary.get("yeti"));
         assertEquals(10, p.bestiary.get("large mithril grubber"), "one family for all sizes");
         assertEquals("true", Inputs.readings(p, Inputs.Live.UNKNOWN).get(Input.DRAKE_PIPER));
-        assertTrue(progress(View.Menu.VIEWER, 0).complete());
+        assertEquals(new MenuGuide.Progress(1, CalcExport.VIEWER_PARTS), progress(View.Menu.VIEWER, 0));
         assertTrue(progress(View.Menu.BESTIARY, 0).complete());
+    }
+
+    @Test
+    void theProfileViewerStandsForFourMenus() {
+        menu(export, "Attribute Menu", "", slot(10, "Magic Find IX"), slot(11, "Tracking II", "Enabled: No"));
+        export.viewer = new CalcExport.Viewer();
+        export.viewer.time = 1_000_000;
+        export.viewer.bestiary.put("squid", 1);
+        // Magic Find (legendary): 24 shards are level 10. Creature Fisher (common) and Tracking have other IDs
+        export.viewer.attributes = Map.of("magic_find", 24, "hunter", 9, "rare_bird", 3, "fishers_fortune", 31);
+        export.viewer.accessories = List.of("Strong Fish Affinity Heirloom");
+        export.viewer.mountain = Map.of("subterranean_fisher", 12);
+        export.viewer.forest = Map.of("hunters_luck", 0, "daily_wishes", 1);
+        Profile p = Profile.of(export, GameData.get());
+        assertEquals(10, p.levelOf("Magic Find"));
+        assertEquals(3, p.levelOf("Creature Fisher"));
+        assertEquals(9, p.levelOf("Fisher's Fortune"));
+        assertEquals(0, p.levelOf("Tracking"), "switched off in the menu");
+        assertEquals(0, p.levelOf("Loch Hook"), "no shard in it");
+        assertTrue(p.attributePages.complete());
+        assertTrue(p.accessoryPages.complete());
+        assertEquals(java.util.Set.of("Strong Fish Affinity Heirloom"), p.accessories);
+        assertEquals(12, p.tree.get("subterranean fisher").level());
+        assertEquals(0, p.tree.get("hunter's luck").level());
+        assertEquals(0, p.tree.get(Profile.FOREST_FISHER).level());
+        for (View.Menu menu : List.of(View.Menu.VIEWER, View.Menu.ATTRIBUTES, View.Menu.ACCESSORIES, View.Menu.MOUNTAIN, View.Menu.FOREST)) {
+            assertTrue(progress(menu, 0).complete(), menu.name());
+            assertFalse(progress(menu, 2_000_000).complete(), menu + " opened again to read it fresh");
+        }
+    }
+
+    @Test
+    void theNewerLookAtTheBagCounts() {
+        export.viewer = new CalcExport.Viewer();
+        export.viewer.accessories = List.of("Old Talisman");
+        CalcExport.Screen bag = new CalcExport.Screen();
+        bag.time = 50;
+        CalcExport.Entry ring = slot(10, "New Ring", "RARE ACCESSORY");
+        bag.slots.add(ring);
+        export.screens.put("Accessory Bag", bag);
+        export.viewer.time = 10;
+        assertEquals(java.util.Set.of("New Ring"), Profile.of(export, GameData.get()).accessories);
+        export.viewer.time = 90;
+        assertEquals(java.util.Set.of("Old Talisman"), Profile.of(export, GameData.get()).accessories);
+    }
+
+    @Test
+    void shardsBecomeLevels() {
+        assertEquals(0, Profile.syphoned("C", 0));
+        assertEquals(1, Profile.syphoned("C", 3));
+        assertEquals(2, Profile.syphoned("C", 4));
+        for (Map.Entry<String, Integer> full : Map.of("C", 96, "U", 64, "R", 48, "E", 32, "L", 24).entrySet()) {
+            assertEquals(10, Profile.syphoned(full.getKey(), full.getValue()));
+            assertEquals(9, Profile.syphoned(full.getKey(), full.getValue() - 1));
+        }
     }
 }

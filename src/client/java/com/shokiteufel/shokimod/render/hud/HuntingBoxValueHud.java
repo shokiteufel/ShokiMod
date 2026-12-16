@@ -127,7 +127,7 @@ public final class HuntingBoxValueHud {
         if (HudEditorScreen.isOpen() || !panel.visible() || !panel.showsHere() || !panel.showsNow() || !HuntingBoxValue.active()) return false;
         Minecraft client = Minecraft.getInstance();
         HudPanel content = panel.build();
-        float scale = effectiveScale(panel);
+        float scale = SafariHud.scaleNow(panel, effectiveScale(panel));
         int left = SafariHud.originX(panel);
         int row = content.rowAt(client.font, left, SafariHud.originY(panel), scale, mouseX, mouseY);
         if (row != 0 || scale <= 0) return false;
@@ -162,7 +162,7 @@ public final class HuntingBoxValueHud {
         double mouseX = client.mouseHandler.xpos() * client.getWindow().getGuiScaledWidth() / client.getWindow().getScreenWidth();
         double mouseY = client.mouseHandler.ypos() * client.getWindow().getGuiScaledHeight() / client.getWindow().getScreenHeight();
         HudPanel content = panel.build();
-        int row = content.rowAt(client.font, SafariHud.originX(panel), SafariHud.originY(panel), effectiveScale(panel), mouseX, mouseY);
+        int row = content.rowAt(client.font, SafariHud.originX(panel), SafariHud.originY(panel), SafariHud.scaleNow(panel, effectiveScale(panel)), mouseX, mouseY);
         List<Integer> slots = slotAt;
         HuntingBoxValue.setHoverSlot(row >= 0 && row < slots.size() ? slots.get(row) : -1);
     }

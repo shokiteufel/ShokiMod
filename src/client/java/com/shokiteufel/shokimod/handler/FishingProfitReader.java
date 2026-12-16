@@ -29,6 +29,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -110,7 +111,7 @@ public final class FishingProfitReader {
             // Still loading; the player can also close it and is back as well
             if (export.viewer == null || export.viewer.time < since) return;
             menu = null;
-            client.setScreenAndShow(new FishingProfitScreen("Your Bestiary was read from /pv."));
+            client.setScreenAndShow(new FishingProfitScreen(found(export.viewer)));
         } else if (menu != View.Menu.VIEWER && screen instanceof AbstractContainerScreen<?> open) {
             opened = true;
             closedAt = 0;
@@ -129,6 +130,11 @@ public final class FishingProfitReader {
             menu = null;
             client.setScreenAndShow(new FishingProfitScreen(""));
         }
+    }
+
+    private static String found(CalcExport.Viewer viewer) {
+        List<String> parts = viewer.parts();
+        return "Read from /pv: " + String.join(", ", parts) + "." + (parts.size() < CalcExport.VIEWER_PARTS ? " The rest was not there: it may be switched off in your API settings." : "");
     }
 
     // ------------------------------------------------------------------ the guide through the menu

@@ -158,7 +158,7 @@ public final class RecipeCostHud {
         if (HudEditorScreen.isOpen() || !panel.visible() || !panel.showsHere() || !panel.showsNow()) return false;
         Minecraft client = Minecraft.getInstance();
         HudPanel content = panel.build();
-        float scale = effectiveScale(panel);
+        float scale = SafariHud.scaleNow(panel, effectiveScale(panel));
         int left = SafariHud.originX(panel);
         int row = content.rowAt(client.font, left, SafariHud.originY(panel), scale, mouseX, mouseY);
         if (row < 0 || scale <= 0) return false;

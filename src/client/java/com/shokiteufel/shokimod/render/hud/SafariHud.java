@@ -876,9 +876,10 @@ public final class SafariHud {
         if (!GameState.Server.isSkyblock()) return;
 
         boolean windowOpen = windowWithSlotsOpen();
+        WindowRoom.Window window = windowOpen && !below ? WindowRoom.open() : null;
         for (Panel panel : PANELS) {
             if (!drawsInPass(panel, windowOpen, below)) continue;
-            drawIfShown(graphics, client, panel);
+            drawIfShown(graphics, client, panel, window);
         }
     }
 
@@ -910,25 +911,51 @@ public final class SafariHud {
 
         for (Panel panel : PANELS) {
             if (!drawsAtStorage(panel, behind)) continue;
-            drawIfShown(graphics, client, panel);
+            drawIfShown(graphics, client, panel, null);
         }
     }
 
-    /** Draws the panel if it is on, belongs here and has something to show */
-    private static void drawIfShown(GuiGraphicsExtractor graphics, Minecraft client, Panel panel) {
+    /** Draws the panel if it is on, belongs here and has something to show. "window": the open window it must stay clear of, null without one */
+    private static void drawIfShown(GuiGraphicsExtractor graphics, Minecraft client, Panel panel, WindowRoom.Window window) {
         if (!panel.visible() || !panel.showsHere() || !panel.showsNow()) return;
         // The guild panel only if there is something to show: a running event, or
         // an announced one, provided the setting wants that. "No event running" in the
         // corner says nothing one would need to know. Here and not in build(): the
         // HUD editor builds the panel too - there it has to stay visible for placing
         if (panel == Panel.GUILD && !com.shokiteufel.shokimod.handler.GuildEvents.panelWanted()) return;
-        draw(graphics, client.font, panel, panel.build());
+        draw(graphics, client.font, panel, panel.build(), window);
         // The menu of the party panel (right-click on a name) right afterwards: the panel is the last in the list, so it lies above all of them
         if (panel == Panel.PARTY_LIST) PartyHud.drawMenu(graphics, client);
     }
 
+    /** The panels that gave way to the open window, with the place where they were drawn last: clicks have to look there too */
+    private static final Map<Panel, WindowRoom.Spot> moved = new EnumMap<>(Panel.class);
+    private static final WindowRoom.Spot AWAY = new WindowRoom.Spot(-100_000, -100_000, 1);
+
+    /** The place a panel had to take because of the open window, null if it stands where it always does */
+    private static WindowRoom.Spot movedTo(Panel panel) {
+        WindowRoom.Spot spot = moved.get(panel);
+        return spot != null && windowWithSlotsOpen() ? spot : null;
+    }
+
+    /** The size a panel is drawn in right now; "own" is the one it has without giving way to a window */
+    public static float scaleNow(Panel panel, float own) {
+        WindowRoom.Spot spot = movedTo(panel);
+        return spot == null ? own : spot.scale();
+    }
+
+    /** Does the panel make room by itself, or is it wanted over the window? */
+    private static boolean staysOnWindow(Panel panel) {
+        return panel == Panel.VISITOR_LIST || panel == Panel.FISHING_HOOK && ModConfig.INSTANCE.fishing.hookDisplay.showOverInventory;
+    }
+
     /** Draws a panel at its place, in its size */
     public static void draw(GuiGraphicsExtractor graphics, Font font, Panel panel, HudPanel content) {
+        draw(graphics, font, panel, content, null);
+    }
+
+    private static void draw(GuiGraphicsExtractor graphics, Font font, Panel panel, HudPanel content, WindowRoom.Window window) {
+        moved.remove(panel);
         if (content.isEmpty()) return;
 
         // NPC Shop Values next to the window: as small as necessary so that it does not protrude onto the window
@@ -939,15 +966,27 @@ public final class SafariHud {
                 : panel == Panel.SACK_VALUE ? SackValueHud.effectiveScale(panel)
                 : panel == Panel.HUNTING_BOX_VALUE ? HuntingBoxValueHud.effectiveScale(panel)
                 : panel == Panel.CHEST_VALUE ? ChestValueHud.effectiveScale(panel) : panel.scale();
-        int x = originX(panel);
+        float x = originX(panel), y = originY(panel);
         // The shopping list of the visitors with an open window: to the left of the window, never on it
         if (panel == Panel.VISITOR_LIST) {
             VisitorShoppingHud.Placement placed = VisitorShoppingHud.placement(content, font);
             x = placed.x();
             scale = placed.scale();
         }
+        if (window != null && !staysOnWindow(panel)) {
+            WindowRoom.Spot own = new WindowRoom.Spot(x, y, scale);
+            WindowRoom.Spot spot = WindowRoom.fit(own, content.width(font), content.height(), window, graphics.guiWidth());
+            if (spot != own) {
+                // Whole pixels, as with every other panel: otherwise the text gets blurred
+                moved.put(panel, spot == null ? AWAY : new WindowRoom.Spot(Math.round(spot.x()), Math.round(spot.y()), spot.scale()));
+                if (spot == null) return;
+                x = Math.round(spot.x());
+                y = Math.round(spot.y());
+                scale = spot.scale();
+            }
+        }
         graphics.pose().pushMatrix();
-        graphics.pose().translate(x, originY(panel));
+        graphics.pose().translate(x, y);
         graphics.pose().scale(scale, scale);
         // Draw once, not twice.
         //
@@ -961,6 +1000,8 @@ public final class SafariHud {
     }
 
     public static int originX(Panel panel) {
+        WindowRoom.Spot spot = movedTo(panel);
+        if (spot != null) return (int) spot.x();
         // NPC Shop Values stands, depending on the setting, close to the left of the merchant's window
         if (panel == Panel.SHOP_VALUE) {
             Integer anchored = ShopValueHud.anchoredX(panel);
@@ -990,6 +1031,8 @@ public final class SafariHud {
     }
 
     public static int originY(Panel panel) {
+        WindowRoom.Spot spot = movedTo(panel);
+        if (spot != null) return (int) spot.y();
         if (panel == Panel.SHOP_VALUE) {
             Integer anchored = ShopValueHud.anchoredY();
             if (anchored != null) return anchored;

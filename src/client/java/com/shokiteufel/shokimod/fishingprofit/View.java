@@ -89,12 +89,12 @@ public final class View extends Surface {
         long now = System.currentTimeMillis();
         // As asked for: the page brings up the menu it reads, so that nobody has to know the command
         if (wanted == Tab.STATS && !statsAsked && now - state.profile().statsTime > 10 * 60_000L) read(Menu.STATS);
-        if (wanted == Tab.SHARDS && !shardsAsked && !state.profile().attributePages.complete()) read(Menu.ATTRIBUTES);
+        if (wanted == Tab.SHARDS && !shardsAsked && !state.profile().attributePages.complete()) read(state.profileViewer() ? Menu.VIEWER : Menu.ATTRIBUTES);
     }
 
     private void read(Menu menu) {
         if (menu == Menu.STATS) statsAsked = true;
-        if (menu == Menu.ATTRIBUTES) shardsAsked = true;
+        if (menu == Menu.ATTRIBUTES || menu == Menu.VIEWER) shardsAsked = true;
         note = "";
         host.read(menu);
     }
@@ -153,19 +153,23 @@ public final class View extends Surface {
     // ------------------------------------------------------------------ profit
 
     private void profit(int x1, int y1, int x2, int y2) {
-        int x = toggle("Spooky", Input.SPOOKY, x1, y1, "Calculate with the Spooky Festival");
-        x = toggle("Sharks", Input.SHARK, x, y1, "Calculate with the Fishing Festival");
-        x = toggle("Hotspot", Input.HOTSPOT, x, y1, "Calculate inside a hotspot");
+        int x = toggle("minecraft:jack_o_lantern", "Spooky Festival", Input.SPOOKY, x1, y1);
+        x = toggle("MEGALODON;4", "Fishing Festival (sharks)", Input.SHARK, x, y1);
+        x = toggle("HOTSPOT_RADAR", "Fishing in a hotspot", Input.HOTSPOT, x, y1);
         int mates = state.inputs.settings().mates;
-        x = button("Party: " + (mates == 0 ? "solo" : "+" + mates), x, y1, mates > 0,
-                List.of("How many others share their loot with you", "Click: one more, right-click: one less"), () -> mates((mates + 1) % 6), () -> mates((mates + 5) % 6));
-        boolean dyes = state.inputs.on(Input.FOR_DYES);
-        x = button("Best for " + (dyes ? "dyes" : "coins"), x, y1, dyes, List.of("What the best hook, bait and pet are picked for"), () -> set(Input.FOR_DYES, String.valueOf(!dyes)), null);
+        x = icon("minecraft:player_head", mates == 0 ? "" : "+" + mates, x, y1, mates > 0, List.of("Party: " + (mates == 0 ? "solo" : mates + (mates == 1 ? " other" : " others")),
+                "How many others share their loot with you", "Click: one more, right-click: one less"), () -> mates((mates + 1) % 6), () -> mates((mates + 5) % 6));
+        x = divider(x, y1);
+        x = option("minecraft:gold_ingot", "Best for coins", "The best hook, bait and pet are picked for coins", Input.FOR_DYES, "false", !state.inputs.on(Input.FOR_DYES), x, y1);
+        x = option("DYE_CARMINE", "Best for dyes", "The best hook, bait and pet are picked for dyes", Input.FOR_DYES, "true", state.inputs.on(Input.FOR_DYES), x, y1);
+        x = divider(x, y1);
         String sell = state.inputs.text(Input.SELL);
-        button(sell, x, y1, false, List.of("How you sell: Sell Order, Instant Sell or NPC only"), () -> set(Input.SELL, PriceList.MODES.get((PriceList.MODES.indexOf(sell) + 1) % PriceList.MODES.size())), null);
+        x = option("minecraft:filled_map", PriceList.MODES.get(0), "Calculate with sell orders on the Bazaar", Input.SELL, PriceList.MODES.get(0), sell.equals(PriceList.MODES.get(0)), x, y1);
+        x = option("minecraft:hopper", PriceList.MODES.get(1), "Calculate with selling instantly on the Bazaar", Input.SELL, PriceList.MODES.get(1), sell.equals(PriceList.MODES.get(1)), x, y1);
+        option("minecraft:emerald", PriceList.MODES.get(2), "Calculate with what a shopkeeper pays", Input.SELL, PriceList.MODES.get(2), sell.equals(PriceList.MODES.get(2)), x, y1);
 
         FishingProfit.Outcome outcome = state.outcome();
-        int top = y1 + 18;
+        int top = y1 + ICON + 4;
         status(x1, top, x2);
         top += 13;
         if (outcome == null) {
@@ -177,9 +181,19 @@ public final class View extends Surface {
         details(outcome, x1, middle + 4, x2, y2);
     }
 
-    private int toggle(String label, Input input, int x, int y, String help) {
+    private int toggle(String icon, String name, Input input, int x, int y) {
         boolean on = state.inputs.on(input);
-        return button(label, x, y, on, List.of(help), () -> set(input, String.valueOf(!on)), null);
+        return icon(icon, "", x, y, on, List.of(name + (on ? ": on" : ": off"), "Click to switch it " + (on ? "off" : "on")), () -> set(input, String.valueOf(!on)), null);
+    }
+
+    /** One of several choices: exactly one of them is green */
+    private int option(String icon, String name, String help, Input input, String value, boolean on, int x, int y) {
+        return icon(icon, "", x, y, on, List.of(name, help), () -> set(input, value), null);
+    }
+
+    private int divider(int x, int y) {
+        c.fill(x + 2, y + 3, x + 3, y + ICON - 3, LINE);
+        return x + 8;
     }
 
     private void mates(int count) {
@@ -526,9 +540,17 @@ public final class View extends Surface {
         return check(label, x, y, done, partly, lines, () -> read(menu), right);
     }
 
+    /** The shortest way to most of it, if the mod for /pv is there */
+    private int viewer(int x, int y) {
+        if (!state.profileViewer()) return x;
+        return menu("Read /pv", Menu.VIEWER, x, y, null, "Reads all at once from the window of SkyBlockPv and comes back:", "Bestiary, shards, Accessory Bag, HotM, HotF and Drake Piper",
+                "Only /stats, Sources and Perks have to be read in their menus");
+    }
+
     private void stats(int x1, int y1, int x2, int y2) {
         Profile p = state.profile();
-        int x = menu(p.stats.isEmpty() ? "Read my stats (/stats)" : "Read again (/stats)", Menu.STATS, x1, y1, null,
+        int x = viewer(x1, y1);
+        x = menu("Read /stats", Menu.STATS, x, y1, null,
                 "Opens your stat menu and comes back", "Hold your fishing rod and stand where you fish:", "both change what the menu shows");
         x = menu("Sources", Menu.SOURCES, x, y1, null, "What Magic Find, Tracking and Hunting Fortune are made of,", "for the Builder page: Brain Food, Pet Score and so on",
                 "Leave Group By Category and Flatten Stats Menu off");
@@ -599,14 +621,10 @@ public final class View extends Surface {
     private void shards(int x1, int y1, int x2, int y2) {
         Profile p = state.profile();
         Profile.Pages pages = p.attributePages;
-        int x = menu("Read my shards (/am)", Menu.ATTRIBUTES, x1, y1, null, "Opens the Attribute Menu", "Flip through every page once");
-        if (state.profileViewer()) {
-            x = menu("Bestiary (/pv)", Menu.VIEWER, x, y1, () -> read(Menu.BESTIARY), "Reads all tiers at once from the window of SkyBlockPv and comes back",
-                    "Right-click: through the game's own Bestiary");
-        } else {
-            x = menu("Bestiary", Menu.BESTIARY, x, y1, null, "Opens your Bestiary", "The pages with sea creatures light up there");
-        }
-        x = menu("Accessory Bag (/ab)", Menu.ACCESSORIES, x, y1, null, "Opens your Accessory Bag: for the bait accessory", "and the accessories of the Builder page", "Flip through every page once");
+        int x = viewer(x1, y1);
+        x = menu("Shards", Menu.ATTRIBUTES, x, y1, null, "Opens the Attribute Menu (/am)", "Flip through every page once", "Only this menu shows which attributes are switched off");
+        x = menu("Bestiary", Menu.BESTIARY, x, y1, null, "Opens your Bestiary", "The pages with sea creatures light up there");
+        x = menu("Bag", Menu.ACCESSORIES, x, y1, null, "Opens your Accessory Bag (/ab): for the bait accessory", "and the accessories of the Builder page", "Flip through every page once");
         String text = pages.complete() ? "All shards read " + ago(pages.time())
                 : pages.total() > 0 ? pages.read() + " of " + pages.total() + " pages read, the rest counts as maxed"
                 : p.attributes.isEmpty() ? "Nothing read yet, every shard counts as maxed" : "From your Hunting Box. Shards missing there count as maxed";

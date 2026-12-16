@@ -206,7 +206,7 @@ public final class PartyHud {
         if (entries.isEmpty()) return false;
         Minecraft client = Minecraft.getInstance();
         HudPanel content = panel.build();
-        int row = content.rowAt(client.font, SafariHud.originX(panel), SafariHud.originY(panel), panel.scale(), mouseX, mouseY);
+        int row = content.rowAt(client.font, SafariHud.originX(panel), SafariHud.originY(panel), SafariHud.scaleNow(panel, panel.scale()), mouseX, mouseY);
         if (row < 0) return false;
         String name = PartyPanelLines.nameAtRow(entries, row);
         if (name != null && MouseButtons.isRight(button)) {
