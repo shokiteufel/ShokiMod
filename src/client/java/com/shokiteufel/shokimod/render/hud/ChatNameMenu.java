@@ -118,6 +118,8 @@ public final class ChatNameMenu {
      */
     public static boolean openFor(Style style, boolean insertionMode) {
         if (!ModConfig.INSTANCE.guild.party.chatNameMenu || insertionMode || style == null) return false;
+        // A guild join request: the click opens the profile right away
+        if (com.shokiteufel.shokimod.chat.GuildRequestClick.isOwn(style)) return false;
         String command;
         ClickEvent click = style.getClickEvent();
         if (click instanceof ClickEvent.RunCommand run) command = run.command();

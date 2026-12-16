@@ -65,7 +65,9 @@ public class NetworkHandler {
         // The action bar: all readers AND the change (Skill progress > Hide in action bar) are in MODIFY_GAME. There the ORIGINAL is read, only after that is it
         // changed; ALLOW_GAME just lets it through. So it makes no difference which runs first, ALLOW_GAME or MODIFY_GAME: every reader sees the bar exactly once,
         // and as Hypixel sent it (a reader in ALLOW_GAME would, depending on the order, see it already without the gain)
-        ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) -> overlay ? onActionBar(message) : message);
+        ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) -> overlay ? onActionBar(message)
+                // Guild / Party > Party: the line of a guild join request opens the profile
+                : com.shokiteufel.shokimod.chat.GuildRequestClick.apply(message));
 
         ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
             // The action bar is not a chat line, no rules apply there: its readers are in onActionBar (MODIFY_GAME)

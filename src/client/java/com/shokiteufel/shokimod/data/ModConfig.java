@@ -5226,6 +5226,11 @@ public class ModConfig extends Config {
         public boolean chatNameMenu = false;
 
         @Expose
+        @ConfigOption(name = "Guild request profile", desc = "Click \"Name has requested to join the Guild!\" in chat to run /pv for that player. Click here to accept still accepts.")
+        @ConfigEditorBoolean
+        public boolean guildRequestProfile = false;
+
+        @Expose
         @ConfigOption(name = "!sprofit", desc = "Write !sprofit in party chat to post your Profit Tracker Session there: total profit, profit/h, active time and top item. On from the start.")
         @ConfigEditorBoolean
         // On from the start (the user's request, 14.12.). The name of the field is new since 2.15.12, so that the "off" which 2.15.11 saved as its default does not stay
