@@ -27,7 +27,7 @@ public final class View extends Surface {
         BESTIARY("bestiary", "Open Fishing and flip through its pages, then close the menu."),
         ACCESSORIES("bags", "Open the Accessory Bag, flip through every page once, then close the menu."),
         SOURCES("stats", "Open Your Stats Breakdown, a stat and its Flat Bonuses. Flip through all pages, then close the menu."),
-        PERKS("sblevel", "Open Ways to Level Up, then Event Tasks, then close the menu.");
+        PERKS("sblevel", "Open Ways to Level Up, there Event Tasks, and Essence Shop Tasks > Ice Essence Shop. Then close the menu.");
 
         public final String command;
         public final String hint;
@@ -451,7 +451,7 @@ public final class View extends Surface {
                 List.of("Opens your stat menu and comes back", "Hold your fishing rod and stand where you fish:", "both change what the menu shows"), () -> read(Menu.STATS), null);
         x = button("Sources", x, y1, false, List.of("What each stat is made of, for the Builder page: Brain Food, Pet Score and so on",
                 "Open Your Stats Breakdown, there Magic Find, Tracking or Hunting Fortune, then Flat Bonuses", "Leave Group By Category and Flatten Stats Menu off"), () -> read(Menu.SOURCES), null);
-        x = button("Perks", x, y1, p.tasks.isEmpty(), List.of("Carnival perk, Shark Sonar, Spooky Savant, Denture Collector and the Witches Stews", "Open Ways to Level Up there, then Event Tasks"), () -> read(Menu.PERKS), null);
+        x = button("Perks", x, y1, p.tasks.isEmpty(), List.of("Carnival perk, Shark Sonar, Spooky Savant, Denture Collector and the Witches Stews:", "open Ways to Level Up, then Event Tasks", "Drake Piper: open Ways to Level Up, Essence Shop Tasks, Ice Essence Shop"), () -> read(Menu.PERKS), null);
         if (p.stats.isEmpty()) {
             left("Hold your fishing rod while you do it", x + 4, y1 + 3, x2 - x, MUTED);
             return;
@@ -586,6 +586,7 @@ public final class View extends Surface {
     private void builder(int x1, int y1, int x2, int y2) {
         Sources.Build build = state.build();
         Profile p = state.profile();
+        build.take(state.inputs);
         Sources sources = new Sources(build, p);
         GameData.Creature creature = state.data.creature(build.creature);
         long now = System.currentTimeMillis();
@@ -685,8 +686,12 @@ public final class View extends Surface {
         creatures.addAll(state.data.creatures.stream().map(GameData.Creature::label).distinct().sorted().toList());
         y = pick("On which creature", build.creature.isEmpty() ? "none" : build.creature, creatures, !build.creature.isEmpty(), x1, y, wide, box,
                 v -> build.creature = v.equals("none") ? "" : v, () -> build.creature = "");
-        y = pick("Bobbin' Time", Sources.BOBBIN.get(sources.bobbin()), Sources.BOBBIN, build.bobbin >= 0, x1, y, wide, box, v -> build.bobbin = Sources.BOBBIN.indexOf(v), () -> build.bobbin = -1);
-        y = pick("Bobbers close by", String.valueOf(build.bobbers), List.of("0", "1", "2", "3", "4", "5"), build.bobbers != 5, x1, y, wide, box, v -> build.bobbers = Integer.parseInt(v), () -> build.bobbers = 5);
+        // These are the same switches as on the setup page
+        y = pick(Input.BOBBIN_LEVEL, build.bobbin < 0 ? "As worn: " + Sources.BOBBIN.get(sources.bobbin()) : Sources.BOBBIN.get(build.bobbin), Input.BOBBIN_LEVEL.options, x1, y, wide, box);
+        y = pick(Input.MATES, state.inputs.mates() == 0 ? "solo" : "+" + state.inputs.mates(), List.of("0", "1", "2", "3", "4", "5"), x1, y, wide, box);
+        y = pick(Input.CHUMCAP, build.buckets == 0 ? "no" : "yes, " + build.buckets + (build.buckets == 1 ? " bucket" : " buckets"), List.of("no", "yes"), x1, y, wide, box);
+        y = pick(Input.BEACON, state.inputs.text(Input.BEACON), Input.BEACON.options, x1, y, wide, box);
+        if (build.beacon >= 0 && build.beacon < Stat.COUNT) y = pick(Input.BEACON_LEVEL, state.inputs.text(Input.BEACON_LEVEL), Input.BEACON_LEVEL.options, x1, y, wide, box);
         y += 5;
         for (int i = 0; i < Sources.SLOTS.size(); i++) {
             String slot = Sources.SLOTS.get(i), chosen = sources.choice(slot), game = sources.gameName(slot);
@@ -711,6 +716,12 @@ public final class View extends Surface {
             y += 10;
         }
         end("wear", y + 2);
+    }
+
+    private int pick(Input input, String shown, List<String> options, int x1, int y, int x2, int box) {
+        tip(x1, y, x2, y + ROW, wrap(input.help, 230));
+        return pick(input.label, shown, options, state.inputs.origin(input) == Inputs.Origin.OWN, x1, y, x2, box,
+                v -> state.inputs.set(input, input.kind == Input.Kind.SWITCH ? String.valueOf(v.equals("yes")) : v), () -> state.inputs.clear(input));
     }
 
     private int pick(String label, String shown, List<String> options, boolean own, int x1, int y, int x2, int box, java.util.function.Consumer<String> take, Runnable back) {
@@ -746,7 +757,8 @@ public final class View extends Surface {
 
     private void sourceLine(int index, Sources sources, Source source, GameData.Creature creature, int x1, int y, int x2) {
         int level = sources.level(source), read = sources.read(source);
-        boolean own = state.build().levels.containsKey(source.id);
+        boolean own = state.build().levels.containsKey(source.id) || source.name.equals(Sources.CHUMCAP) && state.inputs.origin(Input.CHUMCAP) == Inputs.Origin.OWN
+                || source.one.equals("beacon") && state.build().beacon >= 0;
         line(index, x1, y, x2, false);
         c.fill(x1 + 3, y + 3, x1 + 8, y + 8, own ? ACCENT : read >= 0 ? GOOD : MUTED);
         int right = x2 - 8;
@@ -776,6 +788,14 @@ public final class View extends Surface {
             state.build().levels.remove(source.id);
             built();
         };
+        if (source.name.equals(Sources.CHUMCAP)) {
+            zone(x1, y, x2, y + ROW, () -> set(Input.CHUMCAP, String.valueOf(level == 0)), () -> set(Input.CHUMCAP, "false"));
+            return;
+        }
+        if (source.one.equals("beacon")) {
+            zone(x1, y, x2, y + ROW, () -> beacon(source, level >= source.max ? 0 : level + 1), () -> beacon(source, level - 1));
+            return;
+        }
         zone(x1, y, x2, y + ROW, () -> {
             sources.set(source, level >= source.max ? 0 : source.max > 20 && level > 0 ? Math.min(source.max, level + 5) : source.max > 20 ? source.max : level + 1);
             built();
@@ -783,6 +803,17 @@ public final class View extends Surface {
             sources.set(source, Math.max(0, level - (source.max > 20 ? 5 : 1)));
             built();
         });
+    }
+
+    /** One step more or less of a Beacon effect; below the first one it is off, below that the game decides again */
+    private void beacon(Source source, int level) {
+        if (level < 0) {
+            state.inputs.clear(Input.BEACON);
+        } else {
+            state.inputs.set(Input.BEACON, level == 0 ? "None" : Stat.NAMES.get(source.effects[0].stat()));
+            if (level > 0) state.inputs.set(Input.BEACON_LEVEL, Inputs.BEACON_LEVELS.get(level - 1));
+        }
+        built();
     }
 
     // ------------------------------------------------------------------ guide

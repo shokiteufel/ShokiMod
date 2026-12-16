@@ -39,7 +39,8 @@ class CalcTest {
         s.caster = 6;
         s.rig = new Calc.Rig("Rare Hook", "Shark Bait", Calc.DOLPHIN);
         s.spooky = s.shark = s.hotspot = true;
-        s.drakePiper = s.spookySavant = s.sharkSonar = s.sharkScale = true;
+        s.drakePiper = s.sharkScale = true;
+        s.spookySavant = s.sharkSonar = 5;
         s.buckets = 4;
         s.mates = 5;
         return s;

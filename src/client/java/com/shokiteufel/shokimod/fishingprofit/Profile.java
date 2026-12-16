@@ -110,7 +110,7 @@ public final class Profile {
     private final Map<String, List<Bonus>> bonuses = new HashMap<>();
     /** Stats whose list of bonuses was read on every page: what is missing there, the player does not have */
     private final Set<String> bonusesComplete = new HashSet<>();
-    /** Event perks in lower case */
+    /** Event and essence shop perks in lower case; the latter have the level in their name: "drake piper 1" */
     public final Map<String, Task> tasks = new HashMap<>();
     /** Hunting Fortune of the Starborn Temple from the tab list, filled in from outside; below zero = not known */
     public double temple = -1;
@@ -130,6 +130,14 @@ public final class Profile {
 
     public boolean bonusesComplete(String stat) {
         return bonusesComplete.contains(lower(stat));
+    }
+
+    /** What the Beacon gives to a stat according to the game's list, 0 if a complete list does not name it, -1 if nobody knows */
+    public double beacon(String stat) {
+        for (Bonus bonus : bonuses(stat)) {
+            if (bonus.name().contains("Beacon")) return bonus.value();
+        }
+        return bonusesComplete(stat) ? 0 : -1;
     }
 
     public Gear worn(String kind) {
@@ -225,8 +233,8 @@ public final class Profile {
     private void read(String title, CalcExport.Screen screen, Set<String> creatures) {
         String lower = lower(title);
         if (lower.contains("flat bonuses")) return;
-        if (lower.contains("tasks ➜")) {
-            if (lower.contains("event")) readTasks(screen);
+        if (lower.contains("tasks ➜") || lower.contains("essence shop ➜")) {
+            if (lower.contains("event") || lower.contains("ice essence")) readTasks(screen);
             return;
         }
         boolean equipment = lower.contains("equipment");

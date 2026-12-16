@@ -85,8 +85,22 @@ public final class Sources {
         public boolean festival;
         public String creature = "";
         /** Index into {@link #BOBBIN}, -1 = as on the armor read from the game */
-        public int bobbin = -1;
-        public int bobbers = 5;
+        public transient int bobbin = -1;
+        public transient int bobbers = 5;
+        /** Placed Chumcap Buckets close by */
+        public transient int buckets;
+        /** The stat the Beacon gives, {@link Stat#COUNT} = none, -1 = what the game shows */
+        public transient int beacon = -1;
+        public transient int beaconLevel;
+
+        /** What the setup page decides for the whole window is the same here */
+        void take(Inputs inputs) {
+            bobbin = inputs.bobbin();
+            bobbers = inputs.bobbers();
+            buckets = inputs.buckets();
+            beacon = inputs.beacon();
+            beaconLevel = inputs.beaconLevel();
+        }
     }
 
     /** One line of the sum behind a stat: whether it stands in the game's stat menu as well, and whether Bobbin' Time raises it */
@@ -120,7 +134,7 @@ public final class Sources {
     private static final double[] GEM = {2.5, 2.5, 3.5, 4, 4.5, 5};
     private static final Pattern STAT_LINE = Pattern.compile("^([A-Z][A-Za-z ]+): ([+-][\\d,]+(?:\\.\\d+)?).*");
 
-    static final String TEMPLE = "Starborn Temple";
+    static final String TEMPLE = "Starborn Temple", CHUMCAP = "Chumcap Buckets";
 
     /**
      * Sources the game's list of bonuses calls by a name that was seen there, "name|category" where the name alone is not enough. If such a list was read completely
@@ -131,7 +145,7 @@ public final class Sources {
             Map.entry("Community Shop", "Magic Find|Community Shop"), Map.entry("Combat Level 60", "Combat Skill"), Map.entry("Pet Score", "Pet Score Bonus"),
             Map.entry("Enderman Slayer 9", "Voidgloom Seraph"), Map.entry("Future Calories Talisman", "Future Calories Talisman"));
     /** Event perks and stews by their name in "Tasks ➜ Event" */
-    private static final List<String> TASKS = List.of("Elusive Hunter", "Denture Collector");
+    private static final List<String> TASKS = List.of("Elusive Hunter", "Denture Collector", "Icy Hook");
 
     private final Build build;
     private final Profile profile;
@@ -176,6 +190,8 @@ public final class Sources {
 
     /** Level of a source: as the player set it, otherwise as read from the game, otherwise 0 (a shard nobody has seen yet: maxed, as in the rest of the calculator) */
     public int level(Source source) {
+        if (source.name.equals(CHUMCAP)) return build.buckets;
+        if (source.one.equals("beacon") && build.beacon >= 0) return build.beacon == source.effects[0].stat() ? build.beaconLevel : 0;
         Integer own = build.levels.get(source.id);
         if (own != null) return Math.clamp(own, 0, source.max);
         int read = read(source);
@@ -187,6 +203,10 @@ public final class Sources {
         if (!source.attribute.isEmpty()) return profile.levelOf(source.attribute);
         if (source.name.equals("Bestiary")) return 1;
         if (source.one.equals("bait")) return profile.bait.isEmpty() ? -1 : source.name.equals(profile.bait) ? 1 : 0;
+        if (source.one.equals("beacon")) {
+            double value = profile.beacon(Stat.NAMES.get(source.effects[0].stat()));
+            return value <= 0 ? (int) value : levelFor(source, source.effects[0], value);
+        }
         if (source.name.equals(TEMPLE)) return profile.temple < 0 ? -1 : profile.temple > 0 ? 1 : 0;
         if (TASKS.contains(source.name) || source.note.startsWith("Witches Stew")) {
             Profile.Task task = profile.tasks.get(Profile.lower(source.name));

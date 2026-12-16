@@ -63,8 +63,9 @@ class BonusesTest {
         Profile p = read(export);
         Map<Input, String> inputs = Inputs.readings(p, Inputs.Live.UNKNOWN);
         assertEquals("2", inputs.get(Input.ELUSIVE_HUNTER));
-        assertEquals("true", inputs.get(Input.SHARK_SONAR));
-        assertFalse(inputs.containsKey(Input.SPOOKY_SAVANT), "half a perk is left to the player");
+        assertEquals("5", inputs.get(Input.SHARK_SONAR));
+        assertEquals("3", inputs.get(Input.SPOOKY_SAVANT));
+        assertFalse(inputs.containsKey(Input.SHARK_AFFINITY));
         assertEquals(2, level(p, "Elusive Hunter"));
         assertEquals(0, level(p, "Denture Collector"));
         assertEquals(1, level(p, "Effervescent Bouillon"));
@@ -98,5 +99,80 @@ class BonusesTest {
         p.temple = 3.96;
         double before = new Sources(new Sources.Build(), new Profile()).sum(null).menu[Stat.HF];
         assertEquals(3.96, new Sources(new Sources.Build(), p).sum(null).menu[Stat.HF] - before, 1e-9);
+    }
+
+    @Test
+    void drakePiperStandsInTheIceEssenceShop() {
+        CalcExport.Export export = new CalcExport.Export();
+        menu(export, "Essence Shop ➜ Ice Essence Shop", "", slot(24, "Drake Piper", "1 Tasks", "", " ✔ Drake Piper 1", "", "Total Progress: 100%"));
+        assertEquals("true", Inputs.readings(read(export), Inputs.Live.UNKNOWN).get(Input.DRAKE_PIPER));
+        menu(export, "Essence Shop ➜ Ice Essence Shop", "", slot(24, "Drake Piper", "1 Tasks", "", " ✖ Drake Piper 1"));
+        assertEquals("false", Inputs.readings(read(export), Inputs.Live.UNKNOWN).get(Input.DRAKE_PIPER));
+    }
+
+    @Test
+    void thePartyBringsBobbersAndBuckets() {
+        Inputs inputs = new Inputs(new java.util.HashMap<>());
+        inputs.set(Input.BOBBIN_LEVEL, "V");
+        assertEquals(4, inputs.settings().bobbin, "one bobber, four pieces");
+        assertEquals(0, inputs.settings().buckets);
+        inputs.set(Input.CHUMCAP, "true");
+        inputs.set(Input.MATES, "2");
+        assertEquals(12, inputs.settings().bobbin);
+        assertEquals(3, inputs.settings().buckets);
+        inputs.set(Input.MATES, "5");
+        inputs.set(Input.BOBBIN_LEVEL, "III");
+        assertEquals(12, inputs.settings().bobbin, 1e-9);
+        assertEquals(4, inputs.settings().buckets);
+        Sources.Build build = new Sources.Build();
+        build.take(inputs);
+        assertEquals(16, new Sources(build, new Profile()).sum(null).parts.stream().filter(part -> part.name().equals(Sources.CHUMCAP)).findFirst().orElseThrow().value());
+    }
+
+    @Test
+    void anotherBeaconReplacesTheOneInTheStats() {
+        CalcExport.Export export = ProfileTest.fisher();
+        menu(export, "Magic Find ➜ Flat Bonuses", "", bonus("Beacon", "Uncategorized", "3"));
+        menu(export, "Tracking ➜ Flat Bonuses", "", bonus("Brain Food", "Consumable", "5"));
+        Profile p = read(export);
+        assertEquals(6, level(p, "Beacon (MF)"));
+        assertEquals(0, level(p, "Beacon (Tracking)"));
+        assertEquals(-1, level(p, "Beacon (SCC)"));
+        Inputs inputs = new Inputs(new java.util.HashMap<>());
+        inputs.read(Inputs.readings(p, Inputs.Live.UNKNOWN));
+        double mf = inputs.settings().magicFind, tracking = inputs.settings().tracking;
+        inputs.set(Input.BEACON, "Magic Find");
+        assertEquals(mf, inputs.settings().magicFind, 1e-9, "it was already in");
+        inputs.set(Input.BEACON, "Tracking");
+        assertEquals(mf - 3, inputs.settings().magicFind, 1e-9);
+        assertEquals(tracking + 3, inputs.settings().tracking, 1e-9);
+        inputs.set(Input.BEACON_LEVEL, "IV");
+        assertEquals(tracking + 2, inputs.settings().tracking, 1e-9);
+    }
+
+    @Test
+    void sharkPerksCountOnSharks() {
+        GameData data = GameData.get();
+        CalcExport.Export export = new CalcExport.Export();
+        Calc.Spot spot = Calc.SPOTS.get(0);
+        Calc.Settings s = new Calc.Settings();
+        s.shark = true;
+        Calc before = new Calc(data, read(export), s, id -> 1, id -> 0);
+        double fins = before.run(spot, s.rig).items.get("SHARK_FIN").amount();
+        double sharks = before.run(spot, s.rig).creatures.values().stream().filter(r -> r.creature.pool.equals("Shark")).mapToDouble(r -> r.own).sum();
+        s.sharkAffinity = 2;
+        assertEquals(fins + sharks, before.run(spot, s.rig).items.get("SHARK_FIN").amount(), 1e-6);
+
+        menu(export, "Tasks ➜ Event", "", slot(13, "Fishing", "✔ Denture Collector (3/3)", "✔ Waterlice Liquor"));
+        Calc after = new Calc(data, read(export), s, id -> 1, id -> 0);
+        GameData.Creature shark = data.creature("Tiger Shark");
+        assertEquals(shark.is("Aquatic") ? 4 : 3, after.magicFind(shark, spot, s.rig) - before.magicFind(shark, spot, s.rig), 1e-9);
+    }
+
+    @Test
+    void olderFilesAreTakenOver() {
+        FishingProfit.Saved saved = FishingProfit.parse("{\"own\":{\"SHARK_SONAR\":\"true\",\"BUCKETS\":\"4\",\"MATES\":\"5\"},\"build\":{\"levels\":{\"other:Beacon (SCC)\":6}}}");
+        assertEquals(Map.of("SHARK_SONAR", "5", "CHUMCAP", "true", "MATES", "5", "BEACON", "Sea Creature Chance", "BEACON_LEVEL", "V Scorched"), saved.own);
+        assertEquals(Map.of(), saved.build.levels);
     }
 }

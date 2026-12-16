@@ -99,7 +99,9 @@ public final class Calc {
         public Rig rig = new Rig(NONE, NONE, NONE);
         /** Level of the Carnival perk, 0 to 2 */
         public double elusiveHunter;
-        public boolean squidHat, sharkScale, drakePiper, spookySavant, sharkSonar, hotspotTonic;
+        /** Levels of the perks from Doug: 0 to 5, 0 to 5 and 0 to 2 */
+        public double spookySavant, sharkSonar, sharkAffinity;
+        public boolean squidHat, sharkScale, drakePiper, hotspotTonic;
         /** A Chumcap Bucket of one's own, which also brings the Agarimoo */
         public boolean ownBucket;
         public double buckets;
@@ -190,6 +192,8 @@ public final class Calc {
     private final Settings s;
     private final ToDoubleFunction<String> price;
     private final ToDoubleFunction<String> cost;
+    /** For the perks that were read in the game */
+    private final Sources sources;
 
     public Calc(GameData data, Profile profile, Settings settings, ToDoubleFunction<String> price, ToDoubleFunction<String> cost) {
         this.data = data;
@@ -197,6 +201,7 @@ public final class Calc {
         this.s = settings;
         this.price = price;
         this.cost = cost;
+        sources = new Sources(new Sources.Build(), profile);
     }
 
     // ------------------------------------------------------------------ levels
@@ -248,6 +253,9 @@ public final class Calc {
         double shards = menuShards(profile, spot.fishingIsland, spot.foragingIsland);
         for (String type : FORTUNE_TYPES) {
             if (c.is(type)) shards += 0.5 * level(fortuneOf(type));
+        }
+        for (Sources.Source perk : SourceTable.MOB_PERKS) {
+            if (c.is(perk.effects[0].only().substring(5)) || perk.effects[0].only().equals("pool:" + c.pool)) shards += perk.effects[0].at(Math.max(0, sources.read(perk)));
         }
         // Level 100 pets on their own kind
         double pet = rig.pet.startsWith("Baby Yeti") && c.pool.equals("Winter") || rig.pet.startsWith("Megalodon") && c.pool.equals("Shark") ? 10 : 0;
@@ -353,12 +361,12 @@ public final class Calc {
         List<Double> odds = new ArrayList<>();
         if (s.spooky && !spot.lava) {
             pools.add("Spooky");
-            odds.add(Math.min(0.75, 0.15 + (s.spookySavant ? 0.05 : 0) + (rig.bait.equals("Spooky Bait") ? 0.15 : 0)
+            odds.add(Math.min(0.75, 0.15 + 0.01 * s.spookySavant + (rig.bait.equals("Spooky Bait") ? 0.15 : 0)
                     + (rig.hook.equals("Spooky Hook") ? 0.2 : 0) + (rig.pet.equals("Bat (Mythic)") ? 0.2 : 0)));
         }
         if (s.shark && !spot.lava) {
             pools.add("Shark");
-            odds.add(Math.min(0.8, 0.15 + (s.sharkSonar ? 0.05 : 0) + (rig.bait.equals("Shark Bait") ? 0.2 : 0)
+            odds.add(Math.min(0.8, 0.15 + 0.01 * s.sharkSonar + (rig.bait.equals("Shark Bait") ? 0.2 : 0)
                     + (rig.pet.equals("Megalodon (Legendary)") ? 0.2 : 0) + (s.sharkScale ? 0.2 : 0)));
         }
         if (s.hotspot && spot.canHotspot()) {
@@ -456,6 +464,12 @@ public final class Calc {
                 double expected = kills * d.count * d.chance * (mf ? 1 + row.magicFind / 100 : 1) * factor;
                 result.add(d.id, d.item, expected, shared);
                 row.drops.merge(d.id, expected, Double::sum);
+            }
+            // Elasmobranchii Affinity: 50 percent per level for one more fin during the festival
+            if (c.pool.equals("Shark") && s.shark && s.sharkAffinity > 0) {
+                double fins = kills * 0.5 * s.sharkAffinity * factor;
+                result.add("SHARK_FIN", "Shark Fin", fins, shared);
+                row.drops.merge("SHARK_FIN", fins, Double::sum);
             }
             if (c.shard.isEmpty()) continue;
             double charm = c.elusive ? 1 : Math.min(100, s.charm) / 100;

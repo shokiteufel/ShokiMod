@@ -8,6 +8,9 @@ import java.util.Set;
 /** Which value counts: what the player typed in, otherwise what the game showed, otherwise the standard */
 public final class Inputs {
 
+    static final String AS_WORN = "As worn", AS_IN_STATS = "As in /stats";
+    static final List<String> BEACON_LEVELS = List.of("I", "II", "III", "IV", "V", "V Scorched");
+
     public enum Origin { OWN, READ, STANDARD }
 
     /**
@@ -90,25 +93,62 @@ public final class Inputs {
         return input.options.contains(value) ? value : input.standard;
     }
 
+    public int mates() {
+        return (int) Math.clamp((long) number(Input.MATES), 0, 5);
+    }
+
+    /** Bobbers close by: one's own and one for every player */
+    public int bobbers() {
+        return Math.min(5, 1 + mates());
+    }
+
+    /** Placed Chumcap Buckets that count: everybody has one, or nobody */
+    public int buckets() {
+        return on(Input.CHUMCAP) ? Math.min(4, 1 + mates()) : 0;
+    }
+
+    /** The picked level of Bobbin' Time as an index into {@link Sources#BOBBIN}, -1 = as on the worn armor */
+    public int bobbin() {
+        return Sources.BOBBIN.indexOf(choice(Input.BOBBIN_LEVEL));
+    }
+
+    /** The stat the picked Beacon effect gives, {@link Stat#COUNT} for none, -1 = as in /stats */
+    public int beacon() {
+        String picked = choice(Input.BEACON);
+        return picked.equals(AS_IN_STATS) ? -1 : picked.equals("None") ? Stat.COUNT : Stat.NAMES.indexOf(picked);
+    }
+
+    /** Level of the picked Beacon, 1 to 6 */
+    public int beaconLevel() {
+        return 1 + BEACON_LEVELS.indexOf(choice(Input.BEACON_LEVEL));
+    }
+
+    /** What the picked Beacon changes on a value from /stats: its own effect, without the one that was on when the stats were read */
+    private double beacon(int stat, Input value, Input inside) {
+        if (beacon() < 0) return 0;
+        return (beacon() == stat ? 0.5 * beaconLevel() : 0) - (origin(value) == Origin.READ ? number(inside) : 0);
+    }
+
     public Calc.Settings settings() {
         Calc.Settings s = new Calc.Settings();
         s.hooks = number(Input.HOOKS);
         s.doubleHook = number(Input.DOUBLE_HOOK);
-        s.magicFind = number(Input.MAGIC_FIND);
-        s.tracking = number(Input.TRACKING);
+        s.magicFind = Math.max(0, number(Input.MAGIC_FIND) + beacon(Stat.MF, Input.MAGIC_FIND, Input.BEACON_MF));
+        s.tracking = Math.max(0, number(Input.TRACKING) + beacon(Stat.TRACK, Input.TRACKING, Input.BEACON_TRACKING));
         s.huntingFortune = number(Input.HUNTING_FORTUNE);
         s.charm = number(Input.CHARM);
-        s.bobbin = Math.min(4, number(Input.BOBBIN)) * Math.clamp((long) number(Input.BOBBERS), 1, 5);
+        s.bobbin = (bobbin() < 0 ? Math.min(4, number(Input.BOBBIN)) : 4 * Sources.BOBBIN_VALUE[bobbin()]) * bobbers();
         s.rig = rig();
         s.squidHat = on(Input.SQUID_HAT);
         s.sharkScale = on(Input.SHARK_SCALE);
         s.drakePiper = on(Input.DRAKE_PIPER);
-        s.spookySavant = on(Input.SPOOKY_SAVANT);
-        s.sharkSonar = on(Input.SHARK_SONAR);
+        s.spookySavant = Math.min(5, number(Input.SPOOKY_SAVANT));
+        s.sharkSonar = Math.min(5, number(Input.SHARK_SONAR));
+        s.sharkAffinity = Math.min(2, number(Input.SHARK_AFFINITY));
         s.elusiveHunter = Math.min(2, number(Input.ELUSIVE_HUNTER));
         s.hotspotTonic = on(Input.HOTSPOT_TONIC);
-        s.ownBucket = on(Input.OWN_BUCKET);
-        s.buckets = number(Input.BUCKETS);
+        s.ownBucket = on(Input.CHUMCAP);
+        s.buckets = buckets();
         s.baitAccessory = choice(Input.BAIT_ACCESSORY);
         s.caster = number(Input.CASTER);
         s.stingySinker = on(Input.STINGY_SINKER);
@@ -118,7 +158,7 @@ public final class Inputs {
         s.spooky = on(Input.SPOOKY);
         s.shark = on(Input.SHARK);
         s.hotspot = on(Input.HOTSPOT);
-        s.mates = (int) Math.clamp((long) number(Input.MATES), 0, 5);
+        s.mates = mates();
         s.lootShare = number(Input.LOOT_SHARE);
         s.shareFrom = choice(Input.SHARE_FROM);
         s.forDyes = on(Input.FOR_DYES);
@@ -140,10 +180,15 @@ public final class Inputs {
         stat(out, Input.MAGIC_FIND, profile.stat("Magic Find"), Calc.menuShards(profile, fishing, foraging));
         stat(out, Input.TRACKING, profile.stat("Tracking"), Calc.menuTrackers(profile, fishing, foraging, tags.contains("mining"), tags.contains("combat")));
 
-        perk(out, Input.SPOOKY_SAVANT, profile.tasks.get("spooky savant"));
-        perk(out, Input.SHARK_SONAR, profile.tasks.get("shark sonar"));
-        Profile.Task hunter = profile.tasks.get("elusive hunter");
-        if (hunter != null) out.put(Input.ELUSIVE_HUNTER, String.valueOf(hunter.max() == 0 && hunter.done() ? 2 : hunter.level()));
+        double beaconMf = profile.beacon("Magic Find"), beaconTracking = profile.beacon("Tracking");
+        if (beaconMf >= 0) out.put(Input.BEACON_MF, plain(beaconMf));
+        if (beaconTracking >= 0) out.put(Input.BEACON_TRACKING, plain(beaconTracking));
+        Profile.Task piper = profile.tasks.get("drake piper 1");
+        if (piper != null) out.put(Input.DRAKE_PIPER, String.valueOf(piper.done()));
+        perk(out, Input.SPOOKY_SAVANT, profile.tasks.get("spooky savant"), 5);
+        perk(out, Input.SHARK_SONAR, profile.tasks.get("shark sonar"), 5);
+        perk(out, Input.SHARK_AFFINITY, profile.tasks.get("elasmobranchii affinity"), 2);
+        perk(out, Input.ELUSIVE_HUNTER, profile.tasks.get("elusive hunter"), 2);
 
         Gear rod = profile.worn("rod");
         if (rod != null) {
@@ -192,9 +237,8 @@ public final class Inputs {
         return out;
     }
 
-    /** The calculation only knows these perks as maxed or missing: one in between is left to the player */
-    private static void perk(Map<Input, String> out, Input input, Profile.Task task) {
-        if (task != null && (task.done() || task.level() == 0)) out.put(input, String.valueOf(task.done()));
+    private static void perk(Map<Input, String> out, Input input, Profile.Task task, int most) {
+        if (task != null) out.put(input, String.valueOf(task.max() == 0 && task.done() ? most : Math.min(most, task.level())));
     }
 
     private static void stat(Map<Input, String> out, Input input, double value, double without) {

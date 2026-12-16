@@ -171,8 +171,8 @@ class ViewTest {
         click("Epic Hook", 0);
         assertEquals("Epic Hook", state.inputs.text(Input.HOOK));
         // The list is gone, the page reacts again
-        click("Spooky Savant", 0);
-        assertTrue(state.inputs.on(Input.SPOOKY_SAVANT));
+        click("Squid Hat", 0);
+        assertTrue(state.inputs.on(Input.SQUID_HAT));
     }
 
     @Test

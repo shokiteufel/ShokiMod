@@ -15,8 +15,11 @@ public enum Input {
     HOOK(Section.GEAR, "Rod hook", Calc.NONE, Calc.HOOKS, "From the rod in /stats."),
     BAIT(Section.GEAR, "Bait", Calc.NONE, Calc.BAITS, "From the last hotbar slot while you hold your rod."),
     PET(Section.GEAR, "Pet (level 100)", Calc.NONE, Calc.PETS, "The pet you have out. Pets that change nothing here count as None."),
-    BOBBIN(Section.GEAR, "Bobbin' Time per bobber", "0", "From the armor in /stats: 0.6, 0.8 or 1 for each piece with level III, IV or V."),
-    BOBBERS(Section.GEAR, "Bobbers close by", "5", "Yours included, 5 at most. The game does not show this."),
+    BOBBIN_LEVEL(Section.GEAR, "Bobbin' Time", Inputs.AS_WORN, List.of(Inputs.AS_WORN, "None", "III", "IV", "V"),
+            "As worn: from the armor in /stats. A level counts on all 4 pieces: +2.4, +3.2 or +4 Magic Find and Tracking for each bobber close by, yours and one per player with you, 5 at most."),
+    BEACON(Section.GEAR, "Beacon effect", Inputs.AS_IN_STATS, List.of(Inputs.AS_IN_STATS, "None", "Sea Creature Chance", "Magic Find", "Tracking"),
+            "Another effect than the one that was on when you read /stats. Open the Flat Bonuses of Magic Find and Tracking once (Stats page, Sources), then one that is already in your stats is taken out first. Sea Creature Chance only counts in the Builder: hooks per hour are catches already."),
+    BEACON_LEVEL(Section.GEAR, "Beacon level", "V Scorched", Inputs.BEACON_LEVELS, "V Scorched: level V with a Scorched Power Crystal. Only counts if you picked an effect."),
     SQUID_HAT(Section.GEAR, "Squid Hat", "From the helmet in /stats. Squid and Inkling bite twice as often."),
     SHARK_SCALE(Section.GEAR, "Shark Scale Armor (4 pieces)", "From the armor in /stats. +20% Shark chance."),
 
@@ -27,20 +30,25 @@ public enum Input {
     BAIT_COST(Section.BAIT, "Subtract the bait's price", true, "Bait is bought on the Bazaar."),
 
     HOTSPOT_TONIC(Section.PERKS, "Hotspot Tonic", "From /effects. +10% hotspot creature chance."),
-    OWN_BUCKET(Section.PERKS, "Own Chumcap Bucket", "Placed by you: brings the Agarimoo. The game does not show this."),
-    BUCKETS(Section.PERKS, "Chumcap Buckets close by", "0", "Yours included, 4 at most. One Chum each per creature. The game does not show this."),
-    DRAKE_PIPER(Section.PERKS, "Drake Piper", "Perk from Doug: +10% Reindrake. The menus read here do not name it."),
-    SPOOKY_SAVANT(Section.PERKS, "Spooky Savant", "Perk from Doug: +5% Spooky chance. From /sblevel, Event Tasks, once it is maxed."),
-    SHARK_SONAR(Section.PERKS, "Shark Sonar", "Perk from Doug: +5% Shark chance. From /sblevel, Event Tasks, once it is maxed."),
+    CHUMCAP(Section.PERKS, "Chumcap Buckets", "You and every player with you placed one, 4 count at most. Each gives +4 Fishing Speed (Builder) and 1 Chum per creature, your own brings the Agarimoo."),
+    DRAKE_PIPER(Section.PERKS, "Drake Piper", "Ice Essence Shop: +10% Reindrake in Jerry's Workshop. From /sblevel, Essence Shop Tasks, Ice Essence Shop."),
+    SPOOKY_SAVANT(Section.PERKS, "Spooky Savant level", "0", "Perk from Doug, 5 at most: +1% Spooky chance per level. From /sblevel, Event Tasks."),
+    SHARK_SONAR(Section.PERKS, "Shark Sonar level", "0", "Perk from Doug, 5 at most: +1% Shark chance per level. From /sblevel, Event Tasks."),
+    SHARK_AFFINITY(Section.PERKS, "Elasmobranchii Affinity level", "0", "Perk from Doug, 2 at most: 50% per level for one more Shark Fin during the Fishing Festival. From /sblevel, Event Tasks."),
     ELUSIVE_HUNTER(Section.PERKS, "Elusive Hunter level", "0", "Carnival perk, 2 at most: +2.5 Tracking per level on Elusive creatures. From /sblevel, Event Tasks; /stats does not show it."),
 
-    MATES(Section.PARTY, "Others sharing loot", "0", "0 to 5. They count with your own stats and gear, because nobody else's can be read."),
+    MATES(Section.PARTY, "Players with you", "0", "0 to 5. They share their loot, and each brings a bobber for Bobbin' Time and, if switched on, a Chumcap Bucket. They count with your own stats and gear, because nobody else's can be read."),
     LOOT_SHARE(Section.PARTY, "Loot share %", "20", "What you get from the drops of others. Shards come in full."),
     SHARE_FROM(Section.PARTY, "Shared from rarity", "COMMON", GameData.RARITIES, "Creatures of a lower rarity are not shared."),
 
     SELL(Section.PRICES, "Sell by", PriceList.SELL_ORDER, PriceList.MODES, "How you sell what you catch."),
     TAX(Section.PRICES, "Bazaar tax %", "1.25", "1.25 without, 1.1 and 1 with the community shop upgrades."),
     MF_ON_DYES(Section.PRICES, "Magic Find raises dyes", "Whether Magic Find counts for dye drops."),
+
+    /** Read from the game: Bobbin' Time of the worn armor for one bobber, and what the Beacon already gives in /stats */
+    BOBBIN(Section.HIDDEN, "Bobbin' Time per bobber", "0", ""),
+    BEACON_MF(Section.HIDDEN, "Beacon Magic Find in /stats", "0", ""),
+    BEACON_TRACKING(Section.HIDDEN, "Beacon Tracking in /stats", "0", ""),
 
     SPOOKY(Section.HIDDEN, "Spooky Festival", ""),
     SHARK(Section.HIDDEN, "Fishing Festival", ""),

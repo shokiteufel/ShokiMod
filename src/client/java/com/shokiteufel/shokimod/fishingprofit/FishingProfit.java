@@ -276,6 +276,20 @@ public final class FishingProfit {
         if (saved.build.creature == null) saved.build.creature = "";
         saved.own.values().removeIf(java.util.Objects::isNull);
         saved.prices.values().removeIf(java.util.Objects::isNull);
+        // Up to 2.16.1 buckets were counted one by one, and the Beacon was ticked in the builder
+        boolean bucket = "true".equals(saved.own.remove("OWN_BUCKET"));
+        if (bucket || !"0".equals(saved.own.getOrDefault("BUCKETS", "0"))) saved.own.putIfAbsent(Input.CHUMCAP.name(), "true");
+        saved.own.keySet().removeAll(List.of("BUCKETS", "BOBBERS", "BOBBIN"));
+        // These two were just on or off
+        for (Input perk : List.of(Input.SPOOKY_SAVANT, Input.SHARK_SONAR)) {
+            saved.own.computeIfPresent(perk.name(), (name, value) -> value.equals("true") ? "5" : value.equals("false") ? "0" : value);
+        }
+        for (Sources.Source source : Sources.all()) {
+            Integer level = source.one.equals("beacon") ? saved.build.levels.remove(source.id) : null;
+            if (level == null || level <= 0) continue;
+            saved.own.putIfAbsent(Input.BEACON.name(), Stat.NAMES.get(source.effects[0].stat()));
+            saved.own.putIfAbsent(Input.BEACON_LEVEL.name(), Inputs.BEACON_LEVELS.get(Math.min(level, Inputs.BEACON_LEVELS.size()) - 1));
+        }
         if (saved.spot == null) saved.spot = "";
         if (saved.tab == null) saved.tab = "";
         return saved;

@@ -138,8 +138,10 @@ public final class FishingProfitReader {
             complete = !done.isEmpty();
             hint = complete ? "Read: " + done + ". Go on with the next stat or close the menu." : menu.hint;
         } else if (menu == View.Menu.PERKS) {
-            complete = export.screens.entrySet().stream().anyMatch(e -> e.getValue().time >= since && e.getKey().contains("Tasks ➜ Event"));
-            hint = complete ? "Your event perks are read. Close the menu to go back." : menu.hint;
+            boolean event = readSince(export, "Tasks ➜ Event"), ice = readSince(export, "Ice Essence Shop");
+            complete = event && ice;
+            hint = complete ? "Your perks are read. Close the menu to go back." : event ? "Event perks are read. Drake Piper: Essence Shop Tasks > Ice Essence Shop, or close the menu."
+                    : ice ? "Drake Piper is read. Now Ways to Level Up > Event Tasks, or close the menu." : menu.hint;
         } else if (menu == View.Menu.BESTIARY) {
             long pages = export.screens.entrySet().stream().filter(e -> e.getValue().time >= since && e.getKey().indexOf('➜') >= 0).count();
             hint = pages == 0 ? menu.hint : pages + (pages == 1 ? " page" : " pages") + " read. " + menu.hint;
@@ -149,6 +151,10 @@ public final class FishingProfitReader {
             hint = complete ? "All " + pages.total() + " pages read. Close the menu to go back."
                     : pages.total() > 0 ? pages.read() + " of " + pages.total() + " pages read. " + menu.hint : menu.hint;
         }
+    }
+
+    private static boolean readSince(CalcExport.Export export, String title) {
+        return export.screens.entrySet().stream().anyMatch(e -> e.getValue().time >= since && e.getKey().contains(title));
     }
 
     // ------------------------------------------------------------------ what the calculation asks the game

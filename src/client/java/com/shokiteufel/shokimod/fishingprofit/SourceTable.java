@@ -192,7 +192,7 @@ final class SourceTable {
             one("mush", use("Glowing Mush Mixin", "mixin for the God Potion", e(Stat.FS, 30))),
             one("mush", use("Mushed Glowy Tonic", "not together with the mixin", e(Stat.FS, 30))),
             use("Magic 8 Ball", "only on \"As I see it, yes.\"", e(Stat.FS, 25)),
-            use("Chumcap Buckets", "placed buckets close by", e(Stat.FS, 4, 8, 12, 16)),
+            use(Sources.CHUMCAP, "one per player, 4 at most", e(Stat.FS, 4, 8, 12, 16)),
             use("Blizzard in a Bottle Mixin", "weather is 10% stronger", e(Stat.FS, 0)),
             use("Umberella", "placed", e(Stat.TPC, 5), when("weather", Stat.TPC, 5)),
             use("Sea Emperor Century Cake", "cake", e(Stat.SCC, 1)),
@@ -249,7 +249,7 @@ final class SourceTable {
             steps(new String[] { "Odger's Bronze Tooth", "Odger's Silver Tooth", "Odger's Gold Tooth", "Odger's Diamond Tooth" }, "accessory", e(Stat.SCC, 0.5, 1, 1.5, 2), e(Stat.TPC, 1, 2, 3, 4), when("type:Magmatic", Stat.MF, 1, 2, 3, 4)),
             one("beacon", beacon("Beacon (SCC)", Stat.SCC, 1, 2, 3, 4, 5, 6)),
             other("Subterranean Fisher", "Heart of the Mountain", when("mining", Stat.SCC, 5), when("mining", Stat.FS, 25)),
-            perLevel("Icy Hook", 10, "perk from Doug", when("jerry", Stat.SCC, 0.5)),
+            perLevel("Icy Hook", 5, "perk from Doug", when("jerry", Stat.SCC, 0.5)),
             other("Marina: Luck of the Sea 2.0", "mayor perk", e(Stat.SCC, 15)),
             other("Marina: Double Trouble", "mayor perk: 0.1 per SCC", e(Stat.DHC, 0)),
             other("PhD's Grimoire", "accessory line", e(Stat.TPC, 1, 2, 3, 4), when("type:Animal", Stat.MF, 1, 2, 3, 4)),
@@ -283,6 +283,9 @@ final class SourceTable {
             // Its value depends on what was donated and comes from the tab list
             other(Sources.TEMPLE, "Benefactor Bonus", e(Stat.HF, 1))
     });
+
+    /** Perks with Magic Find on one kind of creature, which /stats does not show */
+    static final List<Source> MOB_PERKS = ALL.stream().filter(s -> s.name.equals("Denture Collector") || s.note.startsWith("Witches Stew")).toList();
 
     static final List<Item> ITEMS = items(
             armor("Magma Lord", 4, 10, 2, e(Stat.SCC, 4.5)),

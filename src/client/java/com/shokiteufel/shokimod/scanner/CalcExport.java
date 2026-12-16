@@ -50,10 +50,10 @@ public final class CalcExport {
     /**
      * The menus worth copying, by a word in their title: the stat pages ("Your Equipment and Stats", "Your Stats Breakdown", "Fishing Stats"),
      * the Bestiary and its pages below Fishing ("Bestiary", "Bestiary ➜ Fishing", "Fishing ➜ ..."), the attribute menu, the Hunting Box, the
-     * Accessory Bag, the SkyBlock Menu with the profile card, what a stat is made of ("Magic Find ➜ Flat Bonuses") and the event perks ("Tasks ➜ Event").
+     * Accessory Bag, the SkyBlock Menu with the profile card, what a stat is made of ("Magic Find ➜ Flat Bonuses") and the perks ("Tasks ➜ Event", "Essence Shop ➜ Ice Essence Shop").
      */
     private static final Pattern TITLE = Pattern.compile(
-            "Stats|Breakdown|Bestiary|Fishing\\s*\\u279C|Attribute Menu|Hunting Box|Accessory Bag|SkyBlock Menu|Flat Bonuses|Tasks\\s*\\u279C", Pattern.CASE_INSENSITIVE);
+            "Stats|Breakdown|Bestiary|Fishing\\s*\\u279C|Attribute Menu|Hunting Box|Accessory Bag|SkyBlock Menu|Flat Bonuses|Tasks\\s*\\u279C|Essence Shop\\s*\\u279C", Pattern.CASE_INSENSITIVE);
     private static final Pattern COLOUR_CODE = Pattern.compile("§.");
     /** Looking into the open window more often than this is not worth it */
     private static final long GAP_MILLIS = 500L;
