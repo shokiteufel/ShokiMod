@@ -222,10 +222,19 @@ public final class View extends Surface {
         if (state.inputs.origin(Input.HOOKS) == Inputs.Origin.STANDARD) missing.add("hooks per hour");
         PriceList prices = state.prices();
         if (prices != null && !prices.loaded) left("Prices are still loading", x1 + 2, y + 2, x2 - x1, WARN);
-        else if (state.inputs.on(Input.TREASURE) && !p.stats.isEmpty()) left("Treasure Hook at every spot, " + plain(state.inputs.number(Input.TREASURE_CHANCE)) + "% Treasure Chance before bait and pet, "
+        else if (state.inputs.on(Input.TREASURE) && !p.stats.isEmpty()) left("Treasure Hook at every spot, " + plain(state.inputs.number(Input.TREASURE_CHANCE)) + "% Treasure Chance before place, bait and pet, +" + plain(outcomePercent()) + "% through Bobbin' Time, "
                 + plain(state.inputs.number(Input.HOOKS)) + " hooks per hour", x1 + 2, y + 2, x2 - x1, MUTED);
         else if (missing.isEmpty()) left("Calculated with your own stats, shards and Bestiary, " + plain(state.inputs.number(Input.HOOKS)) + " hooks per hour", x1 + 2, y + 2, x2 - x1, MUTED);
         else left("Not read yet: " + String.join(", ", missing) + (shards + creatures > 0 ? ". Shards and Bestiary count as maxed until then" : ""), x1 + 2, y + 2, x2 - x1, WARN);
+    }
+
+    private double outcomePercent() {
+        return state.outcome() == null ? state.inputs.settings().treasurePercent : state.outcome().settings().treasurePercent;
+    }
+
+    /** "37.9% Treasure Chance, of those 17% great and 1.8% outstanding" */
+    private static String treasure(Calc.Result result) {
+        return String.format(Locale.ROOT, "%.1f%% Treasure Chance, %.1f%% of it great, %.2f%% outstanding", result.treasureChance, result.great * 100, result.outstanding * 100);
     }
 
     private static String plain(double value) {
@@ -323,12 +332,15 @@ public final class View extends Surface {
                 left(missing(row), gear, y + 2, x2 - gear - 4, row.missing().isEmpty() ? GOOD : WARN);
                 if (hover(x1, y, x2, y + ROW)) {
                     List<String> lines = new ArrayList<>(List.of(spot.name(), "Your gear: " + coins(row.worn().total()) + "/h"));
+                    if (row.worn().treasure()) lines.add("  " + treasure(row.worn()));
                     for (DyeText dye : all.yours.get(index)) lines.add("  " + dye.name + " " + dye.text);
                     lines.add("Best gear: " + coins(row.best().total()) + "/h");
+                    if (row.best().treasure()) lines.add("  " + treasure(row.best()));
                     for (DyeText dye : all.best.get(index)) lines.add("  " + dye.name + " " + dye.text);
-                    if (row.missing().isEmpty()) lines.add("You already have the best hook, bait and pet");
+                    if (row.missing().isEmpty()) lines.add(row.best().treasure() ? "You already have the best gear" : "You already have the best hook, bait and pet");
                     else lines.add("What you are missing:");
                     for (Calc.Step step : row.missing()) lines.add("  " + step.part() + ": " + step.from() + " -> " + step.to() + "  " + gain(step, forDyes));
+                    if (row.best().treasure() && !row.missing().isEmpty()) lines.add("With the same hooks per hour: keep enough Fishing Speed when you change armor");
                     lines.add("Click for what it is made of");
                     tip(x1, y, x2, y + ROW, lines);
                 }
@@ -364,10 +376,10 @@ public final class View extends Surface {
         panel(x1, y, x2, y + Math.max(1, row.missing().size()) * ROW + 2);
         y++;
         if (row.missing().isEmpty()) {
-            c.text("You already have the best hook, bait and pet for this spot", x1 + 4, y + 2, GOOD);
+            c.text(row.best().treasure() ? "You already have the best gear for this spot" : "You already have the best hook, bait and pet for this spot", x1 + 4, y + 2, GOOD);
             return y + ROW + 4;
         }
-        int from = x1 + 4 + c.width("Hook") + 12, widest = 0;
+        int from = x1 + 16 + row.missing().stream().mapToInt(step -> c.width(step.part())).max().orElse(0), widest = 0;
         for (Calc.Step step : row.missing()) widest = Math.max(widest, c.width(step.from()));
         int to = from + widest + 8, arrow = c.width("->") + 8;
         for (Calc.Step step : row.missing()) {
@@ -477,7 +489,11 @@ public final class View extends Surface {
             y += ROW;
             index++;
         }
-        if (result.treasure()) left("No sea creatures with the Treasure Hook", middle + 6, y + 2, x2 - middle - 12, MUTED);
+        if (result.treasure()) {
+            left("No sea creatures with the Treasure Hook", middle + 6, y + 2, x2 - middle - 12, MUTED);
+            left(amount(state.inputs.number(Input.HOOKS) * result.treasureChance / 100) + " treasures/h (" + plain(result.treasureChance) + "%)", middle + 6, y + 2 + ROW, x2 - middle - 12, TEXT);
+            left(plain(result.great * 100) + "% of them great, " + plain(result.outstanding * 100) + "% outstanding", middle + 6, y + 2 + 2 * ROW, x2 - middle - 12, TEXT);
+        }
         end("creatures", y);
     }
 

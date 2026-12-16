@@ -11,7 +11,8 @@ public enum Input {
     TRACKING(Section.STATS, "Tracking (base)", "0", "From /stats, without the tracker shards: those are added for each creature."),
     HUNTING_FORTUNE(Section.STATS, "Hunting Fortune", "0", "From /stats."),
     CHARM(Section.STATS, "Charm Chance %", "0", "From /stats. Chance for a shard from creatures that are not Elusive."),
-    TREASURE_CHANCE(Section.STATS, "Treasure Chance %", "0", "From /stats. Only counts for treasure fishing. What only works in the Backwater Bayou is added there, bait and pet everywhere."),
+    TREASURE_CHANCE(Section.STATS, "Treasure Chance %", "0", "Only counts for treasure fishing: before Bobbin' Time, and without what the Bayou, the bait and the pet add. Read /stats with your treasure rod in hand, then click Fishing Stats, Treasure Chance and Flat Bonuses for the exact value."),
+    TREASURE_PERCENT(Section.STATS, "Bobbin' Time on Treasure Chance %", "0", "1% for each piece of armor with level V and each bobber close by: 4% alone, 20% with 5 bobbers. From Your Stats Breakdown, as it was when you looked; otherwise from Players with you."),
 
     HOOK(Section.GEAR, "Rod hook", Calc.NONE, Calc.HOOKS, "From the rod in /stats."),
     BAIT(Section.GEAR, "Bait", Calc.NONE, Calc.BAITS, "From the last hotbar slot while you hold your rod."),
@@ -33,6 +34,7 @@ public enum Input {
     BAIT_COST(Section.BAIT, "Subtract the bait's price", true, "Bait is bought on the Bazaar."),
 
     HOTSPOT_TONIC(Section.PERKS, "Hotspot Tonic", "From /effects. +10% hotspot creature chance."),
+    BAYOU_WEATHER(Section.PERKS, "Weather in the Bayou", Calc.NONE, Calc.WEATHER, "Only counts for treasure fishing in the Backwater Bayou. Smog: +1 Treasure Chance. Acid Rain: +2.5, and 20% of the junk comes twice."),
     CHUMCAP(Section.PERKS, "Chumcap Buckets", "You and every player with you placed one, 4 count at most. Each gives +4 Fishing Speed (Builder) and 1 Chum per creature, your own brings the Agarimoo."),
     DRAKE_PIPER(Section.PERKS, "Drake Piper", "Ice Essence Shop: +10% Reindrake in Jerry's Workshop. From /sblevel, Essence Shop Tasks, Ice Essence Shop."),
     SPOOKY_SAVANT(Section.PERKS, "Spooky Savant level", "0", "Perk from Doug, 5 at most: +1% Spooky chance per level. From /sblevel, Event Tasks."),

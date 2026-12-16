@@ -166,6 +166,10 @@ public final class Inputs {
         s.treasureChance = number(Input.TREASURE_CHANCE);
         s.bayouTreasure = number(Input.BAYOU_TREASURE);
         s.blessing = number(Input.BLESSING);
+        // Players with you bring bobbers that were not there yet when the stats were read
+        double percent = number(Input.TREASURE_PERCENT);
+        s.treasurePercent = origin(Input.TREASURE_PERCENT) == Origin.OWN ? percent : Math.max(percent, percent == 0 || s.mates > 0 ? s.bobbin : 0);
+        s.bayouWeather = choice(Input.BAYOU_WEATHER);
         return s;
     }
 
@@ -184,22 +188,11 @@ public final class Inputs {
         stat(out, Input.MAGIC_FIND, profile.stat("Magic Find"), Calc.menuShards(profile, fishing, foraging));
         stat(out, Input.TRACKING, profile.stat("Tracking"), Calc.menuTrackers(profile, fishing, foraging, tags.contains("mining"), tags.contains("combat")));
 
-        double bayou = 0.1 * Calc.level(profile, "Bayou Treasure");
-        for (int i = 2; i >= 0; i--) {
-            String junk = List.of("Junk Talisman", "Junk Ring", "Junk Artifact").get(i);
-            if (profile.accessories.stream().noneMatch(a -> a.endsWith(junk))) continue;
-            bayou += 2.5 * (i + 1);
-            break;
-        }
-        out.put(Input.BAYOU_TREASURE, plain(bayou));
+        out.put(Input.BAYOU_TREASURE, plain(TreasureGear.bayou(profile)));
         // The calculation adds the place and the pet itself
-        Gear petOut = profile.worn("pet");
-        String seen = petOut == null ? "" : plainPet(petOut.name);
-        Gear wornRod = profile.worn("rod");
-        boolean junkSinker = wornRod != null && wornRod.sinker.equals("Junk Sinker");
-        stat(out, Input.TREASURE_CHANCE, profile.stat("Treasure Chance"), (profile.statsArea.contains("Bayou") ? bayou + (junkSinker ? Calc.JUNK_CHANCE : 0) : 0)
-                + (profile.statsArea.contains("Tomb Floodway") ? Calc.TOMB_CHANCE : 0)
-                + (seen.equals("Seal") ? 1 : seen.equals("Reindeer") && profile.statsArea.contains("Jerry") ? 5 : 0));
+        stat(out, Input.TREASURE_CHANCE, TreasureGear.base(profile), 0);
+        Profile.Sum treasure = profile.sum("Treasure Chance");
+        if (treasure != null) out.put(Input.TREASURE_PERCENT, plain(treasure.additive()));
 
         double beaconMf = profile.beacon("Magic Find"), beaconTracking = profile.beacon("Tracking");
         if (beaconMf >= 0) out.put(Input.BEACON_MF, plain(beaconMf));

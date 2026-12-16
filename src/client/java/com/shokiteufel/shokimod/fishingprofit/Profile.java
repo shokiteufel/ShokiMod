@@ -37,6 +37,10 @@ public final class Profile {
     public record Bonus(String name, String category, double value) {
     }
 
+    /** How the game adds a stat up: "Flat: +31.6", "Additive: +20%"; and which item was held and when */
+    public record Sum(double flat, double additive, String held, long time) {
+    }
+
     /** A perk in the tree of /hotm or /hotf: its level, 0 if it is locked or switched off, and what it says it gives to each stat */
     public record Perk(int level, double[] gives) {
     }
@@ -62,7 +66,9 @@ public final class Profile {
             {"Fishing Speed", "Water Hydra", "E"}, {"Lake Fishing", "Tepid", "C"}, {"Forest Fishing", "Verdant", "C"},
             {"Cave Fishing", "Cavernfish", "C"}, {"Bayou Hook", "Titanoboa", "L", "bayou_biter"}, {"Loch Hook", "Nessie", "L"},
             {"Crimson Hook", "Lord Jawbus", "L", "double_hook"}, {"Trophy Hunter", "Fire Eel", "E"}, {"Lotus Trophy", "Lotusfish", "C"},
-            {"Treasure Fisher", "Ghost Crab", "L"}, {"Bayou Treasure", "Cheeky Tiki", "U"}, {"Echo of Hunter", "Sea Serpent", "E"}
+            {"Treasure Fisher", "Ghost Crab", "L"}, {"Bayou Treasure", "Cheeky Tiki", "U"}, {"Great Treasure", "Mantis Shrimp", "R"},
+            {"Outstanding Fisher", "Blue Crab", "E"}, {"Buckle Fisher", "Litterbug", "U"}, {"Boot Fisher", "Maggot", "R"}, {"Flexible Fisher", "Osedax", "U"},
+            {"Echo of Hunter", "Sea Serpent", "E"}
     });
 
     /** How many shards each level costs, by the rarity of the shard */
@@ -82,6 +88,8 @@ public final class Profile {
     private static final Pattern LEVEL_LINE = Pattern.compile("^(?:Level|Lvl|Tier)\\s*:?\\s*(\\d+|[IVXLCDM]+)\\b", Pattern.CASE_INSENSITIVE);
     /** "Magic Find 215.3", "Tracking: 12", "Hunting Fortune +181", each with or without Hypixel's sign in front */
     private static final Pattern STAT_LINE = Pattern.compile("^[^A-Za-z]*([A-Za-z][A-Za-z' ]*?)\\s*:?\\s+\\+?([\\d,]+(?:\\.\\d+)?)\\s*%?$");
+    /** "Flat: +31.6", "Additive: +20%" below a stat in "Your Stats Breakdown" */
+    private static final Pattern SUM_PART = Pattern.compile("^(Flat|Additive): \\+([\\d,]+(?:\\.\\d+)?)\\D*$");
     private static final Pattern GROUP_LINE = Pattern.compile("^[^A-Za-z]*([A-Za-z][A-Za-z' ]*?)\\s+([\\d,]+(?:\\.\\d+)?\\s*%?)$");
     /** Hunting Box: "Underwater Tracker X (Hunting)" */
     private static final Pattern ABILITY_LINE = Pattern.compile("^([A-Z][A-Za-z' ]*?)(?: ([IVXLCDM]+))? \\([A-Za-z ]+\\)$");
@@ -122,6 +130,11 @@ public final class Profile {
     private final Map<String, List<Bonus>> bonuses = new HashMap<>();
     /** Stats whose list of bonuses was read on every page: what is missing there, the player does not have */
     private final Set<String> bonusesComplete = new HashSet<>();
+    /** Stat in lower case to the oldest page of its list, and what was held then */
+    private final Map<String, Sum> bonusesRead = new HashMap<>();
+    private final Map<String, Sum> sums = new HashMap<>();
+    /** A list of bonuses this much older than the stats may come from other gear */
+    private static final long SAME_LOOK_MILLIS = 10 * 60_000L;
     /** Event and essence shop perks in lower case; the latter have the level in their name: "drake piper 1" */
     public final Map<String, Task> tasks = new HashMap<>();
     /** Perks of both skill trees in lower case. The fishing perk of the Forest is also there as {@link #FOREST_FISHER} */
@@ -147,6 +160,21 @@ public final class Profile {
 
     public boolean bonusesComplete(String stat) {
         return bonusesComplete.contains(lower(stat));
+    }
+
+    /** Does the list belong to the stats last read: complete, the same item in hand, and not much older? */
+    public boolean bonusesFresh(String stat) {
+        return bonusesComplete(stat) && sameLook(bonusesRead.get(lower(stat)));
+    }
+
+    /** How the game added the stat up when the stats were last read, or null */
+    public Sum sum(String stat) {
+        Sum sum = sums.get(lower(stat));
+        return sameLook(sum) ? sum : null;
+    }
+
+    private boolean sameLook(Sum seen) {
+        return seen != null && seen.held.equals(statsHeld) && seen.time >= statsTime - SAME_LOOK_MILLIS;
     }
 
     /** What the Beacon gives to a stat according to the game's list, 0 if a complete list does not name it, -1 if nobody knows */
@@ -262,15 +290,19 @@ public final class Profile {
             Pages pages = pages(export, stat + FLAT_BONUSES);
             if (pages.total() == 0) continue;
             List<Bonus> found = new ArrayList<>();
+            Sum read = null;
             for (Map.Entry<String, CalcExport.Screen> entry : export.screens.entrySet()) {
                 Matcher m = PAGE.matcher(entry.getKey());
                 boolean paged = m.matches();
                 if (!(paged ? m.group(3) : entry.getKey()).trim().equalsIgnoreCase(stat + FLAT_BONUSES)) continue;
                 // Left over from a time when the list was longer, or still fitted on one page
                 if (paged ? Integer.parseInt(m.group(2)) != pages.total() : pages.total() > 1) continue;
-                for (CalcExport.Entry slot : entry.getValue().slots) readBonus(slot, found);
+                CalcExport.Screen screen = entry.getValue();
+                if (read == null || screen.time < read.time) read = new Sum(0, 0, screen.held == null ? "" : readable(screen.held), screen.time);
+                for (CalcExport.Entry slot : screen.slots) readBonus(slot, found);
             }
             bonuses.put(lower(stat), List.copyOf(found));
+            if (read != null) bonusesRead.put(lower(stat), read);
             if (pages.complete()) bonusesComplete.add(lower(stat));
         }
     }
@@ -384,6 +416,15 @@ public final class Profile {
                 groups.put(title, new StatGroup(title, List.copyOf(names), List.copyOf(values)));
             }
         }
+        Matcher heading = STAT_LINE.matcher(readable(slot.name));
+        double flat = Double.NaN, additive = 0;
+        for (String line : slot.lore) {
+            Matcher part = SUM_PART.matcher(readable(line));
+            if (!part.matches()) continue;
+            if (part.group(1).equals("Flat")) flat = number(part.group(2));
+            else additive = number(part.group(2));
+        }
+        if (heading.matches() && !Double.isNaN(flat)) sums.put(lower(heading.group(1).trim()), new Sum(flat, additive, screen.held == null ? "" : readable(screen.held), screen.time));
         List<String> lines = new ArrayList<>(slot.lore);
         lines.add(slot.name);
         for (String line : lines) {

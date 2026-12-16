@@ -8,9 +8,11 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.ToDoubleFunction;
 
 /**
@@ -32,6 +34,7 @@ public final class Calc {
             "Spooky Bait", "Shark Bait", "Hotspot Bait", "Carrot Bait", "Worm Bait", "Golden Bait", "Treasure Bait", "Blessed Bait");
     public static final List<String> PETS = List.of(NONE, "Bat (Mythic)", "Megalodon (Legendary)", HERMIT_CRAB, "Baby Yeti (Legendary)", "Baby Yeti (Mythic)", DRONE, DOLPHIN, SEAL, REINDEER);
     public static final List<String> BAIT_ACCESSORIES = List.of(NONE, "Bait Talisman", "Bait Ring", "Bait Artifact");
+    public static final List<String> WEATHER = List.of(NONE, "Smog", "Acid Rain");
     private static final double[] BAIT_ACCESSORY_VALUE = {0, 2.5, 5, 10};
 
     private static final double CONTRABAND_CHANCE = 0.10;
@@ -104,8 +107,15 @@ public final class Calc {
         return new Spot(name, false, List.of(pool), List.of(extras), false, false);
     }
 
-    /** The exchangeable part of the gear, which the search for the best one goes through */
-    public record Rig(String hook, String bait, String pet) {
+    /**
+     * The exchangeable part of the gear, which the search for the best one goes through.
+     *
+     * @param changes only for treasure fishing: gear that is not worn now
+     */
+    public record Rig(String hook, String bait, String pet, Set<TreasureGear.Upgrade> changes) {
+        public Rig(String hook, String bait, String pet) {
+            this(hook, bait, pet, Set.of());
+        }
     }
 
     /** Everything the calculation needs to know about the player, already decided between "read from the game" and "typed in" */
@@ -142,8 +152,11 @@ public final class Calc {
         public boolean forDyes;
         /** Treasure fishing: every spot with the Treasure Hook */
         public boolean treasure;
-        /** Percent, without what only the Backwater Bayou, the bait and the pet add */
+        /** Before Bobbin' Time, without what only the Backwater Bayou, the bait and the pet add */
         public double treasureChance;
+        /** What Bobbin' Time adds to all Treasure Chance, in percent */
+        public double treasurePercent;
+        public String bayouWeather = NONE;
         /** What only counts in the Backwater Bayou */
         public double bayouTreasure;
         /** Level of the enchantment, 0 to 6 */
@@ -188,6 +201,8 @@ public final class Calc {
         public double ownCoins;
         public double sharedCoins;
         public double baitCost;
+        /** Treasure fishing: the chance in percent, and which parts of the treasures are great and outstanding */
+        public double treasureChance, great, outstanding;
 
         Result(Spot spot, Rig rig) {
             this.spot = spot;
@@ -241,7 +256,7 @@ public final class Calc {
         }
     }
 
-    /** One spot with the gear worn now and with the best hook, bait and pet for it. "Missing": what to change for that, the change that brings most first; all of them together are the whole difference */
+    /** One spot with the gear worn now and with the best hook, bait and pet for it, for treasure fishing with everything else that helps too. "Missing": what to change for that, the change that brings most first; all of them together are the whole difference */
     public record SpotRow(Result worn, Result best, List<Step> missing) {
     }
 
@@ -252,6 +267,7 @@ public final class Calc {
     private final ToDoubleFunction<String> cost;
     /** For the perks and accessories that count on one kind of creature: read in the game or ticked in the builder */
     private final Sources sources;
+    private final List<TreasureGear.Upgrade> upgrades;
 
     public Calc(GameData data, Profile profile, Settings settings, ToDoubleFunction<String> price, ToDoubleFunction<String> cost) {
         this(data, profile, settings, price, cost, new Sources.Build());
@@ -264,6 +280,7 @@ public final class Calc {
         this.price = price;
         this.cost = cost;
         sources = new Sources(build, profile);
+        upgrades = TreasureGear.upgrades(profile, settings.blessing);
     }
 
     // ------------------------------------------------------------------ levels
@@ -502,7 +519,7 @@ public final class Calc {
         // Every sea creature killed near placed Chumcap Buckets drops one Chum per bucket, up to four; Bucket Lover gives 5 percent per level for an extra one
         double buckets = Math.min(4, Math.max(Math.floor(s.buckets), s.ownBucket ? 1 : 0));
         if (buckets > 0 && !spot.lava) result.add("CHUM", "Chum", perHour() * buckets * (1 + 0.05 * level("Bucket Lover")), false);
-        if (rig.pet.equals(DRONE)) addTreasure(result, spot, s.hooks * CONTRABAND_CHANCE, 0);
+        if (rig.pet.equals(DRONE)) addTreasure(result, spot, s.hooks * CONTRABAND_CHANCE, 0, 0);
         if (s.mates > 0) {
             int from = GameData.RARITIES.indexOf(s.shareFrom);
             Map<Creature, Double> shared = new LinkedHashMap<>();
@@ -577,11 +594,19 @@ public final class Calc {
     /** Chance in percent that a catch without a sea creature is a treasure */
     public double treasureChance(Spot spot, Rig rig) {
         double chance = s.treasureChance + (spot.pools.contains("Bayou") ? s.bayouTreasure : 0) + (spot.junk() ? JUNK_CHANCE : 0) + (spot.tomb() ? TOMB_CHANCE : 0);
+        if (spot.pools.contains("Bayou")) chance += s.bayouWeather.equals("Acid Rain") ? 2.5 : s.bayouWeather.equals("Smog") ? 1 : 0;
+        if (spot.lava) chance -= Math.min(chance, TreasureGear.underWater(profile));
+        for (TreasureGear.Upgrade change : rig.changes) {
+            chance += change.chance();
+            // The change away from Trashy takes a point with it that was only there in the Bayou
+            if (change.from().equals("Trashy") && !spot.pools.contains("Bayou")) chance += 1;
+        }
         if (rig.bait.equals("Golden Bait")) chance += 5;
         if (rig.bait.equals("Treasure Bait")) chance += 2.5;
         if (rig.pet.equals(SEAL)) chance += 1;
         if (rig.pet.equals(REINDEER) && spot.pools.contains("Winter")) chance += 5;
-        return Math.min(100, chance);
+        if (rig.pet.equals(HERMIT_CRAB)) chance += TreasureGear.crabRave(profile);
+        return Math.min(100, chance * (1 + s.treasurePercent / 100));
     }
 
     /** Every catch is a treasure or one of the plain items of the place. Nobody shares them, and the Chumcap Bucket and the Drone need sea creatures */
@@ -589,24 +614,42 @@ public final class Calc {
         Spot spot = result.spot;
         List<Treasure> table = data.treasure.get(treasurePool(spot));
         if (table == null) return;
-        double treasures = s.hooks * treasureChance(spot, result.rig) / 100;
-        // Junk too: 17.8 and 1.8 percent of 13,000 junk catches in the user's logs were great and outstanding. Buckle Fisher and Boot Fisher do there what the two attributes do for treasure
+        result.treasureChance = treasureChance(spot, result.rig);
+        double treasures = s.hooks * result.treasureChance / 100;
+        // Junk too: 17.8 and 1.8 percent of 13,000 junk catches in the user's logs were great and outstanding
         double more = 0.02 * Math.min(6, s.blessing) + (result.rig.bait.equals("Blessed Bait") ? 0.5 : 0) + (result.rig.pet.equals(HERMIT_CRAB) ? 0.1 : 0);
-        addTreasure(result, spot, treasures, more);
+        double moreGreat = more, moreOutstanding = more + TreasureGear.lucky(profile);
+        for (TreasureGear.Upgrade change : result.rig.changes) {
+            moreGreat += change.great();
+            moreOutstanding += change.outstanding();
+        }
+        result.great = great(spot, moreGreat);
+        result.outstanding = outstanding(spot, moreOutstanding);
+        // Acid Rain: every fifth piece of junk brings a second one
+        addTreasure(result, spot, treasures * (spot.junk() && s.bayouWeather.equals("Acid Rain") ? 1.2 : 1), moreGreat, moreOutstanding);
         List<Treasure> plain = table.stream().filter(t -> t.quality.equals("normal")).toList();
         double sum = plain.stream().mapToDouble(t -> t.weight).sum();
         for (Treasure t : plain) result.add(t.id, t.item, (s.hooks - treasures) * t.weight / sum * t.count, false);
     }
 
+    /** Part of the treasures that are great; the attributes give 1 percent more per level, junk has its own */
+    private double great(Spot spot, double more) {
+        return GREAT * (1 + 0.01 * level(spot.junk() ? "Buckle Fisher" : "Great Treasure") + more);
+    }
+
+    private double outstanding(Spot spot, double more) {
+        return OUTSTANDING * (1 + 0.01 * level(spot.junk() ? "Boot Fisher" : "Outstanding Fisher") + more);
+    }
+
     /**
-     * Treasure catches with maxed attribute shards: Great Treasure and Outstanding Treasure give 10 percent more of theirs.
+     * Treasure catches of every quality.
      *
-     * @param more what else makes great and outstanding catches more likely, 0.1 = 10 percent; all of it adds up
+     * @param moreGreat what makes great catches more likely besides the attributes, 0.1 = 10 percent; all of it adds up
      */
-    private void addTreasure(Result result, Spot spot, double rolls, double more) {
+    private void addTreasure(Result result, Spot spot, double rolls, double moreGreat, double moreOutstanding) {
         List<Treasure> table = data.treasure.get(treasurePool(spot));
         if (table == null) return;
-        double great = GREAT * (1.1 + more), outstanding = OUTSTANDING * (1.1 + more);
+        double great = great(spot, moreGreat), outstanding = outstanding(spot, moreOutstanding);
         double[] qualityShare = {1 - great - outstanding, great, outstanding};
         for (int q = 0; q < QUALITIES.length; q++) {
             String quality = QUALITIES[q];
@@ -694,7 +737,38 @@ public final class Calc {
             }
             if (withPet != null && better(withPet, best)) best = withPet;
         }
-        return best;
+        return s.treasure ? upgraded(spot, best) : best;
+    }
+
+    /** Treasure fishing: goes on from the best hook, bait and pet with everything else that can be changed, until no single change brings more */
+    private Result upgraded(Spot spot, Result start) {
+        Result best = start;
+        while (true) {
+            Result now = best;
+            for (TreasureGear.Upgrade change : upgrades) {
+                if (best.rig.changes.contains(change) || !change.worksAt(spot)) continue;
+                Result with = run(spot, with(now.rig, change));
+                if (better(with, best)) best = with;
+            }
+            // What pays more, chance or quality, depends on the rest
+            for (String pet : PETS) {
+                if (!canMatter(pet, spot)) continue;
+                for (String bait : BAITS) {
+                    if (!canMatter(bait, spot)) continue;
+                    Result with = run(spot, new Rig(now.rig.hook, bait, pet, now.rig.changes));
+                    if (better(with, best)) best = with;
+                }
+            }
+            if (best == now) return best;
+        }
+    }
+
+    /** The gear with one more change; a rod has only one reforge */
+    private static Rig with(Rig rig, TreasureGear.Upgrade change) {
+        Set<TreasureGear.Upgrade> changes = new LinkedHashSet<>(rig.changes);
+        if (change.part().equals(TreasureGear.REFORGE)) changes.removeIf(other -> other.part().equals(TreasureGear.REFORGE));
+        changes.add(change);
+        return new Rig(rig.hook, rig.bait, rig.pet, changes);
     }
 
     /** Every spot under the events switched on, best first */
@@ -718,9 +792,12 @@ public final class Calc {
         while (true) {
             Step next = null;
             Rig has = now.rig, goal = best.rig;
-            if (!has.hook.equals(goal.hook)) next = step(spot, "Hook", has.hook, goal.hook, now, new Rig(goal.hook, has.bait, has.pet), next);
-            if (!has.bait.equals(goal.bait)) next = step(spot, "Bait", has.bait, goal.bait, now, new Rig(has.hook, goal.bait, has.pet), next);
-            if (!has.pet.equals(goal.pet)) next = step(spot, "Pet", has.pet, goal.pet, now, new Rig(has.hook, has.bait, goal.pet), next);
+            if (!has.hook.equals(goal.hook)) next = step(spot, "Hook", has.hook, goal.hook, now, new Rig(goal.hook, has.bait, has.pet, has.changes), next);
+            if (!has.bait.equals(goal.bait)) next = step(spot, "Bait", has.bait, goal.bait, now, new Rig(has.hook, goal.bait, has.pet, has.changes), next);
+            if (!has.pet.equals(goal.pet)) next = step(spot, "Pet", has.pet, goal.pet, now, new Rig(has.hook, has.bait, goal.pet, has.changes), next);
+            for (TreasureGear.Upgrade change : goal.changes) {
+                if (!has.changes.contains(change)) next = step(spot, change.part(), change.from(), change.to(), now, with(has, change), next);
+            }
             if (next == null) return steps;
             steps.add(next);
             now = next.after;
