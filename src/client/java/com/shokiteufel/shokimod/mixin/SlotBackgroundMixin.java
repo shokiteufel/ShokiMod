@@ -4,6 +4,7 @@ import com.shokiteufel.shokimod.handler.AuctionDuration;
 import com.shokiteufel.shokimod.handler.BazaarCustomIcons;
 import com.shokiteufel.shokimod.handler.ChocolateFactory;
 import com.shokiteufel.shokimod.handler.BookLevels;
+import com.shokiteufel.shokimod.handler.FishingProfitReader;
 import com.shokiteufel.shokimod.handler.HeartPerks;
 import com.shokiteufel.shokimod.handler.HuntingBoxValue;
 import com.shokiteufel.shokimod.handler.PetLevelNumbers;
@@ -50,6 +51,8 @@ public abstract class SlotBackgroundMixin {
         HuntingBoxValue.onSlot(graphics, slot);
         // Inventory > Heart perks: the colored field behind the perk in the windows Heart of the Mountain and Heart of the Forest
         HeartPerks.onSlot(graphics, slot);
+        // /shoki fishingprofit: the slots to click on the way through a menu
+        FishingProfitReader.onSlot(graphics, slot);
     }
 
     /**
@@ -76,5 +79,7 @@ public abstract class SlotBackgroundMixin {
         StatsTuning.onSlotDrawn(graphics, slot);
         // Inventory > Chocolate Factory: the level of the employees and upgrades at the bottom right of the slot
         ChocolateFactory.onSlotDrawn(graphics, slot);
+        // /shoki fishingprofit: the frame around them
+        FishingProfitReader.onSlotDrawn(graphics, slot);
     }
 }

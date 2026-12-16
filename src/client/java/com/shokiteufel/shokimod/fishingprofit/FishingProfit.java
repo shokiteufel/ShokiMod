@@ -60,6 +60,11 @@ public final class FishingProfit {
 
         Inputs.Live live();
 
+        /** Is there another mod whose /pv window knows the Bestiary? */
+        default boolean profileViewer() {
+            return false;
+        }
+
         /** Says that prices are looked at, so that they are kept fresh */
         void wantPrices();
     }
@@ -79,6 +84,7 @@ public final class FishingProfit {
     public final GameData data = GameData.get();
     public final Inputs inputs;
     private Profile profile = new Profile();
+    private final Map<View.Menu, MenuGuide.Progress> progress = new java.util.EnumMap<>(View.Menu.class);
     private PriceList prices;
     private volatile Outcome outcome;
     private volatile long asked;
@@ -117,6 +123,15 @@ public final class FishingProfit {
 
     public Profile profile() {
         return profile;
+    }
+
+    /** How much of a menu was read so far */
+    public MenuGuide.Progress progress(View.Menu menu) {
+        return progress.getOrDefault(menu, new MenuGuide.Progress(0, 0));
+    }
+
+    public boolean profileViewer() {
+        return world.profileViewer();
     }
 
     /** The newest finished calculation, or null before the first one */
@@ -171,7 +186,9 @@ public final class FishingProfit {
         boolean again = stale;
         if (world.revision() != seenRevision) {
             seenRevision = world.revision();
-            profile = Profile.of(world.export(), data);
+            CalcExport.Export export = world.export();
+            profile = Profile.of(export, data);
+            for (View.Menu menu : View.Menu.values()) progress.put(menu, MenuGuide.progress(menu, export, profile, 0L));
             lastLive = 0;
             again = true;
         }

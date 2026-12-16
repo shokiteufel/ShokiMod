@@ -100,6 +100,15 @@ public final class CalcExport {
         public String profile = "";
         public long written;
         public Map<String, Screen> screens = new LinkedHashMap<>();
+        /** From the mod SkyBlockPv, null if it was never asked */
+        public Viewer viewer;
+    }
+
+    /** What a profile viewer knew: Bestiary family in lower case to tier, and the perks of the essence shops by Hypixel's ID */
+    public static final class Viewer {
+        public long time;
+        public Map<String, Integer> bestiary = new LinkedHashMap<>();
+        public Map<String, Integer> upgrades = new LinkedHashMap<>();
     }
 
     private static Export export;
@@ -141,6 +150,31 @@ public final class CalcExport {
         return export;
     }
 
+    /** Takes over what a profile viewer showed; saved like a menu, once no menu is open */
+    public static void take(Minecraft client, Viewer found) {
+        Export export = current(client);
+        Viewer before = export.viewer;
+        export.viewer = found;
+        if (before != null && found.time - before.time < 10_000L && before.bestiary.equals(found.bestiary) && before.upgrades.equals(found.upgrades)) return;
+        dirty = true;
+        revision++;
+    }
+
+    /** A clicked item hangs on the pointer until the server puts it back: its slot looks empty, and a copy made then would lack exactly that one */
+    public static boolean clicking(AbstractContainerScreen<?> screen) {
+        return !screen.getMenu().getCarried().isEmpty();
+    }
+
+    /** The title as it is kept, without colour codes */
+    public static String titleOf(AbstractContainerScreen<?> screen) {
+        return clean(screen.getTitle().getString());
+    }
+
+    /** What the open menu shows right now */
+    public static List<Entry> slotsOf(Minecraft client, AbstractContainerScreen<?> screen) {
+        return read(client, screen).slots;
+    }
+
     /** Called at the game's tick rate: copies an open menu, and writes the file once no such menu is open any more. */
     public static void tick(Minecraft client) {
         if (client == null || client.player == null || !wanted()) return;
@@ -158,6 +192,7 @@ public final class CalcExport {
             return;
         }
 
+        if (clicking(screen)) return;
         Screen seen = read(client, screen);
         // Hypixel fills a menu slot by slot; an empty one is a menu that has not arrived yet
         if (seen.slots.isEmpty()) return;
@@ -252,6 +287,7 @@ public final class CalcExport {
                 if (old != null && old.screens != null) {
                     if (old.player == null) old.player = "";
                     if (old.profile == null) old.profile = "";
+                    if (old.viewer != null && (old.viewer.bestiary == null || old.viewer.upgrades == null)) old.viewer = null;
                     return old;
                 }
             } catch (IOException | JsonSyntaxException e) {

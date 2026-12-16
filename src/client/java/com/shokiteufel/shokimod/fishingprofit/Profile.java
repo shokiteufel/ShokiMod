@@ -182,11 +182,27 @@ public final class Profile {
         List<Map.Entry<String, CalcExport.Screen>> screens = new ArrayList<>(export.screens.entrySet());
         screens.sort(Comparator.comparingLong(e -> e.getValue().time));
         for (Map.Entry<String, CalcExport.Screen> entry : screens) profile.read(entry.getKey(), entry.getValue(), creatures);
+        if (export.viewer != null) profile.readViewer(export.viewer, creatures);
+        // The four sizes of the Mithril Grubber are one family
+        Integer grubber = profile.bestiary.get("mithril grubber");
+        for (String creature : creatures) {
+            if (grubber != null && creature.endsWith(" mithril grubber")) profile.bestiary.putIfAbsent(creature, grubber);
+        }
         profile.readBonuses(export);
         profile.attributePages = pages(export, "Attribute Menu");
         profile.boxPages = pages(export, "Hunting Box");
         profile.accessoryPages = pages(export, "Accessory Bag");
         return profile;
+    }
+
+    /** Tiers never go down, so of the menu and the profile viewer the higher one is the newer one */
+    private void readViewer(CalcExport.Viewer viewer, Set<String> creatures) {
+        for (Map.Entry<String, Integer> family : viewer.bestiary.entrySet()) {
+            if (creatures.contains(family.getKey())) bestiary.merge(family.getKey(), family.getValue(), Math::max);
+        }
+        bestiaryTime = Math.max(bestiaryTime, viewer.time);
+        // Only a perk that is there says something: what is not bought may simply be missing in the list
+        if (viewer.upgrades.getOrDefault("drake_piper", 0) > 0) tasks.put("drake piper 1", new Task(true, 0, 0));
     }
 
     private void readBonuses(CalcExport.Export export) {

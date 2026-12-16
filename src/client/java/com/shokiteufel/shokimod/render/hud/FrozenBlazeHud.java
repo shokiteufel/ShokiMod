@@ -9,7 +9,7 @@ import com.shokiteufel.shokimod.handler.FrozenBlaze;
  *
  * Origin of the idea: Riccio Fishing Utils (GPL-3.0), "Frozen Blaze aura timer". The rule behind it is in {@link FrozenBlaze}. Here the
  * panel is own work: a panel of the HUD editor ({@code /shoki hud}) with position, size and opacity, its own wording and color steps
- * green, yellow and red. It is only there while you wear the whole set; in the editor always, otherwise it could never be positioned.
+ * green, yellow and red. It is only there while you wear the whole set and no window with slots is open; in the editor always, otherwise it could never be positioned.
  */
 public final class FrozenBlazeHud {
 
@@ -20,7 +20,9 @@ public final class FrozenBlazeHud {
     public static boolean shownNow() {
         if (!ModConfig.INSTANCE.fishing.frozenBlaze.auraTimer) return false;
         // HudEditorScreen.isOpen() instead of Minecraft.screen: access to it is named differently on 26.2 and 26.3, the flag is not
-        return FrozenBlaze.isWearing() || HudEditorScreen.isOpen();
+        if (HudEditorScreen.isOpen()) return true;
+        // Not over the inventory or a menu: it would lie across the items
+        return FrozenBlaze.isWearing() && !SafariHud.windowWithSlotsOpen();
     }
 
     /** The color of the number: more than ten seconds green, up to ten yellow, up to five and off red */

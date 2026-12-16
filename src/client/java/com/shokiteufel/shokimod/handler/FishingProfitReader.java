@@ -5,8 +5,8 @@ import com.shokiteufel.shokimod.data.ModConfig;
 import com.shokiteufel.shokimod.fishingprofit.FishingProfit;
 import com.shokiteufel.shokimod.fishingprofit.GameData;
 import com.shokiteufel.shokimod.fishingprofit.Inputs;
+import com.shokiteufel.shokimod.fishingprofit.MenuGuide;
 import com.shokiteufel.shokimod.fishingprofit.Profile;
-import com.shokiteufel.shokimod.fishingprofit.Stat;
 import com.shokiteufel.shokimod.fishingprofit.Temple;
 import com.shokiteufel.shokimod.fishingprofit.View;
 import com.shokiteufel.shokimod.gui.FishingProfitScreen;
@@ -23,17 +23,20 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 /**
  * The way from the window of {@code /shoki fishingprofit} into one of the game's menus and back.
  *
  * <p>A click there sends one command ("/stats"), the way the player would type it. The player turns the pages; {@link CalcExport} only reads what is shown. A line above the menu
- * says what is still missing, and once the menu is closed the window comes back on the same page.
+ * says what is still missing, the slots to click light up ({@link MenuGuide}), and once the menu is closed the window comes back on the same page.
  */
 public final class FishingProfitReader {
 
@@ -49,10 +52,15 @@ public final class FishingProfitReader {
     private static long since, closedAt;
     private static boolean opened;
 
-    /** The line above the menu, put together again only when something new was read */
-    private static int hintRevision = -1;
-    private static String hint = "";
+    private static final int GUIDE_TICKS = 4;
+    /** From when a page counts as read, see {@link MenuGuide} */
+    private static long from;
+    /** The line above the menu, the menu it was made for, and the slots that light up in it */
+    private static String hint = "", guided = "";
     private static boolean complete;
+    private static Map<Integer, MenuGuide.Mark> marks = Map.of();
+    private static int guideTicks, readRevision;
+    private static Profile read;
 
     private FishingProfitReader() {
     }
@@ -75,12 +83,19 @@ public final class FishingProfitReader {
         since = System.currentTimeMillis();
         closedAt = 0;
         opened = false;
-        hintRevision = -1;
+        hint = "";
+        guided = "";
+        marks = Map.of();
+        read = null;
+        CalcExport.Export export = CalcExport.current(client);
+        boolean again = wanted == View.Menu.STATS || MenuGuide.progress(wanted, export, Profile.of(export, GameData.get()), 0L).complete();
+        from = again ? since : 0L;
         client.setScreenAndShow(null);
         client.player.connection.sendCommand(wanted.command);
     }
 
     private static void tick(Minecraft client) {
+        PvProfile.tick(client);
         if (menu == null) return;
         if (client.player == null) {
             menu = null;
@@ -88,9 +103,18 @@ public final class FishingProfitReader {
         }
         long now = System.currentTimeMillis();
         Screen screen = client.gui.screen();
-        if (screen instanceof AbstractContainerScreen<?>) {
+        if (menu == View.Menu.VIEWER && PvProfile.isWindow(screen)) {
             opened = true;
             closedAt = 0;
+            CalcExport.Export export = CalcExport.current(client);
+            // Still loading; the player can also close it and is back as well
+            if (export.viewer == null || export.viewer.time < since) return;
+            menu = null;
+            client.setScreenAndShow(new FishingProfitScreen("Your Bestiary was read from /pv."));
+        } else if (menu != View.Menu.VIEWER && screen instanceof AbstractContainerScreen<?> open) {
+            opened = true;
+            closedAt = 0;
+            guide(client, open);
         } else if (screen != null) {
             // The player went on to something else
             menu = null;
@@ -107,62 +131,66 @@ public final class FishingProfitReader {
         }
     }
 
-    private static void drawHint(Screen screen, GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        if (menu == null) return;
-        Minecraft client = Minecraft.getInstance();
-        if (hintRevision != CalcExport.revision()) {
-            hintRevision = CalcExport.revision();
-            buildHint(client);
+    // ------------------------------------------------------------------ the guide through the menu
+
+    /** Looks a few times per second at what the menu shows and what is still missing */
+    private static void guide(Minecraft client, AbstractContainerScreen<?> open) {
+        String title = CalcExport.titleOf(open);
+        boolean turned = !title.equals(guided);
+        if (turned) marks = Map.of();
+        if (!turned && guideTicks++ % GUIDE_TICKS != 0 || CalcExport.clicking(open)) return;
+        guided = title;
+        CalcExport.Export export = CalcExport.current(client);
+        if (read == null || readRevision != CalcExport.revision()) {
+            readRevision = CalcExport.revision();
+            read = Profile.of(export, GameData.get());
         }
+        MenuGuide.Progress progress = MenuGuide.progress(menu, export, read, from);
+        complete = progress.complete();
+        hint = MenuGuide.hint(menu, progress);
+        marks = MenuGuide.marks(menu, title, CalcExport.slotsOf(client, open), export, read, from);
+    }
+
+    private static MenuGuide.Mark markOf(Slot slot) {
+        return menu == null || marks.isEmpty() || slot.container instanceof Inventory ? null : marks.get(slot.index);
+    }
+
+    /** Brighter and darker in turns, once per second */
+    private static int glow() {
+        double wave = (Math.sin(System.currentTimeMillis() % 1000L / 1000.0 * 2 * Math.PI) + 1) / 2;
+        return (int) (0x70 + (0xFF - 0x70) * wave) << 24;
+    }
+
+    /** Behind the item: gold and glowing = click here, green = read, light green and glowing = all done, close the menu */
+    public static void onSlot(GuiGraphicsExtractor graphics, Slot slot) {
+        MenuGuide.Mark mark = markOf(slot);
+        if (mark == null) return;
+        int colour = switch (mark) {
+            case OPEN -> glow() | 0xFFC400;
+            case DONE -> 0xFF1C7A40;
+            case LEAVE -> glow() | 0x55FF55;
+        };
+        graphics.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, colour);
+    }
+
+    /** Over the item: a frame, because other mods and texture packs paint over the field behind it */
+    public static void onSlotDrawn(GuiGraphicsExtractor graphics, Slot slot) {
+        MenuGuide.Mark mark = markOf(slot);
+        if (mark == null) return;
+        int colour = mark == MenuGuide.Mark.OPEN ? 0xFFFFD83D : mark == MenuGuide.Mark.LEAVE ? 0xFF8CFF8C : 0xFF4ADE80, x = slot.x, y = slot.y;
+        graphics.fill(x - 1, y - 1, x + 17, y, colour);
+        graphics.fill(x - 1, y + 16, x + 17, y + 17, colour);
+        graphics.fill(x - 1, y, x, y + 16, colour);
+        graphics.fill(x + 16, y, x + 17, y + 16, colour);
+    }
+
+    private static void drawHint(Screen screen, GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        if (menu == null || hint.isEmpty()) return;
+        Minecraft client = Minecraft.getInstance();
         int width = client.font.width(hint), x = Math.max(4, (screen.width - width) / 2);
         graphics.fill(x - 4, 2, x + width + 4, 15, 0xE011141A);
         graphics.fill(x - 4, 14, x + width + 4, 15, complete ? 0xFF4ADE80 : 0xFF38BDF8);
         graphics.text(client.font, hint, x, 4, complete ? 0xFF4ADE80 : 0xFFE6EAF0, false);
-    }
-
-    private static void buildHint(Minecraft client) {
-        CalcExport.Export export = CalcExport.current(client);
-        complete = false;
-        String title = switch (menu) {
-            case STATS -> "";
-            case ATTRIBUTES -> "Attribute Menu";
-            case ACCESSORIES -> "Accessory Bag";
-            case BESTIARY, SOURCES, PERKS, MOUNTAIN, FOREST -> "";
-        };
-        if (menu == View.Menu.STATS) {
-            complete = export.screens.entrySet().stream().anyMatch(e -> e.getValue().time >= since && e.getKey().contains("Stats"));
-            hint = complete ? menu.hint : "Reading your stats...";
-        } else if (menu == View.Menu.SOURCES) {
-            StringBuilder done = new StringBuilder();
-            for (String stat : Stat.NAMES) {
-                if (Profile.pages(export, stat + " ➜ Flat Bonuses", since).complete()) done.append(done.isEmpty() ? "" : ", ").append(stat);
-            }
-            complete = !done.isEmpty();
-            hint = complete ? "Read: " + done + ". Go on with the next stat or close the menu." : menu.hint;
-        } else if (menu == View.Menu.PERKS) {
-            boolean event = readSince(export, "Tasks ➜ Event"), ice = readSince(export, "Ice Essence Shop");
-            complete = event && ice;
-            hint = complete ? "Your perks are read. Close the menu to go back." : event ? "Event perks are read. Drake Piper: Essence Shop Tasks > Ice Essence Shop, or close the menu."
-                    : ice ? "Drake Piper is read. Now Ways to Level Up > Event Tasks, or close the menu." : menu.hint;
-        } else if (menu == View.Menu.MOUNTAIN || menu == View.Menu.FOREST) {
-            boolean mountain = menu == View.Menu.MOUNTAIN;
-            Profile tree = Profile.of(export, GameData.get());
-            boolean found = tree.tree.containsKey(mountain ? "subterranean fisher" : "hunter's luck") && (mountain || tree.tree.containsKey(Profile.FOREST_FISHER));
-            complete = found && readSince(export, mountain ? "Heart of the Mountain" : "Heart of the Forest");
-            hint = complete ? "Everything for fishing is read. Close the menu to go back." : menu.hint;
-        } else if (menu == View.Menu.BESTIARY) {
-            long pages = export.screens.entrySet().stream().filter(e -> e.getValue().time >= since && e.getKey().indexOf('➜') >= 0).count();
-            hint = pages == 0 ? menu.hint : pages + (pages == 1 ? " page" : " pages") + " read. " + menu.hint;
-        } else {
-            Profile.Pages pages = Profile.pages(export, title, since);
-            complete = pages.complete();
-            hint = complete ? "All " + pages.total() + " pages read. Close the menu to go back."
-                    : pages.total() > 0 ? pages.read() + " of " + pages.total() + " pages read. " + menu.hint : menu.hint;
-        }
-    }
-
-    private static boolean readSince(CalcExport.Export export, String title) {
-        return export.screens.entrySet().stream().anyMatch(e -> e.getValue().time >= since && e.getKey().contains(title));
     }
 
     // ------------------------------------------------------------------ what the calculation asks the game
@@ -210,6 +238,11 @@ public final class FishingProfitReader {
             if (stack.isEmpty()) return "None";
             boolean isBait = SkyBlockItems.loreOf(stack).stream().anyMatch(line -> line.contains("Bait Remaining"));
             return isBait ? stack.getHoverName().getString().replaceAll("§.", "").trim() : "None";
+        }
+
+        @Override
+        public boolean profileViewer() {
+            return PvProfile.installed();
         }
 
         @Override

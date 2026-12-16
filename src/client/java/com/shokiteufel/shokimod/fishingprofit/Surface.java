@@ -34,7 +34,7 @@ abstract class Surface {
     }
 
     static final int BACK = 0xF211141A, PANEL = 0xFF1A1E26, STRIPE = 0xFF1E232C, HOVER = 0xFF2A3340, PICKED = 0xFF0B3A57, FIELD = 0xFF272D38, LINE = 0xFF2E3542;
-    static final int TEXT = 0xFFE6EAF0, MUTED = 0xFF8A95A6, ACCENT = 0xFF38BDF8, ACCENT_DARK = 0xFF0369A1, GOOD = 0xFF4ADE80, WARN = 0xFFFBBF24, GOLD = 0xFFFFC94D;
+    static final int TEXT = 0xFFE6EAF0, MUTED = 0xFF8A95A6, ACCENT = 0xFF38BDF8, ACCENT_DARK = 0xFF0369A1, GOOD = 0xFF4ADE80, WARN = 0xFFFBBF24, GOLD = 0xFFFFC94D, DONE = 0xFF166534, DONE_HOVER = 0xFF1C7A40;
     static final int ROW = 12;
 
     private record Zone(int x1, int y1, int x2, int y2, Runnable left, Runnable right) {
@@ -214,6 +214,18 @@ abstract class Surface {
         c.fill(x, y, x2, y2, on ? ACCENT_DARK : over ? HOVER : FIELD);
         c.fill(x, y2 - 1, x2, y2, on || over ? ACCENT : LINE);
         c.text(label, x + 5, y + 3, on || over ? 0xFFFFFFFF : TEXT);
+        zone(x, y, x2, y2, left, right);
+        tip(x, y, x2, y2, help);
+        return x2 + 4;
+    }
+
+    /** A button that also says whether its job is done: green = yes, yellow = partly */
+    protected final int check(String label, int x, int y, boolean done, boolean partly, List<String> help, Runnable left, Runnable right) {
+        int x2 = x + c.width(label) + 10, y2 = y + 14;
+        boolean over = hover(x, y, x2, y2);
+        c.fill(x, y, x2, y2, done ? over ? DONE_HOVER : DONE : over ? HOVER : FIELD);
+        c.fill(x, y2 - 1, x2, y2, done ? GOOD : partly ? WARN : over ? ACCENT : LINE);
+        c.text(label, x + 5, y + 3, done ? 0xFFFFFFFF : partly ? WARN : TEXT);
         zone(x, y, x2, y2, left, right);
         tip(x, y, x2, y2, help);
         return x2 + 4;

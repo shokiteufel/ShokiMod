@@ -22,14 +22,16 @@ public final class View extends Surface {
 
     /** A menu of the game that gets read while the player looks through it */
     public enum Menu {
-        STATS("stats", "Your stats are read. Close the menu to go back."),
-        ATTRIBUTES("am", "Flip through every page once, then close the menu."),
-        BESTIARY("bestiary", "Open Fishing and flip through its pages, then close the menu."),
-        ACCESSORIES("ab", "Flip through every page once, then close the menu."),
-        MOUNTAIN("hotm", "Scroll to Subterranean Fisher, then close the menu."),
-        FOREST("hotf", "Scroll through the whole tree, then close the menu."),
-        SOURCES("stats", "Open Your Stats Breakdown, a stat and its Flat Bonuses. Flip through all pages, then close the menu."),
-        PERKS("sblevel", "Open Ways to Level Up, there Event Tasks, and Essence Shop Tasks > Ice Essence Shop. Then close the menu.");
+        STATS("stats", "Reading your stats..."),
+        ATTRIBUTES("am", "Flip through every page once."),
+        BESTIARY("bestiary", "Open what lights up: Fishing with its pages, Moonglade Marsh, Torrhus Canyon, Lotus Atoll."),
+        /** The same out of the /pv window of SkyBlockPv */
+        VIEWER("pv", ""),
+        ACCESSORIES("ab", "Flip through every page once."),
+        MOUNTAIN("hotm", "Scroll to Subterranean Fisher."),
+        FOREST("hotf", "Scroll to Hunter's Luck and Forest Fisher."),
+        SOURCES("stats", "Click what lights up: Magic Find, Tracking and Hunting Fortune, each time Flat Bonuses."),
+        PERKS("sblevel", "Ways to Level Up: open Event Tasks, then Essence Shop Tasks > Ice Essence Shop.");
 
         public final String command;
         public final String hint;
@@ -515,16 +517,25 @@ public final class View extends Surface {
         return minutes < 1 ? "just now" : minutes < 60 ? minutes + " min ago" : minutes < 48 * 60 ? minutes / 60 + " h ago" : minutes / 1440 + " days ago";
     }
 
+    /** A button into a menu, green once everything there was read */
+    private int menu(String label, Menu menu, int x, int y, Runnable right, String... help) {
+        MenuGuide.Progress progress = state.progress(menu);
+        boolean done = progress.complete(), partly = !done && progress.done() > 0;
+        List<String> lines = new ArrayList<>(List.of(help));
+        lines.add(done ? "Read. Click to read it again" : partly ? progress.done() + " of " + progress.total() + " read" : "Not read yet");
+        return check(label, x, y, done, partly, lines, () -> read(menu), right);
+    }
+
     private void stats(int x1, int y1, int x2, int y2) {
         Profile p = state.profile();
-        int x = button(p.stats.isEmpty() ? "Read my stats (/stats)" : "Read again (/stats)", x1, y1, p.stats.isEmpty(),
-                List.of("Opens your stat menu and comes back", "Hold your fishing rod and stand where you fish:", "both change what the menu shows"), () -> read(Menu.STATS), null);
-        x = button("Sources", x, y1, false, List.of("What each stat is made of, for the Builder page: Brain Food, Pet Score and so on",
-                "Open Your Stats Breakdown, there Magic Find, Tracking or Hunting Fortune, then Flat Bonuses", "Leave Group By Category and Flatten Stats Menu off"), () -> read(Menu.SOURCES), null);
-        x = button("Perks", x, y1, p.tasks.isEmpty(), List.of("Carnival perk, Shark Sonar, Spooky Savant, Denture Collector and the Witches Stews:", "open Ways to Level Up, then Event Tasks", "Drake Piper: open Ways to Level Up, Essence Shop Tasks, Ice Essence Shop"), () -> read(Menu.PERKS), null);
-        x = button("HotM", x, y1, false, List.of("Opens /hotm for Subterranean Fisher", "Scroll until you see it, then close the menu"), () -> read(Menu.MOUNTAIN), null);
-        x = button("HotF", x, y1, false, List.of("Opens /hotf for Hunter's Luck and the fishing perk", "Scroll through the whole tree, then close the menu"), () -> read(Menu.FOREST), null);
-        x = button("Bag", x, y1, !p.accessoryPages.complete(), List.of("Opens your Accessory Bag (/ab)", "Flip through every page once, then close the menu"), () -> read(Menu.ACCESSORIES), null);
+        int x = menu(p.stats.isEmpty() ? "Read my stats (/stats)" : "Read again (/stats)", Menu.STATS, x1, y1, null,
+                "Opens your stat menu and comes back", "Hold your fishing rod and stand where you fish:", "both change what the menu shows");
+        x = menu("Sources", Menu.SOURCES, x, y1, null, "What Magic Find, Tracking and Hunting Fortune are made of,", "for the Builder page: Brain Food, Pet Score and so on",
+                "Leave Group By Category and Flatten Stats Menu off");
+        x = menu("Perks", Menu.PERKS, x, y1, null, "Carnival perk, Shark Sonar, Spooky Savant, Denture Collector,", "the Witches Stews and Drake Piper");
+        x = menu("HotM", Menu.MOUNTAIN, x, y1, null, "Opens /hotm for Subterranean Fisher");
+        x = menu("HotF", Menu.FOREST, x, y1, null, "Opens /hotf for Hunter's Luck and Forest Fisher");
+        x = menu("Bag", Menu.ACCESSORIES, x, y1, null, "Opens your Accessory Bag (/ab)", "Flip through every page once");
         if (p.stats.isEmpty()) {
             left("Hold your fishing rod while you do it", x + 4, y1 + 3, x2 - x, MUTED);
             return;
@@ -588,9 +599,14 @@ public final class View extends Surface {
     private void shards(int x1, int y1, int x2, int y2) {
         Profile p = state.profile();
         Profile.Pages pages = p.attributePages;
-        int x = button("Read my shards (/am)", x1, y1, !pages.complete(), List.of("Opens the Attribute Menu", "Flip through every page once and close it"), () -> read(Menu.ATTRIBUTES), null);
-        x = button("Bestiary", x, y1, p.bestiary.isEmpty(), List.of("Opens your Bestiary", "Open Fishing there and flip through the pages"), () -> read(Menu.BESTIARY), null);
-        x = button("Accessory Bag (/ab)", x, y1, false, List.of("Opens your Accessory Bag: for the bait accessory", "and the accessories of the Builder page", "Flip through every page once and close it"), () -> read(Menu.ACCESSORIES), null);
+        int x = menu("Read my shards (/am)", Menu.ATTRIBUTES, x1, y1, null, "Opens the Attribute Menu", "Flip through every page once");
+        if (state.profileViewer()) {
+            x = menu("Bestiary (/pv)", Menu.VIEWER, x, y1, () -> read(Menu.BESTIARY), "Reads all tiers at once from the window of SkyBlockPv and comes back",
+                    "Right-click: through the game's own Bestiary");
+        } else {
+            x = menu("Bestiary", Menu.BESTIARY, x, y1, null, "Opens your Bestiary", "The pages with sea creatures light up there");
+        }
+        x = menu("Accessory Bag (/ab)", Menu.ACCESSORIES, x, y1, null, "Opens your Accessory Bag: for the bait accessory", "and the accessories of the Builder page", "Flip through every page once");
         String text = pages.complete() ? "All shards read " + ago(pages.time())
                 : pages.total() > 0 ? pages.read() + " of " + pages.total() + " pages read, the rest counts as maxed"
                 : p.attributes.isEmpty() ? "Nothing read yet, every shard counts as maxed" : "From your Hunting Box. Shards missing there count as maxed";
