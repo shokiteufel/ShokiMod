@@ -1,5 +1,6 @@
 package com.shokiteufel.shokimod.fishingprofit;
 
+import com.shokiteufel.shokimod.handler.HeartPerks;
 import com.shokiteufel.shokimod.scanner.CalcExport;
 
 import java.util.ArrayList;
@@ -34,6 +35,10 @@ public final class Profile {
 
     /** One line of "Tracking ➜ Flat Bonuses": "Brain Food", "Consumable", 5 */
     public record Bonus(String name, String category, double value) {
+    }
+
+    /** A perk in the tree of /hotm or /hotf: its level, 0 if it is locked or switched off, and what it says it gives to each stat */
+    public record Perk(int level, double[] gives) {
     }
 
     /** One line of "Tasks ➜ Event": "✔ Elusive Hunter (2/2)"; a task without levels has 0 of 0 */
@@ -78,6 +83,9 @@ public final class Profile {
     private static final Pattern ABILITY_LINE = Pattern.compile("^([A-Z][A-Za-z' ]*?)(?: ([IVXLCDM]+))? \\([A-Za-z ]+\\)$");
     /** Attribute Menu: an attribute switched off gives nothing */
     private static final Pattern SWITCHED_OFF = Pattern.compile("^Enabled: No\\b.*", Pattern.CASE_INSENSITIVE);
+    /** "Grants +25.5 Fishing Speed and +5.1 Sea Creature Chance", sometimes with the stat's sign in between */
+    private static final Pattern GIVES = Pattern.compile("\\+([\\d,]+(?:\\.\\d+)?)%?[^A-Za-z\\d+]*(" + String.join("|", Stat.NAMES) + ")");
+    private static final Pattern PAGE_BEHIND = Pattern.compile("^(.+?)\\s*\\((\\d+)/(\\d+)\\)$");
     private static final String FLAT_BONUSES = " ➜ Flat Bonuses";
     private static final Pattern BONUS_TOTAL = Pattern.compile("^Value: \\+([\\d,]+(?:\\.\\d+)?).*");
     /** Several sources grouped in one slot: "+5✯ Brain Food" */
@@ -112,6 +120,11 @@ public final class Profile {
     private final Set<String> bonusesComplete = new HashSet<>();
     /** Event and essence shop perks in lower case; the latter have the level in their name: "drake piper 1" */
     public final Map<String, Task> tasks = new HashMap<>();
+    /** Perks of both skill trees in lower case. The fishing perk of the Forest is also there as {@link #FOREST_FISHER} */
+    public final Map<String, Perk> tree = new HashMap<>();
+    public static final String FOREST_FISHER = "forest fishing perk";
+    /** Perks of the mayor and the minister in lower case, filled in from outside. Null = not known */
+    public Set<String> mayorPerks;
     /** Hunting Fortune of the Starborn Temple from the tab list, filled in from outside; below zero = not known */
     public double temple = -1;
     /** Running effects and the bait in the hotbar, which no menu of these shows; filled in from outside. Null = not known */
@@ -219,6 +232,23 @@ public final class Profile {
         return Double.parseDouble(text.replace(",", ""));
     }
 
+    private void readTree(boolean forest, CalcExport.Screen screen) {
+        for (CalcExport.Entry slot : screen.slots) {
+            HeartPerks.Read read = HeartPerks.read(slot.name, slot.lore);
+            if (read.state() == HeartPerks.State.NONE) continue;
+            double[] gives = new double[Stat.COUNT];
+            Matcher m = GIVES.matcher(readable(String.join(" ", slot.lore)));
+            while (m.find()) {
+                int stat = Stat.NAMES.indexOf(m.group(2));
+                // The preview of the next level comes after the one that counts
+                if (gives[stat] == 0) gives[stat] = number(m.group(1));
+            }
+            Perk perk = new Perk(read.state() == HeartPerks.State.ENABLED ? read.level() : 0, gives);
+            tree.put(lower(readable(slot.name)), perk);
+            if (forest && gives[Stat.FS] > 0 && gives[Stat.SCC] > 0) tree.put(FOREST_FISHER, perk);
+        }
+    }
+
     private void readTasks(CalcExport.Screen screen) {
         for (CalcExport.Entry slot : screen.slots) {
             for (String line : slot.lore) {
@@ -233,6 +263,10 @@ public final class Profile {
     private void read(String title, CalcExport.Screen screen, Set<String> creatures) {
         String lower = lower(title);
         if (lower.contains("flat bonuses")) return;
+        if (lower.startsWith("heart of the")) {
+            readTree(lower.contains("forest"), screen);
+            return;
+        }
         if (lower.contains("tasks ➜") || lower.contains("essence shop ➜")) {
             if (lower.contains("event") || lower.contains("ice essence")) readTasks(screen);
             return;
@@ -353,7 +387,7 @@ public final class Profile {
         int total = 0;
         long newest = 0L;
         for (Map.Entry<String, CalcExport.Screen> entry : export.screens.entrySet()) {
-            Matcher m = PAGE.matcher(entry.getKey());
+            Matcher m = PAGE.matcher(PAGE_BEHIND.matcher(entry.getKey()).replaceFirst("($2/$3) $1"));
             boolean paged = m.matches();
             if (!(paged ? m.group(3) : entry.getKey()).trim().equalsIgnoreCase(menu)) continue;
             int page = paged ? Integer.parseInt(m.group(1)) : 1;

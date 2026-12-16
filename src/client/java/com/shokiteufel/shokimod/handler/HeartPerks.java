@@ -69,10 +69,10 @@ public final class HeartPerks {
     private static final float TOP = 10.5f;
 
     /** What a slot in the window is */
-    enum State { NONE, LOCKED, ENABLED, DISABLED }
+    public enum State { NONE, LOCKED, ENABLED, DISABLED }
 
     /** The result for a slot: state, level (0 if none was read), and whether it is the maximum level */
-    record Read(State state, int level, boolean max) {
+    public record Read(State state, int level, boolean max) {
         static final Read NONE = new Read(State.NONE, 0, false);
     }
 
@@ -109,7 +109,7 @@ public final class HeartPerks {
     }
 
     /** Pure: what the slot with this name and this description (without color codes) is: locked, active, off - or not a perk */
-    static Read read(String name, List<String> lore) {
+    public static Read read(String name, List<String> lore) {
         if (lore == null || lore.isEmpty()) return Read.NONE;
         // The heart itself and the reset button are not perks (in SkyHanni heartItemPattern and resetItemPattern); their last line could end in "Mountain!"
         String clean = name == null ? "" : TextCodes.strip(name).trim();

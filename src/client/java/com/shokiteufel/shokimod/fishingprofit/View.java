@@ -25,7 +25,9 @@ public final class View extends Surface {
         STATS("stats", "Your stats are read. Close the menu to go back."),
         ATTRIBUTES("am", "Flip through every page once, then close the menu."),
         BESTIARY("bestiary", "Open Fishing and flip through its pages, then close the menu."),
-        ACCESSORIES("bags", "Open the Accessory Bag, flip through every page once, then close the menu."),
+        ACCESSORIES("ab", "Flip through every page once, then close the menu."),
+        MOUNTAIN("hotm", "Scroll to Subterranean Fisher, then close the menu."),
+        FOREST("hotf", "Scroll through the whole tree, then close the menu."),
         SOURCES("stats", "Open Your Stats Breakdown, a stat and its Flat Bonuses. Flip through all pages, then close the menu."),
         PERKS("sblevel", "Open Ways to Level Up, there Event Tasks, and Essence Shop Tasks > Ice Essence Shop. Then close the menu.");
 
@@ -452,6 +454,9 @@ public final class View extends Surface {
         x = button("Sources", x, y1, false, List.of("What each stat is made of, for the Builder page: Brain Food, Pet Score and so on",
                 "Open Your Stats Breakdown, there Magic Find, Tracking or Hunting Fortune, then Flat Bonuses", "Leave Group By Category and Flatten Stats Menu off"), () -> read(Menu.SOURCES), null);
         x = button("Perks", x, y1, p.tasks.isEmpty(), List.of("Carnival perk, Shark Sonar, Spooky Savant, Denture Collector and the Witches Stews:", "open Ways to Level Up, then Event Tasks", "Drake Piper: open Ways to Level Up, Essence Shop Tasks, Ice Essence Shop"), () -> read(Menu.PERKS), null);
+        x = button("HotM", x, y1, false, List.of("Opens /hotm for Subterranean Fisher", "Scroll until you see it, then close the menu"), () -> read(Menu.MOUNTAIN), null);
+        x = button("HotF", x, y1, false, List.of("Opens /hotf for Hunter's Luck and the fishing perk", "Scroll through the whole tree, then close the menu"), () -> read(Menu.FOREST), null);
+        x = button("Bag", x, y1, !p.accessoryPages.complete(), List.of("Opens your Accessory Bag (/ab)", "Flip through every page once, then close the menu"), () -> read(Menu.ACCESSORIES), null);
         if (p.stats.isEmpty()) {
             left("Hold your fishing rod while you do it", x + 4, y1 + 3, x2 - x, MUTED);
             return;
@@ -517,7 +522,7 @@ public final class View extends Surface {
         Profile.Pages pages = p.attributePages;
         int x = button("Read my shards (/am)", x1, y1, !pages.complete(), List.of("Opens the Attribute Menu", "Flip through every page once and close it"), () -> read(Menu.ATTRIBUTES), null);
         x = button("Bestiary", x, y1, p.bestiary.isEmpty(), List.of("Opens your Bestiary", "Open Fishing there and flip through the pages"), () -> read(Menu.BESTIARY), null);
-        x = button("Accessory Bag", x, y1, false, List.of("Opens your Accessory Bag: for the bait accessory", "and the accessories of the Builder page", "Flip through every page once and close it"), () -> read(Menu.ACCESSORIES), null);
+        x = button("Accessory Bag (/ab)", x, y1, false, List.of("Opens your Accessory Bag: for the bait accessory", "and the accessories of the Builder page", "Flip through every page once and close it"), () -> read(Menu.ACCESSORIES), null);
         String text = pages.complete() ? "All shards read " + ago(pages.time())
                 : pages.total() > 0 ? pages.read() + " of " + pages.total() + " pages read, the rest counts as maxed"
                 : p.attributes.isEmpty() ? "Nothing read yet, every shard counts as maxed" : "From your Hunting Box. Shards missing there count as maxed";
@@ -738,6 +743,18 @@ public final class View extends Surface {
 
     private void sourceList(Sources sources, GameData.Creature creature, int x1, int y1, int x2, int y2) {
         int y = begin("sources", x1, y1 + 1, x2, y2), index = 0;
+        List<String> covered = sources.ownButRead();
+        if (!covered.isEmpty()) {
+            if (visible(y)) {
+                left("Use the game's values for " + covered.size() + " of your own ticks", x1 + 6, y + 2, x2 - x1 - 12, ACCENT);
+                tip(x1, y, x2, y + ROW, List.of("The game showed a value for these too, but your own tick counts", "Click: take your ticks back there"));
+                zone(x1, y, x2, y + ROW, () -> {
+                    covered.forEach(state.build().levels::remove);
+                    built();
+                }, null);
+            }
+            y += ROW;
+        }
         for (Source source : Sources.all()) {
             if (source.section != section || onlyStat && !gives(source, stat)) continue;
             if (visible(y)) sourceLine(index, sources, source, creature, x1, y, x2);

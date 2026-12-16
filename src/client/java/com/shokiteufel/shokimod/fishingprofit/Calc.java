@@ -192,16 +192,20 @@ public final class Calc {
     private final Settings s;
     private final ToDoubleFunction<String> price;
     private final ToDoubleFunction<String> cost;
-    /** For the perks that were read in the game */
+    /** For the perks and accessories that count on one kind of creature: read in the game or ticked in the builder */
     private final Sources sources;
 
     public Calc(GameData data, Profile profile, Settings settings, ToDoubleFunction<String> price, ToDoubleFunction<String> cost) {
+        this(data, profile, settings, price, cost, new Sources.Build());
+    }
+
+    public Calc(GameData data, Profile profile, Settings settings, ToDoubleFunction<String> price, ToDoubleFunction<String> cost, Sources.Build build) {
         this.data = data;
         this.profile = profile;
         this.s = settings;
         this.price = price;
         this.cost = cost;
-        sources = new Sources(new Sources.Build(), profile);
+        sources = new Sources(build, profile);
     }
 
     // ------------------------------------------------------------------ levels
@@ -254,9 +258,7 @@ public final class Calc {
         for (String type : FORTUNE_TYPES) {
             if (c.is(type)) shards += 0.5 * level(fortuneOf(type));
         }
-        for (Sources.Source perk : SourceTable.MOB_PERKS) {
-            if (c.is(perk.effects[0].only().substring(5)) || perk.effects[0].only().equals("pool:" + c.pool)) shards += perk.effects[0].at(Math.max(0, sources.read(perk)));
-        }
+        shards += sources.onMob(c);
         // Level 100 pets on their own kind
         double pet = rig.pet.startsWith("Baby Yeti") && c.pool.equals("Winter") || rig.pet.startsWith("Megalodon") && c.pool.equals("Shark") ? 10 : 0;
         return Math.min(500, s.magicFind + 3 * tier(c) + shards + s.bobbin + pet);

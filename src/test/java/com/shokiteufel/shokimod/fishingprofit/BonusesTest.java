@@ -170,6 +170,64 @@ class BonusesTest {
     }
 
     @Test
+    void skillTrees() {
+        CalcExport.Export export = new CalcExport.Export();
+        menu(export, "Heart of the Mountain", "", slot(10, "Subterranean Fisher", "Level 20/40", "", "Grants +15☂ Fishing Speed", "and +3α Sea Creature Chance", "while on Mining Islands.", "", "ENABLED"));
+        menu(export, "Heart of the Forest", "", slot(10, "Hunter's Luck", "Level 50", "", "Grants +50 Hunting Fortune.", "", "ENABLED"),
+                slot(11, "Some Name", "Level 7/40", "", "Grants +8.5 Fishing Speed and", "+1.7 Sea Creature Chance while", "on Foraging Islands.", "", "DISABLED"));
+        Profile p = read(export);
+        assertEquals(20, level(p, "Subterranean Fisher"));
+        assertEquals(50, level(p, "Hunter's Luck"));
+        assertEquals(0, level(p, Sources.FOREST_FISHER), "switched off");
+        assertEquals(-1, level(new Profile(), Sources.FOREST_FISHER));
+        Sources.Build build = new Sources.Build();
+        build.place = "Crystal Hollows";
+        Sources.Total total = new Sources(build, p).sum(null);
+        assertEquals(15, total.parts.stream().filter(x -> x.name().equals("Subterranean Fisher") && x.stat() == Stat.FS).findFirst().orElseThrow().value());
+    }
+
+    @Test
+    void perksScrolledOutOfViewStay() {
+        CalcExport.Screen before = new CalcExport.Screen(), seen = new CalcExport.Screen();
+        before.slots.addAll(List.of(slot(1, "A", "Level 1"), slot(2, "B", "Level 1")));
+        seen.slots.addAll(List.of(slot(1, "B", "Level 2"), slot(2, "C", "Level 1")));
+        com.shokiteufel.shokimod.scanner.CalcExportTreeAccess.keep(before, seen);
+        assertEquals(List.of("B", "C", "A"), seen.slots.stream().map(e -> e.name).toList());
+        assertEquals(List.of("Level 2"), seen.slots.get(0).lore);
+    }
+
+    @Test
+    void mayors() {
+        Profile p = new Profile();
+        assertEquals(-1, level(p, "Aatrox: Pathfinder"));
+        p.mayorPerks = java.util.Set.of("fishing festival", "double trouble", "mythological ritual");
+        assertEquals(1, level(p, "Marina: Double Trouble"));
+        assertEquals(0, level(p, "Marina: Luck of the Sea 2.0"));
+        assertEquals(0, level(p, "Mayor Diana"), "she is minister, but without that perk");
+        p.mayorPerks = java.util.Set.of("perkpocalypse");
+        assertEquals(-1, level(p, "Mayor Diana"));
+    }
+
+    @Test
+    void accessoriesOfTheBag() {
+        CalcExport.Export export = new CalcExport.Export();
+        menu(export, "Accessory Bag (1/2)", "", slot(10, "Shiny Shark Tooth Relic", "Grants +4 Magic Find on Sharks.", "", "EPIC ACCESSORY"));
+        Profile half = read(export);
+        assertEquals(4, level(half, "Shark Tooth Heirloom"));
+        assertEquals(-1, level(half, "PhD's Grimoire"));
+        menu(export, "Accessory Bag (2/2)", "", slot(10, "Master's Thesis", "", "RARE ACCESSORY"));
+        Profile p = read(export);
+        assertEquals(3, level(p, "PhD's Grimoire"));
+        assertEquals(0, level(p, "Seal Ring"));
+        GameData data = GameData.get();
+        Calc.Settings s = new Calc.Settings();
+        Calc.Spot spot = Calc.SPOTS.get(0);
+        GameData.Creature shark = data.creature("Blue Shark");
+        double animal = shark.is("Animal") ? 3 : 0;
+        assertEquals(4 + animal, new Calc(data, p, s, id -> 1, id -> 0).magicFind(shark, spot, s.rig) - new Calc(data, new Profile(), s, id -> 1, id -> 0).magicFind(shark, spot, s.rig), 1e-9);
+    }
+
+    @Test
     void olderFilesAreTakenOver() {
         FishingProfit.Saved saved = FishingProfit.parse("{\"own\":{\"SHARK_SONAR\":\"true\",\"BUCKETS\":\"4\",\"MATES\":\"5\"},\"build\":{\"levels\":{\"other:Beacon (SCC)\":6}}}");
         assertEquals(Map.of("SHARK_SONAR", "5", "CHUMCAP", "true", "MATES", "5", "BEACON", "Sea Creature Chance", "BEACON_LEVEL", "V Scorched"), saved.own);

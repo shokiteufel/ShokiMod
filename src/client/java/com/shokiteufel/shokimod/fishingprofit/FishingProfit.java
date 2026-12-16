@@ -34,6 +34,8 @@ public final class FishingProfit {
 
     /** What the file keeps */
     static final class Saved {
+        /** Goes up when a value in the file gets another meaning; 0 = written before 2.16.3 */
+        int version;
         /** Set by opening the window for the first time: from then on the menus are read */
         boolean used;
         Map<String, String> own = new HashMap<>();
@@ -190,6 +192,7 @@ public final class FishingProfit {
     private boolean look() {
         Inputs.Live live = world.live();
         profile.effects = live.effects() == null ? null : new HashSet<>(live.effects());
+        profile.mayorPerks = live.mayorPerks();
         Map<Input, String> read = Inputs.readings(profile, live);
         boolean fresh = temple(live.temple());
         for (Input input : List.of(Input.BAIT, Input.HOOKS)) {
@@ -226,11 +229,14 @@ public final class FishingProfit {
         Profile now = profile;
         PriceList worth = prices;
         Calc.Settings settings = inputs.settings();
+        // A copy: the player goes on ticking while this is calculated
+        Sources.Build ticks = new Sources.Build();
+        ticks.levels = new HashMap<>(saved.build.levels);
         Runnable work = () -> {
             // Typed on meanwhile: only the newest question is worth an answer
             if (turn != asked) return;
             try {
-                Calc calc = new Calc(data, now, settings, worth::value, worth::cost);
+                Calc calc = new Calc(data, now, settings, worth::value, worth::cost, ticks);
                 outcome = new Outcome(calc.compare(), worth, calc, now, settings);
             } catch (RuntimeException e) {
                 LOGGER.warn("[ShokiMod] Fishing profit could not be calculated", e);
@@ -256,14 +262,14 @@ public final class FishingProfit {
                 LOGGER.warn("[ShokiMod] Could not read {}, starting a new one: {}", file, e.toString());
             }
         }
-        if (stored == null) stored = new Saved();
+        if (stored == null) stored = parse("{}");
         return stored;
     }
 
     /** Someone may have edited the file: what is missing in it is simply empty */
     static Saved parse(String json) {
         Saved saved = gson().fromJson(json, Saved.class);
-        if (saved == null) return new Saved();
+        if (saved == null) saved = new Saved();
         if (saved.own == null) saved.own = new HashMap<>();
         if (saved.seen == null) saved.seen = new HashMap<>();
         if (saved.prices == null) saved.prices = new HashMap<>();
@@ -276,6 +282,9 @@ public final class FishingProfit {
         if (saved.build.creature == null) saved.build.creature = "";
         saved.own.values().removeIf(java.util.Objects::isNull);
         saved.prices.values().removeIf(java.util.Objects::isNull);
+        // Until then this perk was just on or off
+        if (saved.version < 1) saved.build.levels.computeIfPresent("other:Subterranean Fisher", (id, level) -> level > 0 ? 40 : 0);
+        saved.version = 1;
         // Up to 2.16.1 buckets were counted one by one, and the Beacon was ticked in the builder
         boolean bucket = "true".equals(saved.own.remove("OWN_BUCKET"));
         if (bucket || !"0".equals(saved.own.getOrDefault("BUCKETS", "0"))) saved.own.putIfAbsent(Input.CHUMCAP.name(), "true");

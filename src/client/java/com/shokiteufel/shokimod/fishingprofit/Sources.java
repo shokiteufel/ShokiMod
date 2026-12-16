@@ -134,7 +134,10 @@ public final class Sources {
     private static final double[] GEM = {2.5, 2.5, 3.5, 4, 4.5, 5};
     private static final Pattern STAT_LINE = Pattern.compile("^([A-Z][A-Za-z ]+): ([+-][\\d,]+(?:\\.\\d+)?).*");
 
-    static final String TEMPLE = "Starborn Temple", CHUMCAP = "Chumcap Buckets";
+    static final String TEMPLE = "Starborn Temple", CHUMCAP = "Chumcap Buckets", FOREST_FISHER = "Forest fishing perk";
+    /** Sources that are a mayor's perk, by the name Hypixel's election data uses */
+    private static final Map<String, String> MAYOR = Map.of("Marina: Luck of the Sea 2.0", "luck of the sea 2.0", "Marina: Double Trouble", "double trouble",
+            "Aatrox: Pathfinder", "pathfinder", "Mayor Diana", "huntress' intuition", "Mayor Aura", "work better");
 
     /**
      * Sources the game's list of bonuses calls by a name that was seen there, "name|category" where the name alone is not enough. If such a list was read completely
@@ -212,6 +215,14 @@ public final class Sources {
             Profile.Task task = profile.tasks.get(Profile.lower(source.name));
             return task == null ? -1 : task.max() == 0 ? task.done() ? source.max : 0 : Math.min(source.max, task.level());
         }
+        if (MAYOR.containsKey(source.name)) {
+            if (profile.mayorPerks == null) return -1;
+            if (profile.mayorPerks.contains(MAYOR.get(source.name))) return 1;
+            // Jerry lends himself another mayor's perks, and the election data does not say whose
+            return profile.mayorPerks.contains("perkpocalypse") ? -1 : 0;
+        }
+        Profile.Perk perk = profile.tree.get(Profile.lower(source.name));
+        if (perk != null) return Math.min(source.max, perk.level());
         int listed = listed(source);
         if (listed >= 0) return listed;
         if (source.section == Source.CONSUMABLE && source.max == 1 && profile.effects != null && profile.effects.contains(source.name)) return 1;
@@ -273,6 +284,22 @@ public final class Sources {
     private static boolean isAccessory(Source source) {
         return source.section == Source.OTHER && (source.note.equals("accessory") || source.note.startsWith("accessory with"))
                 && !source.name.startsWith("Pulse") && !source.name.startsWith("Beastslayer");
+    }
+
+    /** Magic Find on this creature from perks and accessories that /stats does not show */
+    double onMob(Creature creature) {
+        double sum = 0;
+        for (Source source : SourceTable.MOB_PERKS) {
+            for (Effect effect : source.effects) {
+                if (SourceTable.onMob(effect) && holds(effect.only(), creature)) sum += effect.at(level(source));
+            }
+        }
+        return sum;
+    }
+
+    /** Ticks of the player's own where the game showed a value too */
+    public List<String> ownButRead() {
+        return all().stream().filter(source -> build.levels.containsKey(source.id) && read(source) >= 0).map(source -> source.id).toList();
     }
 
     /** Sets a level; of baits, Beacon effects and mush drinks only one stays on */
@@ -425,6 +452,8 @@ public final class Sources {
         double value = effect.at(level);
         if (source.name.equals("Bestiary")) return creature == null || level == 0 ? 0 : 3 * tier(creature);
         if (source.name.equals(TEMPLE)) return level == 0 ? 0 : Math.max(0, profile.temple);
+        Profile.Perk perk = profile.tree.get(Profile.lower(source.name));
+        if (perk != null && level > 0 && level == Math.min(source.max, perk.level()) && perk.gives()[effect.stat()] > 0) return perk.gives()[effect.stat()];
         if (source.attribute.isEmpty()) return value;
         if (effect.stat() == Stat.TRACK) return value * echo("Echo of Tracking");
         return source.attribute.equals("Hunter's Karma") ? value * echo("Echo of Hunter") : value;

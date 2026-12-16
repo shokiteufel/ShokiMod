@@ -59,6 +59,12 @@ public final class SkyBlockYear {
         return perks == null ? "" : perks;
     }
 
+    /** The one perk the minister brings along - or "" */
+    public static String ministerPerk() {
+        String perk = ELECTION.get("ministerPerk");
+        return perk == null ? "" : perk;
+    }
+
     /**
      * Does this perk currently apply - as a perk of the mayor or as that of the minister? The name is compared without regard to upper and lower case ("Pest Eradicator").
      * As long as the election API has not been loaded, none applies.

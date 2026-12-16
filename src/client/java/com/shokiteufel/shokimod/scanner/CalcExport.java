@@ -50,10 +50,12 @@ public final class CalcExport {
     /**
      * The menus worth copying, by a word in their title: the stat pages ("Your Equipment and Stats", "Your Stats Breakdown", "Fishing Stats"),
      * the Bestiary and its pages below Fishing ("Bestiary", "Bestiary ➜ Fishing", "Fishing ➜ ..."), the attribute menu, the Hunting Box, the
-     * Accessory Bag, the SkyBlock Menu with the profile card, what a stat is made of ("Magic Find ➜ Flat Bonuses") and the perks ("Tasks ➜ Event", "Essence Shop ➜ Ice Essence Shop").
+     * Accessory Bag, the SkyBlock Menu with the profile card, what a stat is made of ("Magic Find ➜ Flat Bonuses") and the perks ("Tasks ➜ Event", "Essence Shop ➜ Ice Essence Shop"), and the skill trees of /hotm and /hotf.
      */
     private static final Pattern TITLE = Pattern.compile(
-            "Stats|Breakdown|Bestiary|Fishing\\s*\\u279C|Attribute Menu|Hunting Box|Accessory Bag|SkyBlock Menu|Flat Bonuses|Tasks\\s*\\u279C|Essence Shop\\s*\\u279C", Pattern.CASE_INSENSITIVE);
+            "Stats|Breakdown|Bestiary|Fishing\\s*\\u279C|Attribute Menu|Hunting Box|Accessory Bag|SkyBlock Menu|Flat Bonuses|Tasks\\s*\\u279C|Essence Shop\\s*\\u279C|Heart of the (?:Mountain|Forest)", Pattern.CASE_INSENSITIVE);
+    /** Trees are scrolled, not turned: the title stays the same while other perks move into view */
+    private static final Pattern TREE = Pattern.compile("^Heart of the (?:Mountain|Forest)$");
     private static final Pattern COLOUR_CODE = Pattern.compile("§.");
     /** Looking into the open window more often than this is not worth it */
     private static final long GAP_MILLIS = 500L;
@@ -161,6 +163,7 @@ public final class CalcExport {
         if (seen.slots.isEmpty()) return;
         Export export = current(client);
         Screen before = export.screens.get(title);
+        if (before != null && TREE.matcher(title).matches()) keepScrolledOut(before, seen);
         if (seen.sameSlots(before)) {
             // Nothing new, but looked at again: the age shown beside the values counts from now, and the place may be another one
             if (seen.time - before.time > 10_000L || !seen.area.equals(before.area) || !seen.held.equals(before.held)) {
@@ -180,6 +183,15 @@ public final class CalcExport {
         }
         dirty = true;
         revision++;
+    }
+
+    /** Perks that were in view before stay, behind the ones in view now */
+    static void keepScrolledOut(Screen before, Screen seen) {
+        java.util.Set<String> names = new java.util.HashSet<>();
+        for (Entry entry : seen.slots) names.add(entry.name);
+        for (Entry entry : before.slots) {
+            if (names.add(entry.name)) seen.slots.add(entry);
+        }
     }
 
     /** The slots of the menu itself; the player's own inventory below it is left out. */

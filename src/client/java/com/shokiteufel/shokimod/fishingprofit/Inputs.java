@@ -16,8 +16,8 @@ public final class Inputs {
     /**
      * What can be seen outside of menus, right now. Hooks below zero, an empty bait or pet and missing effects mean: not known at the moment.
      */
-    public record Live(double hooksPerHour, String bait, String petName, String petRarity, Set<String> effects, Temple temple) {
-        public static final Live UNKNOWN = new Live(-1, "", "", "", null, null);
+    public record Live(double hooksPerHour, String bait, String petName, String petRarity, Set<String> effects, Temple temple, Set<String> mayorPerks) {
+        public static final Live UNKNOWN = new Live(-1, "", "", "", null, null, null);
     }
 
     private final Map<String, String> own;

@@ -47,6 +47,13 @@ final class SourceTable {
         return new Source("other:" + name, name, Source.OTHER, note, steps(effects), effects);
     }
 
+    /** A skill tree perk that starts with a base and grows with every level */
+    private static double[] rising(double base, double each) {
+        double[] values = new double[41];
+        for (int i = 0; i < values.length; i++) values[i] = base + each * (i + 1);
+        return values;
+    }
+
     private static Source steps(String[] steps, String note, Effect... effects) {
         Source source = other(steps[steps.length - 1], note, effects);
         source.steps = steps;
@@ -248,11 +255,12 @@ final class SourceTable {
             steps(new String[] { "Emperor's Talisman", "Emperor's Ring", "Emperor's Artifact" }, "accessory", e(Stat.SCC, 0.5, 1, 1.5)),
             steps(new String[] { "Odger's Bronze Tooth", "Odger's Silver Tooth", "Odger's Gold Tooth", "Odger's Diamond Tooth" }, "accessory", e(Stat.SCC, 0.5, 1, 1.5, 2), e(Stat.TPC, 1, 2, 3, 4), when("type:Magmatic", Stat.MF, 1, 2, 3, 4)),
             one("beacon", beacon("Beacon (SCC)", Stat.SCC, 1, 2, 3, 4, 5, 6)),
-            other("Subterranean Fisher", "Heart of the Mountain", when("mining", Stat.SCC, 5), when("mining", Stat.FS, 25)),
+            perLevel("Subterranean Fisher", 40, "Heart of the Mountain", when("mining", Stat.SCC, rising(1, 0.1)), when("mining", Stat.FS, rising(5, 0.5))),
+            perLevel(Sources.FOREST_FISHER, 40, "Heart of the Forest", when("foraging", Stat.SCC, rising(1, 0.1)), when("foraging", Stat.FS, rising(5, 0.5))),
             perLevel("Icy Hook", 5, "perk from Doug", when("jerry", Stat.SCC, 0.5)),
             other("Marina: Luck of the Sea 2.0", "mayor perk", e(Stat.SCC, 15)),
             other("Marina: Double Trouble", "mayor perk: 0.1 per SCC", e(Stat.DHC, 0)),
-            other("PhD's Grimoire", "accessory line", e(Stat.TPC, 1, 2, 3, 4), when("type:Animal", Stat.MF, 1, 2, 3, 4)),
+            steps(new String[] { "Applicant's Statement", "Student's Studies", "Master's Thesis", "PhD's Grimoire" }, "accessory", e(Stat.TPC, 1, 2, 3, 4), when("type:Animal", Stat.MF, 1, 2, 3, 4)),
             other("Pearl of the Lotus", "Golden Pearl", e(Stat.TPC, 2.5)),
             other("Pearl of the Swamp", "Golden Pearl", e(Stat.TRC, 1)),
             steps(new String[] { "Junk Talisman", "Junk Ring", "Junk Artifact" }, "accessory", when("bayou", Stat.TRC, 2.5, 5, 7.5)),
@@ -266,9 +274,10 @@ final class SourceTable {
             steps(new String[] { "Pulse Ring (tier 1)", "Pulse Ring (tier 2)", "Pulse Ring (tier 3)", "Pulse Heirloom" }, "accessory", e(Stat.MF, 0.5, 1, 1.5, 2)),
             steps(new String[] { "Anguish Talisman", "Anguish Ring", "Anguish Artifact" }, "accessory", e(Stat.MF, 0.5, 1, 1.5)),
             steps(new String[] { "Beastslayer's Codex (Legendary)", "Beastslayer's Codex (Mythic)" }, "accessory", e(Stat.MF, 1, 1), e(Stat.TRACK, 1, 2)),
-            other("Shark Tooth Heirloom", "accessory line", when("pool:Shark", Stat.MF, 1, 2, 3, 4, 5)),
+            steps(new String[] { "Shark Tooth Talisman", "Shark Tooth Ring", "Shark Tooth Artifact", "Shark Tooth Relic", "Shark Tooth Heirloom" }, "accessory", when("pool:Shark", Stat.MF, 1, 2, 3, 4, 5)),
             other("Denture Collector", "perk from Doug", when("pool:Shark", Stat.MF, 1, 2, 3)),
             one("beacon", beacon("Beacon (MF)", Stat.MF, 0.5, 1, 1.5, 2, 2.5, 3)),
+            other("Aatrox: Pathfinder", "mayor perk", e(Stat.MF, 20)),
             // Other: Tracking
             other("Enderman Slayer 9", "slayer reward", e(Stat.TRACK, 5)),
             other("Elusive Hunter", "Carnival perk", when("type:Elusive", Stat.TRACK, 2.5, 5)),
@@ -284,8 +293,12 @@ final class SourceTable {
             other(Sources.TEMPLE, "Benefactor Bonus", e(Stat.HF, 1))
     });
 
-    /** Perks with Magic Find on one kind of creature, which /stats does not show */
-    static final List<Source> MOB_PERKS = ALL.stream().filter(s -> s.name.equals("Denture Collector") || s.note.startsWith("Witches Stew")).toList();
+    /** Perks and accessories with Magic Find on one kind of creature, which /stats does not show. The shards are counted on their own */
+    static final List<Source> MOB_PERKS = ALL.stream().filter(s -> s.section != Source.SHARD && java.util.Arrays.stream(s.effects).anyMatch(SourceTable::onMob)).toList();
+
+    static boolean onMob(Effect effect) {
+        return effect.stat() == Stat.MF && (effect.only().startsWith("type:") || effect.only().startsWith("pool:"));
+    }
 
     static final List<Item> ITEMS = items(
             armor("Magma Lord", 4, 10, 2, e(Stat.SCC, 4.5)),
