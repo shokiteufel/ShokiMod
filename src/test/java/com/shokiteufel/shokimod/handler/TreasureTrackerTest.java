@@ -23,6 +23,7 @@ class TreasureTrackerTest {
     @Test
     void theLinesFromTheUsersLog() {
         assertEquals(new Catch(Tier.GOOD, "an Enchanted Lily Pad x2"), TreasureTracker.catchIn(" GOOD CATCH! You caught an Enchanted Lily Pad x2!"));
+        assertEquals(new Catch(Tier.GREAT, "a Busted Belt Buckle"), TreasureTracker.catchIn(" GREAT JUNK CATCH! You caught a Busted Belt Buckle!"));
         assertEquals(new Catch(Tier.GOOD, "an Enchanted Lily Pad"), TreasureTracker.catchIn(" GOOD CATCH! You caught an Enchanted Lily Pad! (2)"));
         assertEquals(new Catch(Tier.GREAT, "a Wet Book"), TreasureTracker.catchIn(" GREAT CATCH! You caught a Wet Book!"));
         assertEquals(Tier.OUTSTANDING, TreasureTracker.catchIn("OUTSTANDING CATCH! You caught 750,000 Coins!").tier());

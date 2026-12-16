@@ -55,8 +55,8 @@ public final class TreasureTracker {
     private static final int SAVE_EVERY_HOOKS = 10;
     private static final long VALUES_MILLIS = 5_000L;
 
-    /** " GOOD CATCH! You caught ..." - a character of Hypixel's own font may precede it; a name before it ("Party > X: GOOD CATCH!") makes it someone else's line */
-    private static final Pattern TIER = Pattern.compile("^(?:[^A-Za-z0-9_\\s]\\s*)*(GOOD|GREAT|OUTSTANDING) CATCH! You caught (.+?)!(?:\\s*\\(\\d+\\))?$");
+    /** " GOOD CATCH! You caught ..." - a character of Hypixel's own font may precede it; a name before it ("Party > X: GOOD CATCH!") makes it someone else's line. With the Junk Sinker it is a "GOOD JUNK CATCH" (name from the wiki) */
+    private static final Pattern TIER = Pattern.compile("^(?:[^A-Za-z0-9_\\s]\\s*)*(GOOD|GREAT|OUTSTANDING)(?: JUNK)? CATCH! You caught (.+?)!(?:\\s*\\(\\d+\\))?$");
     /** "25,000 Coins", "1 Coin" */
     private static final Pattern COINS = Pattern.compile("^([0-9][0-9,]*) Coins?$", Pattern.CASE_INSENSITIVE);
 

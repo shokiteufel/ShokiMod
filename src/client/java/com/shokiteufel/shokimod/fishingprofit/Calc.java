@@ -42,6 +42,14 @@ public final class Calc {
     /** A place to fish: the creature pools that count there, and creatures found nowhere else */
     public record Spot(String name, boolean lava, List<String> pools, List<String> extras, boolean fishingIsland, boolean foragingIsland) {
 
+        boolean tomb() {
+            return pools.contains("Tomb");
+        }
+
+        boolean junk() {
+            return pools.contains("Junk");
+        }
+
         boolean hollows() {
             return name.startsWith("Crystal Hollows");
         }
@@ -80,6 +88,17 @@ public final class Calc {
             new Spot("Moonglade Marsh (lava)", true, List.of("Moonglade Marsh"), List.of(), false, true),
             new Spot("Crystal Hollows: Magma Fields", true, List.of(), List.of("Lava Blaze", "Lava Pigman"), false, false),
             new Spot("Crystal Hollows: Precursor (lava)", true, List.of(), List.of("Flaming Worm"), false, false));
+
+    /** With the Junk Sinker on the rod junk takes the place of every treasure in the Backwater Bayou; only listed for treasure fishing, next to the Bayou without it */
+    public static final Spot JUNK = new Spot("Backwater Bayou (Junk Sinker)", false, List.of("Bayou", "Junk"), List.of(), true, false);
+    /** Part of Moonglade Marsh without sea creatures: 10 more Treasure Chance, and the only place for Flexbones */
+    public static final Spot TOMB = new Spot("Tomb Floodway (Flexbone)", false, List.of("Moonglade Marsh", "Tomb"), List.of(), false, true);
+    static final double JUNK_CHANCE = 10, TOMB_CHANCE = 10;
+    /** Part of the treasures in the Tomb Floodway that are Flexbones instead, and how many that are in a good, great and outstanding catch */
+    private static final double FLEXBONE_SHARE = 0.25;
+    /** The attributes for Wet Books and Shinyfish: one percent of all treasures each, whatever their quality (46 and 49 of 5,903 in the user's logs). Shinyfish never come as junk */
+    private static final double EXTRA_SHARE = 0.01;
+    private static final int[] FLEXBONES = {1, 3, 8};
 
     private static Spot water(String name, String pool, String... extras) {
         return new Spot(name, false, List.of(pool), List.of(extras), false, false);
@@ -330,10 +349,14 @@ public final class Calc {
 
     /** Chance in percent that a bait is not used up; every source adds up, 81 at most */
     public double baitSaved(Rig rig) {
+        return baitSaved(rig, s.stingySinker);
+    }
+
+    private double baitSaved(Rig rig, boolean stingySinker) {
         double saved = level("Fisherman");
         saved += BAIT_ACCESSORY_VALUE[Math.max(0, BAIT_ACCESSORIES.indexOf(s.baitAccessory))];
         saved += 5 * Math.clamp(Math.floor(s.caster), 0, 6);
-        if (s.stingySinker) saved += 10;
+        if (stingySinker) saved += 10;
         if (s.pufferfishMask) saved += 1;
         if (rig.pet.equals(DOLPHIN)) saved += 20;
         return Math.min(81, saved);
@@ -467,7 +490,7 @@ public final class Calc {
             row.drops.forEach((id, amount) -> row.coins += amount * price.applyAsDouble(id));
         }
         // A bait is used up by every catch; a double hook takes no second one
-        if (s.baitCost && !rig.bait.equals(NONE)) result.baitCost = s.hooks * (1 - baitSaved(rig) / 100) * cost.applyAsDouble(baitId(rig.bait));
+        if (s.baitCost && !rig.bait.equals(NONE)) result.baitCost = s.hooks * (1 - baitSaved(rig, s.stingySinker && !spot.junk()) / 100) * cost.applyAsDouble(baitId(rig.bait));
         return result;
     }
 
@@ -531,9 +554,10 @@ public final class Calc {
 
     // ------------------------------------------------------------------ treasure
 
-    /** Which treasure table a spot uses; none is known for the lava of Galatea */
+    /** Which treasure table a spot uses; the lava of Moonglade Marsh has the same one as its water (the user, 16.12.) */
     static String treasurePool(Spot spot) {
-        if (spot.lava) return spot.pools.contains("Crimson Isle") ? "Crimson Isle" : spot.foragingIsland ? "" : "Lava";
+        if (spot.junk()) return "Junk";
+        if (spot.lava) return spot.pools.contains("Crimson Isle") ? "Crimson Isle" : spot.foragingIsland ? "Moonglade Marsh" : "Lava";
         return switch (spot.pools.get(0)) {
             case "Hub" -> "Hub";
             case "Bayou" -> "Backwater Bayou";
@@ -552,7 +576,7 @@ public final class Calc {
 
     /** Chance in percent that a catch without a sea creature is a treasure */
     public double treasureChance(Spot spot, Rig rig) {
-        double chance = s.treasureChance + (spot.pools.contains("Bayou") ? s.bayouTreasure : 0);
+        double chance = s.treasureChance + (spot.pools.contains("Bayou") ? s.bayouTreasure : 0) + (spot.junk() ? JUNK_CHANCE : 0) + (spot.tomb() ? TOMB_CHANCE : 0);
         if (rig.bait.equals("Golden Bait")) chance += 5;
         if (rig.bait.equals("Treasure Bait")) chance += 2.5;
         if (rig.pet.equals(SEAL)) chance += 1;
@@ -566,6 +590,7 @@ public final class Calc {
         List<Treasure> table = data.treasure.get(treasurePool(spot));
         if (table == null) return;
         double treasures = s.hooks * treasureChance(spot, result.rig) / 100;
+        // Junk too: 17.8 and 1.8 percent of 13,000 junk catches in the user's logs were great and outstanding. Buckle Fisher and Boot Fisher do there what the two attributes do for treasure
         double more = 0.02 * Math.min(6, s.blessing) + (result.rig.bait.equals("Blessed Bait") ? 0.5 : 0) + (result.rig.pet.equals(HERMIT_CRAB) ? 0.1 : 0);
         addTreasure(result, spot, treasures, more);
         List<Treasure> plain = table.stream().filter(t -> t.quality.equals("normal")).toList();
@@ -586,22 +611,29 @@ public final class Calc {
         for (int q = 0; q < QUALITIES.length; q++) {
             String quality = QUALITIES[q];
             List<Treasure> pool = new ArrayList<>(table.stream().filter(t -> t.quality.equals(quality)).toList());
-            if (q == 0) {
-                // Star Bait, and one shard each for three places
-                pool.add(extra("Shinyfish Shard", 1));
+            if (q == 0 && !spot.junk()) {
+                // One shard each for three places
                 if (spot.hollows()) pool.add(extra("Silentdepth Shard", 0.5));
                 if (spot.dwarven()) pool.add(extra("Abyssal Lanternfish Shard", 0.5));
                 if (spot.pools.contains("Crimson Isle")) pool.add(extra("Inferno Koi Shard", 0.5));
             }
-            if (q == 1) pool.add(extra("Wet Book", 1));
             double catches = rolls * qualityShare[q];
             // The Treasure Dye takes the place of a catch of any quality
             result.add(data.extras.get("Treasure Dye"), "Treasure Dye", catches * QUALITY_DYE[q], false);
             catches *= 1 - QUALITY_DYE[q];
+            result.add(data.extras.get("Wet Book"), "Wet Book", catches * EXTRA_SHARE, false);
+            if (!spot.junk()) result.add(data.extras.get("Shinyfish Shard"), "Shinyfish Shard", catches * EXTRA_SHARE, false);
+            catches *= 1 - EXTRA_SHARE * (spot.junk() ? 1 : 2);
             if (q == 1 && spot.dwarven()) {
                 // Abandoned Quarry: every tenth great catch is a Speckled Teacup
                 result.add(data.extras.get("Speckled Teacup"), "Speckled Teacup", catches * 0.1, false);
                 catches *= 0.9;
+            }
+            if (spot.tomb()) {
+                // Flexible Fisher: 2.5 percent more of them per level
+                double flex = FLEXBONE_SHARE * (1 + 0.025 * level("Flexible Fisher"));
+                result.add(data.extras.get("Flexbone"), "Flexbone", catches * flex * FLEXBONES[q], false);
+                catches *= 1 - flex;
             }
             double sum = 0;
             for (Treasure t : pool) sum += treasureWeight(t);
@@ -668,9 +700,9 @@ public final class Calc {
     /** Every spot under the events switched on, best first */
     public List<SpotRow> compare() {
         List<SpotRow> list = new ArrayList<>();
-        for (Spot spot : SPOTS) {
-            // Nobody knows what treasure there is in the lava of Galatea
-            if (s.treasure && !data.treasure.containsKey(treasurePool(spot))) continue;
+        List<Spot> spots = new ArrayList<>(SPOTS);
+        if (s.treasure) spots.addAll(List.of(JUNK, TOMB));
+        for (Spot spot : spots) {
             Result worn = run(spot, s.treasure ? new Rig(TREASURE_HOOK, s.rig.bait, s.rig.pet) : s.rig), best = best(spot);
             list.add(new SpotRow(worn, best, missing(spot, worn, best)));
         }

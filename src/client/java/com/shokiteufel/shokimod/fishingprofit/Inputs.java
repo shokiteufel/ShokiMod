@@ -195,7 +195,10 @@ public final class Inputs {
         // The calculation adds the place and the pet itself
         Gear petOut = profile.worn("pet");
         String seen = petOut == null ? "" : plainPet(petOut.name);
-        stat(out, Input.TREASURE_CHANCE, profile.stat("Treasure Chance"), (profile.statsArea.contains("Bayou") ? bayou : 0)
+        Gear wornRod = profile.worn("rod");
+        boolean junkSinker = wornRod != null && wornRod.sinker.equals("Junk Sinker");
+        stat(out, Input.TREASURE_CHANCE, profile.stat("Treasure Chance"), (profile.statsArea.contains("Bayou") ? bayou + (junkSinker ? Calc.JUNK_CHANCE : 0) : 0)
+                + (profile.statsArea.contains("Tomb Floodway") ? Calc.TOMB_CHANCE : 0)
                 + (seen.equals("Seal") ? 1 : seen.equals("Reindeer") && profile.statsArea.contains("Jerry") ? 5 : 0));
 
         double beaconMf = profile.beacon("Magic Find"), beaconTracking = profile.beacon("Tracking");

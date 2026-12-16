@@ -51,7 +51,7 @@ class CalcTest {
         Map<String, Calc.SpotRow> rows = new HashMap<>();
         for (Calc.SpotRow row : calc(busy()).compare()) rows.put(row.worn().spot.name(), row);
         assertEquals(Calc.SPOTS.size(), rows.size());
-        check(rows.get("Jerry's Workshop"), 1642561226.737, 1091694540.180, 0.012123, 20240141609.628, "Epic Hook/Epic Bait/Drone (Contraband)"); // calculator
+        check(rows.get("Jerry's Workshop"), 1642561226.737, 1091694540.180, 0.012123, 20021907624.203, "Epic Hook/Epic Bait/Drone (Contraband)"); // calculator; the best gear has the Drone and counts Wet Books and Shinyfish differently since 2.16.10
         check(rows.get("Moonglade Marsh (water)"), 2599801102.540, 1367150988.820, 0.008438, 17378567575.536, "Rare Hook/Rare Bait/Drone (Contraband)"); // calculator
         check(rows.get("Hub"), 1245209976.537, 830584601.688, 0.008177, 2851365317.686, "Spooky Hook/Epic Bait/Bat (Mythic)"); // calculator
         assertEquals(20793600, rows.get("Hub").worn().baitCost, 0.01); // calculator
@@ -87,8 +87,35 @@ class CalcTest {
         double great = 0.122, outstanding = 0.0122;
         assertEquals(108 * ((1 - great - outstanding) * 1e-6 + great * 1e-5 + outstanding * 1e-4), result.dyes(), 1e-12);
         List<Calc.SpotRow> rows = calc.compare();
-        assertEquals(Calc.SPOTS.size() - 1, rows.size(), "nothing is known about the lava of Galatea");
+        assertEquals(Calc.SPOTS.size() + 2, rows.size(), "and the Junk Sinker and the Tomb Floodway");
+        assertTrue(rows.stream().allMatch(row -> row.worn().total() != 0));
         for (Calc.SpotRow row : rows) assertTrue(row.best().total() >= row.worn().total() - 1, row.worn().spot.name());
+    }
+
+    @Test
+    void theJunkSinkerTurnsTreasureIntoJunk() {
+        Calc.Settings s = busy();
+        s.treasure = true;
+        s.treasureChance = 4;
+        s.bayouTreasure = 6;
+        s.blessing = 6;
+        Calc.Result result = calc(s).run(Calc.JUNK, new Calc.Rig(Calc.TREASURE_HOOK, Calc.NONE, Calc.NONE));
+        // 1200 hooks with 20 percent: 240 pieces of junk and 960 Lily Pads
+        assertEquals(960, result.items.get("WATER_LILY").own, 1e-6);
+        assertEquals(240 * 0.99 * 0.8658, result.items.get("RUSTY_COIN").own, 0.001);
+        assertEquals(240 * 0.99 * 0.0122 * 25 / 30, result.items.get("OLD_LEATHER_BOOT").own, 0.001);
+        assertEquals(0, result.items.keySet().stream().filter(id -> id.equals("ENCHANTED_WATER_LILY")).count());
+        s.treasure = false;
+        assertTrue(calc(s).compare().stream().noneMatch(row -> row.worn().spot.junk()));
+    }
+
+    @Test
+    void flexbonesInTheTombFloodway() {
+        Calc.Settings s = busy();
+        s.treasureChance = 10;
+        Calc.Result result = calc(s).run(Calc.TOMB, new Calc.Rig(Calc.TREASURE_HOOK, Calc.NONE, Calc.NONE));
+        // 1200 hooks with 20 percent: 240 treasures, 25 percent of them Flexbones and a quarter more with the attribute
+        assertEquals(240 * 0.98 * 0.3125 * (0.879 + 0.11 * 3 + 0.011 * 8), result.items.get("FLEXBONE").own, 0.001);
     }
 
     @Test

@@ -243,7 +243,11 @@
   "BEZOS": 200,
   "DIGESTED_MUSHROOMS": 50,
   "KADA_LEAD": 50,
-  "MAGMAG": 50
+  "MAGMAG": 50,
+  "BUSTED_BELT_BUCKLE": 10000,
+  "MOBY_DUCK": 1000000,
+  "RUSTY_COIN": 1000,
+  "OLD_LEATHER_BOOT": 100000
  },
  "creatures": [
   {
@@ -6797,14 +6801,14 @@
     "id": "FIG_LOG",
     "count": 40.0,
     "quality": "normal",
-    "weight": 1.0
+    "weight": 100.0
    },
    {
     "item": "Mangrove Log",
     "id": "MANGROVE_LOG",
     "count": 40.0,
     "quality": "normal",
-    "weight": 1.0
+    "weight": 70.0
    }
   ],
   "Torrhus Canyon": [
@@ -7710,6 +7714,43 @@
     "quality": "normal",
     "weight": 1.69
    }
+  ],
+  "Junk": [
+   {
+    "item": "Old Leather Boot",
+    "id": "OLD_LEATHER_BOOT",
+    "count": 1.0,
+    "quality": "outstanding",
+    "weight": 25.0
+   },
+   {
+    "item": "Moby-Duck",
+    "id": "MOBY_DUCK",
+    "count": 1.0,
+    "quality": "outstanding",
+    "weight": 5.0
+   },
+   {
+    "item": "Busted Belt Buckle",
+    "id": "BUSTED_BELT_BUCKLE",
+    "count": 1.0,
+    "quality": "great",
+    "weight": 100.0
+   },
+   {
+    "item": "Rusty Coin",
+    "id": "RUSTY_COIN",
+    "count": 1.0,
+    "quality": "good",
+    "weight": 100.0
+   },
+   {
+    "item": "Lily Pad",
+    "id": "WATER_LILY",
+    "count": 1.0,
+    "quality": "normal",
+    "weight": 1.0
+   }
   ]
  },
  "extras": {
@@ -7719,6 +7760,7 @@
   "Abyssal Lanternfish Shard": "SHARD_ABYSSAL_LANTERN",
   "Wet Book": "WET_BOOK",
   "Speckled Teacup": "SPECKLED_TEACUP",
-  "Treasure Dye": "DYE_TREASURE"
+  "Treasure Dye": "DYE_TREASURE",
+  "Flexbone": "FLEXBONE"
  }
 }
