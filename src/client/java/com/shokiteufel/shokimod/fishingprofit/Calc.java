@@ -188,8 +188,20 @@ public final class Calc {
         }
     }
 
-    /** One spot with the gear worn now and with the best hook, bait and pet for it */
-    public record SpotRow(Result worn, Result best) {
+    /** One change on the way from the gear worn now to the best one, with what an hour brings before and after it */
+    public record Step(String part, String from, String to, Result before, Result after) {
+        public double coins() {
+            return after.total() - before.total();
+        }
+
+        /** The gain in dyes as a part of what it was, NaN if there were none before */
+        public double dyes() {
+            return before.dyes() > 0 ? after.dyes() / before.dyes() - 1 : Double.NaN;
+        }
+    }
+
+    /** One spot with the gear worn now and with the best hook, bait and pet for it. "Missing": what to change for that, the change that brings most first; all of them together are the whole difference */
+    public record SpotRow(Result worn, Result best, List<Step> missing) {
     }
 
     private final GameData data;
@@ -592,9 +604,34 @@ public final class Calc {
     /** Every spot under the events switched on, best first */
     public List<SpotRow> compare() {
         List<SpotRow> list = new ArrayList<>();
-        for (Spot spot : SPOTS) list.add(new SpotRow(run(spot, s.rig), best(spot)));
+        for (Spot spot : SPOTS) {
+            Result worn = run(spot, s.rig), best = best(spot);
+            list.add(new SpotRow(worn, best, missing(spot, worn, best)));
+        }
         list.sort(Comparator.comparingDouble((SpotRow row) -> s.forDyes ? row.best.dyes() : row.best.total()).reversed());
         return list;
+    }
+
+    private List<Step> missing(Spot spot, Result worn, Result best) {
+        List<Step> steps = new ArrayList<>();
+        // What is worn can be better than the search, which leaves some gear out
+        if (!better(best, worn)) return steps;
+        Result now = worn;
+        while (true) {
+            Step next = null;
+            Rig has = now.rig, goal = best.rig;
+            if (!has.hook.equals(goal.hook)) next = step(spot, "Hook", has.hook, goal.hook, now, new Rig(goal.hook, has.bait, has.pet), next);
+            if (!has.bait.equals(goal.bait)) next = step(spot, "Bait", has.bait, goal.bait, now, new Rig(has.hook, goal.bait, has.pet), next);
+            if (!has.pet.equals(goal.pet)) next = step(spot, "Pet", has.pet, goal.pet, now, new Rig(has.hook, has.bait, goal.pet), next);
+            if (next == null) return steps;
+            steps.add(next);
+            now = next.after;
+        }
+    }
+
+    private Step step(Spot spot, String part, String from, String to, Result now, Rig rig, Step other) {
+        Result after = run(spot, rig);
+        return other == null || better(after, other.after) ? new Step(part, from, to, now, after) : other;
     }
 
     // ------------------------------------------------------------------ names

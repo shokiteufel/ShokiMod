@@ -86,12 +86,10 @@ public final class SeaTrackerHud {
         return panel;
     }
 
-    private static final String RESET_LABEL = "§c[Reset]";
-
     /** "Sea Creatures Session [Reset]" - the name of the view underlined, followed by the reset button */
     private static String titleText(boolean session) {
-        return "Sea Creatures §n" + (session ? "Session" : "Total") + "§r  " + RESET_LABEL
-                + (session && SeaCreatureTracker.isPaused() ? " (paused)" : "");
+        return "Sea Creatures §n" + (session ? "Session" : "Total") + "§r  " + TitleButtons.RESET + pauseButton()
+                + TitleButtons.stopped(session && SeaCreatureTracker.isPaused());
     }
 
     /**
@@ -100,9 +98,21 @@ public final class SeaTrackerHud {
      * @param localX distance from the left edge of the text, in the dimensions of the box
      */
     public static boolean resetAt(net.minecraft.client.gui.Font font, double localX) {
-        String before = "Sea Creatures " + (SeaCreatureTracker.sessionView() ? "Session" : "Total") + "  ";
-        int start = font.width(before);
-        return localX >= start && localX < start + font.width(RESET_LABEL);
+        return TitleButtons.at(font, beforeReset(), TitleButtons.RESET, localX);
+    }
+
+    private static String beforeReset() {
+        return "Sea Creatures " + (SeaCreatureTracker.sessionView() ? "Session" : "Total") + TitleButtons.GAP;
+    }
+
+    /** Only the session has a clock */
+    private static String pauseButton() {
+        return TitleButtons.pause(SeaCreatureTracker.sessionView(), SeaCreatureTracker.pausedByHand());
+    }
+
+    /** Is a click in the heading on "[Pause]" (or "[Resume]")? */
+    public static boolean pauseAt(net.minecraft.client.gui.Font font, double localX) {
+        return TitleButtons.at(font, beforeReset() + TitleButtons.RESET, pauseButton(), localX);
     }
 
     private static void line(HudPanel panel, String name, int colour, Count count, Count total,

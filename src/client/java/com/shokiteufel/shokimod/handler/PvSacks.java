@@ -6,7 +6,10 @@ import com.shokiteufel.shokimod.util.ItemNames;
 import com.shokiteufel.shokimod.util.ItemValue;
 import com.shokiteufel.shokimod.util.SkyBlockItems;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -15,6 +18,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.Future;
 import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -39,7 +43,7 @@ public final class PvSacks {
     /** The mod's ID for the hint "/pv > Sacks for a full scan" */
     static final String MOD_ID = "skyblockpv";
     /** How often (in ticks) the open window is read */
-    private static final int SCAN_TICKS = 20;
+    private static final int SCAN_TICKS = 10;
     private static final Pattern DASHED = Pattern.compile("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
     private static final Pattern PLAIN = Pattern.compile("(?<![0-9a-fA-F])[0-9a-fA-F]{32}(?![0-9a-fA-F])");
 
@@ -177,11 +181,75 @@ public final class PvSacks {
 
     // ------------------------------------------------------------------ Tick
 
-    /** If the open window is the "Sacks" of SkyBlockPv, it is read every twenty ticks and, if it shows one's own profile and something has changed, passed to {@link SackOverview} */
+    /** The way there and back by key: when it began (0 = none is under way), and whether the window was open already */
+    private static long visitSince;
+    private static boolean visitOpened;
+    private static long visitClosedAt;
+    private static final long OPENS_MILLIS = 5_000L, CLOSED_MILLIS = 400L, LOADS_MILLIS = 30_000L;
+
+    /** Closes the Bazaar and opens /pv; {@link #tick} goes back to the Bazaar once the sacks are read (the user's request, 16.12.) */
+    static void visit(Minecraft client) {
+        if (client.player == null || client.getConnection() == null) return;
+        visitSince = System.currentTimeMillis();
+        visitOpened = false;
+        visitClosedAt = 0L;
+        ticks = 0;
+        client.player.closeContainer();
+        client.getConnection().sendCommand("pv");
+    }
+
+    private static void tell(Minecraft client, String text) {
+        client.player.sendSystemMessage(Component.literal("[ShokiMod] ").withStyle(ChatFormatting.DARK_AQUA).append(Component.literal(text).withStyle(ChatFormatting.GRAY)));
+    }
+
+    /** Is the visit over without a result? The player closed the window, went on to another one, or it never came */
+    private static void watchVisit(Minecraft client, boolean viewer, boolean nothingOpen) {
+        long now = System.currentTimeMillis();
+        if (viewer) {
+            visitOpened = true;
+            visitClosedAt = 0L;
+            if (now - visitSince < LOADS_MILLIS) return;
+            tell(client, "/pv has not loaded your profile yet. It is read once it has, as long as the window stays open.");
+        } else if (nothingOpen && !visitOpened) {
+            if (now - visitSince < OPENS_MILLIS) return;
+            tell(client, "/pv did not open.");
+        } else if (nothingOpen) {
+            if (visitClosedAt == 0L) visitClosedAt = now;
+            if (now - visitClosedAt < CLOSED_MILLIS) return;
+        }
+        visitSince = 0L;
+    }
+
+    /**
+     * The sacks out of any window of SkyBlockPv, not only "Sacks": {@code getProfile().getInventory().getSacks()}, the same amounts {@link #read} gets. Null as long as the profile is
+     * loading or the window has none; without amounts the player does not share the inventory.
+     */
+    static Scan readAny(Object window, UUID self) {
+        Object profile = callOrNull(window, "getProfile");
+        if (profile == null || Boolean.TRUE.equals(callOrNull(profile, "isEmpty"))) return null;
+        // Asking for a part that is not there yet would make the game wait for it
+        if (!(callOrNull(profile, "getDataFuture") instanceof Future<?> loading) || !loading.isDone()) return null;
+        Object user = callOrNull(profile, "getUserId"), id = callOrNull(profile, "getId");
+        Map<String, Long> counts = new LinkedHashMap<>();
+        Object inventory = callOrNull(profile, "getInventory");
+        if (inventory != null && callOrNull(inventory, "getSacks") instanceof Map<?, ?> sacks) {
+            for (Map.Entry<?, ?> e : sacks.entrySet()) {
+                if (e.getKey() instanceof String item && e.getValue() instanceof Number n && n.longValue() > 0) counts.merge(item, n.longValue(), Long::sum);
+            }
+        }
+        return new Scan(id == null ? null : uuidIn(String.valueOf(id)), self.equals(user), counts);
+    }
+
+    /** If a window of SkyBlockPv is open, it is read every ten ticks and, if it shows one's own profile and something has changed, passed to {@link SackOverview} */
     public static void tick(Minecraft client) {
-        if (client.player == null || !FeatureGate.sackOverview()) return;
-        Object screen = client.gui.screen();
-        if (!isSacksScreen(screen)) {
+        if (client.player == null || !FeatureGate.sackOverview()) {
+            visitSince = 0L;
+            return;
+        }
+        Screen screen = client.gui.screen();
+        boolean viewer = PvProfile.isWindow(screen);
+        if (visitSince > 0L) watchVisit(client, viewer, screen == null);
+        if (!viewer) {
             ticks = 0;
             return;
         }
@@ -190,10 +258,18 @@ public final class PvSacks {
             return;
         }
         ticks = SCAN_TICKS;
-        Scan scan = read(screen, client.player.getUUID());
-        if (scan == null || scan.counts().isEmpty() || !scan.own()) return;
+        Scan scan = isSacksScreen(screen) ? read(screen, client.player.getUUID()) : readAny(screen, client.player.getUUID());
+        if (scan == null || !scan.own()) return;
+        boolean visit = visitSince > 0L;
+        if (scan.counts().isEmpty()) {
+            if (visit) {
+                tell(client, "/pv shows no sacks. The inventory may be switched off in your API settings.");
+                backToBazaar(client);
+            }
+            return;
+        }
         int hash = scan.counts().hashCode();
-        if (hash == lastHash && SackOverview.scanAgeMillis(System.currentTimeMillis()) >= 0) return;
+        if (!visit && hash == lastHash && SackOverview.scanAgeMillis(System.currentTimeMillis()) >= 0) return;
         lastHash = hash;
         List<SackOverview.Entry> entries = entriesOf(scan.counts(), id -> {
             try {
@@ -209,5 +285,12 @@ public final class PvSacks {
             }
         }, SkyBlockItems::priceCandidates);
         SackOverview.importScan(scan.profileKey(), entries, System.currentTimeMillis());
+        if (visit) backToBazaar(client);
+    }
+
+    private static void backToBazaar(Minecraft client) {
+        visitSince = 0L;
+        client.setScreenAndShow(null);
+        if (client.getConnection() != null) client.getConnection().sendCommand("bz");
     }
 }

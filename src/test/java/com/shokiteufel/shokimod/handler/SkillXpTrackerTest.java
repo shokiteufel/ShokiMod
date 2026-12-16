@@ -44,6 +44,24 @@ class SkillXpTrackerTest {
     }
 
     @Test
+    void aPauseByHandCountsNeitherExperienceNorTime() {
+        SkillXpTracker.onActionBar("+10 Mining (1,010/4,100)", 1_000L);
+        SkillXpTracker.onActionBar("+10 Mining (1,020/4,100)", 11_000L);
+        SkillXpTracker.togglePause(13_000L);
+        SkillXpTracker.onActionBar("+10 Mining (1,030/4,100)", 14_000L);
+        Row row = SkillXpTracker.rows(20_000L).get(0);
+        assertEquals(20.0, row.xp(), 0.0001);
+        assertEquals(12_000L, row.activeMs());
+        SkillXpTracker.togglePause(21_000L);
+        SkillXpTracker.onActionBar("+10 Mining (1,030/4,100)", 21_500L);
+        assertEquals(20.0, SkillXpTracker.rows(21_500L).get(0).xp(), 0.0001, "the bar from the pause is still shown");
+        SkillXpTracker.onActionBar("+10 Mining (1,040/4,100)", 22_000L);
+        row = SkillXpTracker.rows(25_000L).get(0);
+        assertEquals(30.0, row.xp(), 0.0001);
+        assertEquals(15_000L, row.activeMs());
+    }
+
+    @Test
     void barsWithoutAGainAreIgnored() {
         assertNull(SkillXpTracker.parse("6,395/4,622     273     623/623 600     117/117     "));
         assertNull(SkillXpTracker.parse("+1,394 Bits from Cookie Buff!"));

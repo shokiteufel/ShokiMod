@@ -345,7 +345,7 @@ public final class NearbyOverlay {
                 && !behindOverlay(Minecraft.getInstance().gui.screen());
         if (!own) return anyClickable(false, hunting, false, false, false, false, visitors, false, false);
         return anyClickable(true, hunting, shown(), SafariHud.Panel.PROFIT.visible(), SafariHud.Panel.SEATRACKER.visible(),
-                SafariHud.Panel.SKILL_XP.visible(), visitors, SafariHud.Panel.GARDEN_PLOTS.visible(), SafariHud.Panel.PARTY_LIST.visible());
+                SafariHud.Panel.SKILL_XP.visible() || SafariHud.Panel.TREASURE.visible(), visitors, SafariHud.Panel.GARDEN_PLOTS.visible(), SafariHud.Panel.PARTY_LIST.visible());
     }
 
     /**
@@ -354,10 +354,10 @@ public final class NearbyOverlay {
      * windows; {@code partyList}: the party panel, only in your own inventory). The shopping list stands where you wait for its items (at the visitor, in the Bazaar), and its click only swallows if it lies on a
      * line with a visitor or item; that of Recipe cost only if it lies on the button in the heading.
      */
-    static boolean anyClickable(boolean ownInventory, boolean hunting, boolean nearby, boolean profit, boolean seaTracker, boolean skillXp,
+    static boolean anyClickable(boolean ownInventory, boolean hunting, boolean nearby, boolean profit, boolean seaTracker, boolean skillXpOrTreasure,
                                 boolean visitorList, boolean gardenPlots, boolean partyList) {
         if (!ownInventory) return hunting || visitorList;
-        return hunting || nearby || profit || seaTracker || skillXp || visitorList || gardenPlots || partyList;
+        return hunting || nearby || profit || seaTracker || skillXpOrTreasure || visitorList || gardenPlots || partyList;
     }
 
     /** Is the pointer on a line? Then act and swallow the click (every mouse button, except for the party panel: there the button decides) */
@@ -416,6 +416,11 @@ public final class NearbyOverlay {
                     com.shokiteufel.shokimod.handler.ProfitTracker.askReset();
                     return true;
                 }
+                if (ProfitHud.pauseAt(Minecraft.getInstance().font, titleX)) {
+                    com.shokiteufel.shokimod.handler.ProfitTracker.togglePause();
+                    SafariHud.invalidate(panel);
+                    return true;
+                }
                 com.shokiteufel.shokimod.handler.ProfitTracker.cycleView();
                 SafariHud.invalidate(panel);
                 return true;
@@ -438,7 +443,7 @@ public final class NearbyOverlay {
                     // Steps of ten with Shift: clicking away thirty pieces one by one
                     // would no longer be a touch-up
                     int step = shiftDown() ? 10 : 1;
-                    com.shokiteufel.shokimod.handler.ProfitTracker.adjust(itemId, direction * step);
+                    com.shokiteufel.shokimod.handler.ProfitTracker.adjustByHand(itemId, direction * step);
                     SafariHud.invalidate(panel);
                     return true;
                 }
@@ -457,6 +462,11 @@ public final class NearbyOverlay {
                     com.shokiteufel.shokimod.handler.SeaCreatureTracker.askReset();
                     return true;
                 }
+                if (SeaTrackerHud.pauseAt(Minecraft.getInstance().font, localX)) {
+                    com.shokiteufel.shokimod.handler.SeaCreatureTracker.togglePause();
+                    SafariHud.invalidate(panel);
+                    return true;
+                }
                 com.shokiteufel.shokimod.handler.SeaCreatureTracker.toggleView();
                 SafariHud.invalidate(panel);
                 return true;
@@ -472,6 +482,23 @@ public final class NearbyOverlay {
             double titleX = (mouseX - SafariHud.originX(panel)) / SafariHud.scaleNow(panel, panel.scale()) - HudPanel.padding();
             if (row == 0 && SkillXpHud.resetAt(Minecraft.getInstance().font, titleX)) {
                 com.shokiteufel.shokimod.handler.SkillXpTracker.askReset();
+                SafariHud.invalidate(panel);
+                return true;
+            }
+            if (row == 0 && SkillXpHud.pauseAt(Minecraft.getInstance().font, titleX)) {
+                com.shokiteufel.shokimod.handler.SkillXpTracker.togglePause();
+                SafariHud.invalidate(panel);
+                return true;
+            }
+        }
+
+        if (SafariHud.Panel.TREASURE.visible()) {
+            SafariHud.Panel panel = SafariHud.Panel.TREASURE;
+            float scale = SafariHud.scaleNow(panel, panel.scale());
+            int row = panel.build().rowAt(Minecraft.getInstance().font, SafariHud.originX(panel), SafariHud.originY(panel), scale, mouseX, mouseY);
+            double titleX = (mouseX - SafariHud.originX(panel)) / scale - HudPanel.padding();
+            if (row == 0 && TreasureHud.resetAt(Minecraft.getInstance().font, titleX)) {
+                com.shokiteufel.shokimod.handler.TreasureTracker.askReset();
                 SafariHud.invalidate(panel);
                 return true;
             }

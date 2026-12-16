@@ -229,7 +229,6 @@ public final class ProfitHud {
         return panel;
     }
 
-    private static final String RESET_LABEL = "§c[Reset]";
     private static final String ADD_LABEL = "§a[Add]";
     private static final String CANCEL_LABEL = "§e[Cancel]";
     private static final String HINT = "§eClick an item in your inventory  §7Shift: one piece";
@@ -242,8 +241,8 @@ public final class ProfitHud {
      */
     private static String titleText() {
         boolean session = ProfitTracker.view() == ModConfig.ProfitView.SESSION;
-        return "Profit Tracker §n" + ProfitTracker.view() + "§r" + addButton() + (session ? "  " + RESET_LABEL : "")
-                + (ProfitTracker.isPaused() ? " (paused)" : "");
+        return "Profit Tracker §n" + ProfitTracker.view() + "§r" + addButton() + (session ? TitleButtons.GAP + TitleButtons.RESET + pauseButton() : "")
+                + TitleButtons.stopped(ProfitTracker.isPaused());
     }
 
     /**
@@ -271,8 +270,18 @@ public final class ProfitHud {
     public static boolean resetAt(Font font, double localX) {
         if (ProfitTracker.view() != ModConfig.ProfitView.SESSION) return false;
         // Everything that stands before the button: the heading, and with an open inventory "[Add]" with its spacing
-        int start = font.width("Profit Tracker " + ProfitTracker.view() + addButton() + "  ");
-        return localX >= start && localX < start + font.width(RESET_LABEL);
+        return TitleButtons.at(font, "Profit Tracker " + ProfitTracker.view() + addButton() + TitleButtons.GAP, TitleButtons.RESET, localX);
+    }
+
+    /** Only the session can be paused, and only while the box shows a time or a profit per hour */
+    private static String pauseButton() {
+        return TitleButtons.pause(ProfitTracker.clockRuns(), ProfitTracker.pausedByHand());
+    }
+
+    /** Is a click in the heading on "[Pause]" (or "[Resume]")? */
+    public static boolean pauseAt(Font font, double localX) {
+        if (ProfitTracker.view() != ModConfig.ProfitView.SESSION) return false;
+        return TitleButtons.at(font, "Profit Tracker " + ProfitTracker.view() + addButton() + TitleButtons.GAP + TitleButtons.RESET, pauseButton(), localX);
     }
 
     /** The three buttons only stand where you can actually press them */

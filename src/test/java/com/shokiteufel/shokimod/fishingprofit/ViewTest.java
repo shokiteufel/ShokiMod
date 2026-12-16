@@ -144,7 +144,7 @@ class ViewTest {
         assertTrue(state.inputs.on(Input.SHARK));
         click("MEGALODON;4", 0);
         assertFalse(state.inputs.on(Input.SHARK));
-        click("DYE_CARMINE", 0);
+        click("DYE_AQUAMARINE", 0);
         assertTrue(state.inputs.on(Input.FOR_DYES));
         click("minecraft:gold_ingot", 0);
         assertFalse(state.inputs.on(Input.FOR_DYES));
@@ -154,6 +154,28 @@ class ViewTest {
 
     private double total() {
         return state.outcome().rows().stream().mapToDouble(row -> row.worn().total()).sum();
+    }
+
+    @Test
+    void whatIsMissingForTheBestGear() {
+        for (boolean forDyes : new boolean[] {false, true}) {
+            saved.own.put("FOR_DYES", String.valueOf(forDyes));
+            state.changed();
+            state.refresh(1_000_100);
+            int changes = 0;
+            for (Calc.SpotRow row : state.outcome().rows()) {
+                if (row.missing().isEmpty()) continue;
+                changes += row.missing().size();
+                Calc.Step last = row.missing().get(row.missing().size() - 1);
+                assertEquals(row.worn(), row.missing().get(0).before());
+                assertEquals(row.best().rig, last.after().rig, "all changes together are the best gear");
+                assertEquals(row.best().total() - row.worn().total(), row.missing().stream().mapToDouble(Calc.Step::coins).sum(), 1e-3);
+            }
+            assertTrue(changes > 0);
+            List<Word> words = look(680, 440).words;
+            assertTrue(words.stream().anyMatch(w -> w.text.equals("->")));
+            assertTrue(words.stream().anyMatch(w -> w.text.startsWith("What you are missing")));
+        }
     }
 
     @Test

@@ -19,7 +19,14 @@ public final class TreasureHud {
 
     private static final int LABEL = HudColours.GRAY;
 
+    private static final String TITLE = "Treasure  ";
+
     private TreasureHud() {
+    }
+
+    /** Is a click in the heading on the reset button? As with the other trackers, in your own inventory */
+    public static boolean resetAt(net.minecraft.client.gui.Font font, double localX) {
+        return TitleButtons.at(font, TITLE, TitleButtons.RESET, localX);
     }
 
     private static boolean editorOpen() {
@@ -54,7 +61,7 @@ public final class TreasureHud {
     /** Pure: the panel from the counts. {@code colours}: the colours of the Good, Great and Outstanding line; {@code loot} sorted, most valuable first */
     static HudPanel build(long hooks, int good, int great, int outstanding, long coins, int[] colours, List<Loot> loot, int maxRows) {
         HudPanel panel = new HudPanel();
-        panel.title("Treasure", HudColours.AQUA);
+        panel.title(TITLE + TitleButtons.RESET, HudColours.AQUA);
         panel.pair("Hooks:", Long.toString(hooks), LABEL, HudColours.WHITE);
         panel.pair("Treasures:", withShare(good + great + outstanding, hooks), LABEL, HudColours.WHITE);
         panel.pair("Good Catch:", Integer.toString(good), colours[0], HudColours.WHITE);

@@ -68,6 +68,10 @@ public final class ProfitTracker {
     /** Time since the last find that is not yet confirmed - is dropped on pause */
     private static long unconfirmedMillis = 0L;
     private static boolean paused = true;
+    /** The part of {@link #unconfirmedMillis} that went into the session; less after a pause by hand */
+    private static long sessionUnconfirmedMillis = 0L;
+    /** [Pause] in the heading: the session counts neither time nor finds until [Resume]. Day and total go on. Not saved: a forgotten pause ends with the game */
+    private static boolean handPaused = false;
     private static boolean dirty = false;
     private static long lastSaveMillis = 0L;
     /** Was one in the dungeon or in Kuudra on the last tick? For the moment in which one leaves */
@@ -106,7 +110,7 @@ public final class ProfitTracker {
             // every second - line by line the log would be unreadable after an
             // hour, and it says no more than "this here was recognized"
             boolean first = !cfg().counts.containsKey(itemId);
-            cfg().counts.merge(itemId, amount, Integer::sum);
+            if (!pausedByHand()) cfg().counts.merge(itemId, amount, Integer::sum);
             cfg().dayCounts.merge(itemId, amount, Integer::sum);
             cfg().totalCounts.merge(itemId, amount, Integer::sum);
             // The day remembers what the find is worth at the current price - that stays in the log. Without a price nothing is added;
@@ -156,18 +160,48 @@ public final class ProfitTracker {
     private static final long DAY_PAUSE_MILLIS = 30_000L;
     private static boolean dayPaused = true;
 
+    /** The waiting time since the last find is taken back out of the clocks */
+    private static void dropUnconfirmed() {
+        cfg().uptimeMillis = Math.max(0L, cfg().uptimeMillis - sessionUnconfirmedMillis);
+        cfg().totalUptimeMillis = Math.max(0L, cfg().totalUptimeMillis - unconfirmedMillis);
+        confirm();
+    }
+
+    private static void confirm() {
+        unconfirmedMillis = 0L;
+        sessionUnconfirmedMillis = 0L;
+    }
+
+    /** Has the user stopped the session with [Pause]? Without a clock there is no button to end it, so it does not count then */
+    public static boolean pausedByHand() {
+        return handPaused && clockRuns();
+    }
+
+    /** [Pause] or [Resume] in the heading of the box */
+    public static void togglePause() {
+        handPaused = !pausedByHand();
+        // What has run up to the click stays: the user was there until then
+        sessionUnconfirmedMillis = 0L;
+        if (!handPaused) {
+            // The clock goes on at once and not only with the next find; if none comes, the waiting time is taken out again as always
+            lastActivityMillis = System.currentTimeMillis();
+            if (paused) confirm();
+        }
+        dirty = true;
+        ShokiMod.LOGGER.info("[Profit] session {} by hand", handPaused ? "paused" : "resumed");
+    }
+
     /**
      * Area change: the clock stops and only starts again at the next find.
      * The waiting time since the last find is not counted.
      */
     public static void pauseNow() {
         if (!paused) {
-            cfg().uptimeMillis = Math.max(0L, cfg().uptimeMillis - unconfirmedMillis);
-            cfg().totalUptimeMillis = Math.max(0L, cfg().totalUptimeMillis - unconfirmedMillis);
+            dropUnconfirmed();
             paused = true;
             dirty = true;
         }
-        unconfirmedMillis = 0L;
+        confirm();
         lastActivityMillis = 0L;
     }
 
@@ -201,12 +235,12 @@ public final class ProfitTracker {
         // Start of a streak: the time the sack message reaches back belongs to the clock (see startGutschrift)
         long gutschrift = startGutschrift(paused, clockRuns(), fensterMillis, lastFindMillis > 0L ? now - lastFindMillis : 0L);
         if (gutschrift > 0L) {
-            cfg().uptimeMillis += gutschrift;
+            if (!pausedByHand()) cfg().uptimeMillis += gutschrift;
             cfg().totalUptimeMillis += gutschrift;
         }
         lastFindMillis = now;
         lastActivityMillis = now;
-        unconfirmedMillis = 0L;
+        confirm();
         paused = false;
         dayPaused = false;
     }
@@ -239,7 +273,7 @@ public final class ProfitTracker {
             lastActivityMillis = now;
             if (clockRuns()) {
                 if (paused) startInstanceRun(now);
-                unconfirmedMillis = 0L;
+                confirm();
             }
             if (!wasInstance) ShokiMod.LOGGER.info("[Profit] in a dungeon or Kuudra - the clock runs until you leave");
         } else if (wasInstance) {
@@ -257,20 +291,21 @@ public final class ProfitTracker {
 
         // Without stopping there is also nothing to calculate back - otherwise a later
         // switch to "with pause" would subtract the whole run-through time again
-        if (neverPause) unconfirmedMillis = 0L;
+        if (neverPause) confirm();
 
         if (active) {
             if (delta > 0 && delta < 5_000L) {
-                cfg().uptimeMillis += delta;
+                if (!pausedByHand()) {
+                    cfg().uptimeMillis += delta;
+                    sessionUnconfirmedMillis += delta;
+                }
                 cfg().totalUptimeMillis += delta;
                 unconfirmedMillis += delta;
             }
             paused = false;
         } else if (!paused) {
             // The waiting time since the last find is not counted
-            cfg().uptimeMillis = Math.max(0L, cfg().uptimeMillis - unconfirmedMillis);
-            cfg().totalUptimeMillis = Math.max(0L, cfg().totalUptimeMillis - unconfirmedMillis);
-            unconfirmedMillis = 0L;
+            dropUnconfirmed();
             paused = true;
             dirty = true;
         }
@@ -482,10 +517,20 @@ public final class ProfitTracker {
         return frozenCoins(counts, Map.of());
     }
 
+    /** A change the mod found out about itself (used bait, paid keys, chests). During a pause by hand the session leaves it out */
     public static void adjust(String itemId, int delta) {
+        adjust(itemId, delta, !pausedByHand());
+    }
+
+    /** A correction by the user: in all three periods, also during a pause */
+    public static void adjustByHand(String itemId, int delta) {
+        adjust(itemId, delta, true);
+    }
+
+    private static void adjust(String itemId, int delta, boolean session) {
         if (itemId == null || delta == 0) return;
 
-        int updated = adjustQuiet(itemId, delta);
+        int updated = adjustQuiet(itemId, delta, session);
         invalidateRows();
         ModConfig.INSTANCE.saveNow();
         ShokiMod.LOGGER.info("[Profit] {} {} by hand -> {}", delta > 0 ? "+" + delta : delta,
@@ -500,9 +545,10 @@ public final class ProfitTracker {
      *
      * @return the new count of the currently displayed period (can be below zero where the item must not be negative)
      */
-    private static int adjustQuiet(String itemId, int delta) {
+    private static int adjustQuiet(String itemId, int delta, boolean session) {
         int updated = 0;
         for (Map<String, Integer> zaehler : List.of(cfg().counts, cfg().dayCounts, cfg().totalCounts)) {
+            if (!session && zaehler == cfg().counts) continue;
             Integer vorher = zaehler.get(itemId);
             int neu = (vorher == null ? 0 : vorher) + delta;
             if (zaehler == activeCounts()) updated = neu;
@@ -532,7 +578,7 @@ public final class ProfitTracker {
         if (abzug == null || abzug.isEmpty() || !enabled()) return;
         for (Map.Entry<String, Integer> e : abzug.entrySet()) {
             if (e.getKey() == null || e.getValue() == null || e.getValue() <= 0) continue;
-            adjustQuiet(e.getKey(), -e.getValue());
+            adjustQuiet(e.getKey(), -e.getValue(), !pausedByHand());
         }
         invalidateRows();
         dirty = true;
@@ -1300,7 +1346,7 @@ public final class ProfitTracker {
      * to count. Otherwise "(paused)" would stand above a box that shows no time.
      */
     public static boolean isPaused() {
-        return clockRuns() && paused;
+        return clockRuns() && (paused || handPaused && view() == ModConfig.ProfitView.SESSION);
     }
 
     public static long uptimeMillis() {
@@ -1875,7 +1921,7 @@ public final class ProfitTracker {
             return;
         }
 
-        adjust(itemId, delta);
+        adjustByHand(itemId, delta);
         say(Component.literal(nameOf(itemId)).withStyle(ChatFormatting.WHITE)
                 .append(Component.literal(": " + vorher + " -> " + Math.max(0, vorher + delta)
                         + " in " + view() + ", and the same step in the other two.")
@@ -1922,7 +1968,7 @@ public final class ProfitTracker {
         int offen = amount;
         int direkt = Math.min(offen, countOf(itemId));
         if (direkt > 0) {
-            adjust(itemId, -direkt);
+            adjustByHand(itemId, -direkt);
             offen -= direkt;
         }
         for (String quelle : feeding(itemId)) {
@@ -1932,7 +1978,7 @@ public final class ProfitTracker {
             long gebraucht = Math.min(countOf(quelle), (long) offen * jeStueck);
             long ganze = gebraucht / jeStueck;
             if (ganze <= 0) continue;
-            adjust(quelle, (int) -(ganze * jeStueck));
+            adjustByHand(quelle, (int) -(ganze * jeStueck));
             offen -= (int) ganze;
         }
         return amount - offen;
@@ -2043,7 +2089,7 @@ public final class ProfitTracker {
             case SESSION -> clearSession();
         }
         lastActivityMillis = 0L;
-        unconfirmedMillis = 0L;
+        confirm();
         paused = true;
         dirty = false;
         invalidateRows();
@@ -2067,6 +2113,7 @@ public final class ProfitTracker {
         cfg().counts.clear();
         cfg().uptimeMillis = 0L;
         cfg().startedAt = 0L;
+        handPaused = false;
     }
 
     /**
@@ -2078,7 +2125,7 @@ public final class ProfitTracker {
         clearDay();
         clearTotal();
         lastActivityMillis = 0L;
-        unconfirmedMillis = 0L;
+        confirm();
         paused = true;
         dirty = false;
         invalidateRows();

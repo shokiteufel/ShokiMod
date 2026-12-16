@@ -161,7 +161,7 @@ public final class View extends Surface {
                 "How many others share their loot with you", "Click: one more, right-click: one less"), () -> mates((mates + 1) % 6), () -> mates((mates + 5) % 6));
         x = divider(x, y1);
         x = option("minecraft:gold_ingot", "Best for coins", "The best hook, bait and pet are picked for coins", Input.FOR_DYES, "false", !state.inputs.on(Input.FOR_DYES), x, y1);
-        x = option("DYE_CARMINE", "Best for dyes", "The best hook, bait and pet are picked for dyes", Input.FOR_DYES, "true", state.inputs.on(Input.FOR_DYES), x, y1);
+        x = option("DYE_AQUAMARINE", "Best for dyes", "The best hook, bait and pet are picked for dyes", Input.FOR_DYES, "true", state.inputs.on(Input.FOR_DYES), x, y1);
         x = divider(x, y1);
         String sell = state.inputs.text(Input.SELL);
         x = option("minecraft:filled_map", PriceList.MODES.get(0), "Calculate with sell orders on the Bazaar", Input.SELL, PriceList.MODES.get(0), sell.equals(PriceList.MODES.get(0)), x, y1);
@@ -300,7 +300,7 @@ public final class View extends Surface {
         if (!mine.isEmpty()) c.text("Your dyes", dyes, y1 + 4, MUTED);
         if (forDyes) c.text("Best dyes", best, y1 + 4, MUTED);
         else right("Best/h", best + number - 6, y1 + 4, MUTED);
-        left("with hook / bait / pet", gear, y1 + 4, x2 - gear - 4, MUTED);
+        left("What you are missing for it", gear, y1 + 4, x2 - gear - 4, MUTED);
         int y = begin("spots", x1, y1 + 15, x2, y2);
         int index = 0;
         String picked = picked(outcome).worn().spot.name();
@@ -313,13 +313,15 @@ public final class View extends Surface {
                 dyes(all.yours.get(index), mine, dyes, y + 2);
                 if (forDyes) dyes(all.best.get(index), theirs, best, y + 2);
                 else right(coins(row.best().total()), best + number - 6, y + 2, GOOD);
-                left(rig(row.best().rig), gear, y + 2, x2 - gear - 4, MUTED);
+                left(missing(row), gear, y + 2, x2 - gear - 4, row.missing().isEmpty() ? GOOD : WARN);
                 if (hover(x1, y, x2, y + ROW)) {
                     List<String> lines = new ArrayList<>(List.of(spot.name(), "Your gear: " + coins(row.worn().total()) + "/h"));
                     for (DyeText dye : all.yours.get(index)) lines.add("  " + dye.text);
                     lines.add("Best gear: " + coins(row.best().total()) + "/h");
                     for (DyeText dye : all.best.get(index)) lines.add("  " + dye.text);
-                    lines.add(row.best().rig.hook() + " / " + row.best().rig.bait() + " / " + row.best().rig.pet());
+                    if (row.missing().isEmpty()) lines.add("You already have the best hook, bait and pet");
+                    else lines.add("What you are missing:");
+                    for (Calc.Step step : row.missing()) lines.add("  " + step.part() + ": " + step.from() + " -> " + step.to() + "  " + gain(step, forDyes));
                     lines.add("Click for what it is made of");
                     tip(x1, y, x2, y + ROW, lines);
                 }
@@ -335,12 +337,43 @@ public final class View extends Surface {
         end("spots", y);
     }
 
-    private static String rig(Calc.Rig rig) {
+    /** Only what has to change, the most important thing first */
+    private static String missing(Calc.SpotRow row) {
+        if (row.missing().isEmpty()) return "nothing, you have the best";
         List<String> parts = new ArrayList<>();
-        for (String part : List.of(rig.hook(), rig.bait(), rig.pet())) {
-            if (!part.equals(Calc.NONE)) parts.add(part.replace(" Hook", "").replaceAll(" \\(.*", ""));
+        for (Calc.Step step : row.missing()) parts.add(step.to().equals(Calc.NONE) ? "no " + step.part().toLowerCase(Locale.ROOT) : step.to().replaceAll(" \\(.*", ""));
+        return String.join(" + ", parts);
+    }
+
+    /** What a change brings per hour: coins, and before that the dyes if it is about them */
+    private static String gain(Calc.Step step, boolean forDyes) {
+        String coins = (step.coins() >= 0 ? "+" : "") + coins(step.coins()) + "/h";
+        if (!forDyes) return coins;
+        return (Double.isNaN(step.dyes()) ? "new dyes" : String.format(Locale.ROOT, "%+.0f%% dyes", step.dyes() * 100)) + ", " + coins;
+    }
+
+    /** The way from your gear to the best one: one line per change. @return where the rest of the page goes on */
+    private int missing(Calc.SpotRow row, boolean forDyes, int x1, int y, int x2) {
+        panel(x1, y, x2, y + Math.max(1, row.missing().size()) * ROW + 2);
+        y++;
+        if (row.missing().isEmpty()) {
+            c.text("You already have the best hook, bait and pet for this spot", x1 + 4, y + 2, GOOD);
+            return y + ROW + 4;
         }
-        return parts.isEmpty() ? "nothing special" : String.join(" / ", parts);
+        int from = x1 + 4 + c.width("Hook") + 12, widest = 0;
+        for (Calc.Step step : row.missing()) widest = Math.max(widest, c.width(step.from()));
+        int to = from + widest + 8, arrow = c.width("->") + 8;
+        for (Calc.Step step : row.missing()) {
+            String gain = gain(step, forDyes);
+            c.text(step.part(), x1 + 4, y + 2, MUTED);
+            c.text(step.from(), from, y + 2, TEXT);
+            c.text("->", to, y + 2, MUTED);
+            left(step.to(), to + arrow, y + 2, x2 - to - arrow - c.width(gain) - 14, GOOD);
+            right(gain, x2 - 6, y + 2, GOLD);
+            tip(x1, y, x2, y + ROW, List.of(step.part() + ": " + step.from() + " -> " + step.to(), gain, "Counted from the top: each line includes the changes above it"));
+            y += ROW;
+        }
+        return y + 4;
     }
 
     private Calc.SpotRow picked(FishingProfit.Outcome outcome) {
@@ -377,6 +410,8 @@ public final class View extends Surface {
                 + (result.sharedCoins > 0 ? ", " + coins(result.sharedCoins) + " from others" : ""), x1 + 2, y1 + 3, right - x1 - 8, TEXT);
 
         int top = y1 + 17, middle = x1 + (x2 - x1) * 52 / 100;
+        // In a small window the lists need the room; there it is in the description of the spot
+        if (y2 - top >= 100) top = missing(row, outcome.settings().forDyes, x1, top, x2);
         double income = result.ownCoins + result.sharedCoins;
         panel(x1, top, middle - 2, y2);
         // A small window has no room for the single price; it is in the description then

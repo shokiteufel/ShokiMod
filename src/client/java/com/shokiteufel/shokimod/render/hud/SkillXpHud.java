@@ -30,7 +30,6 @@ public final class SkillXpHud {
     }
 
     private static final String TITLE = "Skill XP  ";
-    private static final String RESET_LABEL = "§c[Reset]";
 
     /**
      * Is a click in the heading on the reset button? As with the other trackers: "Skill XP [Reset]", one click in your own inventory.
@@ -38,13 +37,21 @@ public final class SkillXpHud {
      * @param localX distance from the left edge of the text, in the dimensions of the box
      */
     public static boolean resetAt(net.minecraft.client.gui.Font font, double localX) {
-        int start = font.width(TITLE);
-        return localX >= start && localX < start + font.width(RESET_LABEL);
+        return TitleButtons.at(font, TITLE, TitleButtons.RESET, localX);
+    }
+
+    private static String pauseButton() {
+        return TitleButtons.pause(true, SkillXpTracker.pausedByHand());
+    }
+
+    /** Is a click in the heading on "[Pause]" (or "[Resume]")? */
+    public static boolean pauseAt(net.minecraft.client.gui.Font font, double localX) {
+        return TitleButtons.at(font, TITLE + TitleButtons.RESET, pauseButton(), localX);
     }
 
     public static HudPanel build() {
         HudPanel panel = new HudPanel();
-        panel.title(TITLE + RESET_LABEL, TITLE_COLOUR);
+        panel.title(TITLE + TitleButtons.RESET + pauseButton() + TitleButtons.stopped(SkillXpTracker.pausedByHand()), TITLE_COLOUR);
 
         long now = System.currentTimeMillis();
         List<Row> rows = SkillXpTracker.rows(now);

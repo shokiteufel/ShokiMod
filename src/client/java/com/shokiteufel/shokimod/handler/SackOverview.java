@@ -184,6 +184,10 @@ public final class SackOverview {
      * (a quick search for example) and shows its description instead of the list (the user's report, 16.12.).
      */
     private static boolean allowKey(int key) {
+        if (cfg().hasRefreshKey() && key == cfg().refreshKey && FeatureGate.sackOverview() && pvModLoaded() && overSellSacks(Minecraft.getInstance())) {
+            PvSacks.visit(Minecraft.getInstance());
+            return false;
+        }
         boolean side = key == InputConstants.KEY_LEFT || key == InputConstants.KEY_RIGHT, price = key == InputConstants.KEY_UP || key == InputConstants.KEY_DOWN;
         if (!side && !price) return true;
         boolean fresh = pressed(true, !HELD.add(key));
@@ -430,7 +434,7 @@ public final class SackOverview {
     }
 
     /** The hint about the full scan when SkyBlockPv is present */
-    static final String PV_HINT = "§8/pv > Sacks for a full scan";
+    static final String PV_HINT = "§8Open /pv for a full scan";
 
     /** Pure: how old a scan is, in words: "just now", "3 min ago", "2 h ago" */
     static String ageText(long millis) {
@@ -885,6 +889,7 @@ public final class SackOverview {
         List<String> rows = rowLines(slice(list, page, size), indentOf(plain.get(other)));
         List<String> owned = ownedNow();
         List<String> foot = footerLines(page, list.size(), sellOrder, sacksNow(), totalInsta, totalOrder, missingNow(), owned.size(), scanAgeMillis(now), pvModLoaded(), size);
+        if (cfg().hasRefreshKey() && pvModLoaded()) foot.add("§8[§e" + ShortcutHandler.keyName(cfg().refreshKey) + "§8] read the sacks again from /pv");
         lines.subList(first, other).clear();
         // Hypixel's "Other items" line is now at position first: the footer after it, then the entries before it
         lines.addAll(Math.min(first + 1, lines.size()), components(foot));

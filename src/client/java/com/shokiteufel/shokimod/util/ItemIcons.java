@@ -122,11 +122,11 @@ public final class ItemIcons {
     }
 
     private static boolean settledFor(String itemId) {
-        return itemId.startsWith("SHARD_")
+        return DyeHeads.texture(itemId) != null || (itemId.startsWith("SHARD_")
                 ? ShardIcons.texture(itemId) != null
                 : PetHeads.isPet(itemId)
                 ? PetHeads.settled(itemId)
-                : !modelIndex.isEmpty() && ItemNames.FEED.ready();
+                : !modelIndex.isEmpty() && ItemNames.FEED.ready());
     }
 
     /**
@@ -149,6 +149,12 @@ public final class ItemIcons {
             if (texture == null) return fallback(itemId);
             ItemStack head = new ItemStack(Items.PLAYER_HEAD);
             applySkin(head, texture);
+            return head;
+        }
+        String dye = DyeHeads.texture(itemId);
+        if (dye != null) {
+            ItemStack head = new ItemStack(Items.PLAYER_HEAD);
+            applySkin(head, dye);
             return head;
         }
         // Hunting shards are heads with the face of the mob; the texture comes from the NEU repo

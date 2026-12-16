@@ -145,6 +145,31 @@ class PvSacksTest {
         assertNull(PvSacks.read(new NotAMapScreen(), ME));
     }
 
+    public record FakeInventory(Map<String, Long> getSacks) {
+    }
+
+    public record LoadedProfile(UUID getUserId, FakeId getId, FakeInventory getInventory, java.util.concurrent.CompletableFuture<Void> getDataFuture) {
+        public boolean isEmpty() {
+            return false;
+        }
+    }
+
+    public record AnyWindow(Object getProfile) {
+    }
+
+    @Test
+    void everyWindowOfTheViewerKnowsTheSacks() {
+        var loaded = java.util.concurrent.CompletableFuture.<Void>completedFuture(null);
+        Scan scan = PvSacks.readAny(new AnyWindow(new LoadedProfile(ME, null, new FakeInventory(Map.of("COAL", 5L, "INK_SACK", 0L)), loaded)), ME);
+        assertTrue(scan.own());
+        assertEquals(Map.of("COAL", 5L), scan.counts());
+        assertFalse(PvSacks.readAny(new AnyWindow(new LoadedProfile(UUID.randomUUID(), null, new FakeInventory(Map.of()), loaded)), ME).own());
+        assertTrue(PvSacks.readAny(new AnyWindow(new LoadedProfile(ME, null, null, loaded)), ME).counts().isEmpty(), "inventory not shared");
+        assertNull(PvSacks.readAny(new AnyWindow(new LoadedProfile(ME, null, null, new java.util.concurrent.CompletableFuture<>())), ME), "still loading");
+        assertNull(PvSacks.readAny(new AnyWindow(null), ME));
+        assertNull(PvSacks.readAny("no window", ME));
+    }
+
     @Test
     void anObjectWithoutTheMethodIsNotRead() {
         assertNull(PvSacks.read("not a screen", ME), "the names no longer match: no crash, nothing read");

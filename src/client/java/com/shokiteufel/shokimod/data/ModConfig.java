@@ -7236,6 +7236,16 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Items per page", desc = "How many items one page of the list shows in the tooltip of 'Sell Sacks Now' (5 to 20). The left and right arrow keys turn the page.")
         @ConfigEditorSlider(minValue = 5f, maxValue = 20f, minStep = 1f)
         public int pageSize = 10;
+
+        @Expose
+        @ConfigOption(name = "Refresh key", desc = "While you point at 'Sell Sacks Now': opens /pv of SkyBlockPv, reads all your sacks there and goes back to the Bazaar by itself. P until you pick another.")
+        @ConfigEditorKeybind(defaultKey = com.mojang.blaze3d.platform.InputConstants.KEY_P)
+        public int refreshKey = com.mojang.blaze3d.platform.InputConstants.KEY_P;
+
+        /** Is a key chosen? "None" is -1. Since 26.3 the letters begin at 4, so a key is everything above zero */
+        public boolean hasRefreshKey() {
+            return refreshKey > 0;
+        }
     }
 
     /**
