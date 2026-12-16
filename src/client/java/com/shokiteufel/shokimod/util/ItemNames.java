@@ -39,6 +39,8 @@ public final class ItemNames {
     private static final Map<String, String> nameById = new ConcurrentHashMap<>();
     /** The rarity of an ID: COMMON, UNCOMMON, RARE, EPIC, LEGENDARY, MYTHIC, ... */
     private static final Map<String, String> tierById = new ConcurrentHashMap<>();
+    /** The IDs nobody can put into the Auction House: soulbound ones and those Hypixel blocks there */
+    private static final java.util.Set<String> notAuctionable = ConcurrentHashMap.newKeySet();
 
     /** Material, skin, color and model reference of an ID, or null if the list does not know it */
     public static Info info(String itemId) {
@@ -76,6 +78,16 @@ public final class ItemNames {
     public static java.util.Set<String> allIds() {
         FEED.prefetch();
         return java.util.Collections.unmodifiableSet(byId.keySet());
+    }
+
+    /** Can this item be put into the Auction House? Only false if the list says it is soulbound or blocked there */
+    public static boolean auctionable(String itemId) {
+        return itemId != null && !notAuctionable.contains(itemId);
+    }
+
+    /** Pure: the same for an entry of Hypixel's list ("soulbound": "SOLO" or "COOP", "can_auction": false) */
+    static boolean auctionable(JsonObject item) {
+        return text(item, "soulbound") == null && !"false".equals(text(item, "can_auction"));
     }
 
     /** All IDs for a display name. Empty if the list does not know it */
@@ -174,6 +186,10 @@ public final class ItemNames {
             String name = normalize(raw);
             if (id.isBlank() || name.isBlank()) continue;
             nameById.put(id, COLOUR_CODE.matcher(raw).replaceAll("").trim());
+
+            // Before byId: whoever sees the ID there already has to know this too
+            if (auctionable(item)) notAuctionable.remove(id);
+            else notAuctionable.add(id);
 
             out.computeIfAbsent(name, key -> new ArrayList<>(1)).add(id);
             byId.put(id, new Info(text(item, "material"), skinOf(item), text(item, "color"),

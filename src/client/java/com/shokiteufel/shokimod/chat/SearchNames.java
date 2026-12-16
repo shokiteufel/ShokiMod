@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -23,7 +24,8 @@ import java.util.regex.Pattern;
  * <p>Two lists, both from data the mod loads anyway - no separate request, no separate file:
  * <ul>
  *   <li>{@link #auction()}: every item of Hypixel's item list ({@link ItemNames}), under its display name ("Glowstone Dust"), <b>except what the Bazaar
- *       carries</b> - Bazaar goods do not exist in the Auction House (user report, 6 December: "in the BZ you should only find BZ and in AH just only AH"); this is how {@code /ahs} searches. Plus the
+ *       carries</b> - Bazaar goods do not exist in the Auction House (user report, 6 December: "in the BZ you should only find BZ and in AH just only AH"); this is how {@code /ahs} searches. Soulbound items
+ *       and those Hypixel blocks there are missing too (user request, 16 December: "Black Belt"). Plus the
  *       potions that only the auction list (lowest BIN) knows ({@link #potionNamesOf}).</li>
  *   <li>{@link #bazaar()}: every Bazaar product ({@link ItemValue#BAZAAR}), under the name that {@code /bz} understands ({@link BazaarFlips#searchName}) - for books with
  *       a Roman numeral ("Sunset V"), the same name that {@code ItemSearch} searches with.</li>
@@ -79,6 +81,11 @@ public final class SearchNames {
             if (!sold.contains(id)) out.add(id);
         }
         return out;
+    }
+
+    /** The IDs that may be sold there. A name that a tradable item carries as well stays in the list, because only IDs are dropped */
+    static List<String> sellable(Collection<String> ids, Predicate<String> auctionable) {
+        return ids.stream().filter(auctionable).toList();
     }
 
     /**
@@ -144,7 +151,7 @@ public final class SearchNames {
     }
 
     /**
-     * The names behind {@code /ahs}: all items of Hypixel's item list that the Bazaar does not carry, plus the potions of the auction list ({@link #potionNamesOf}); empty as long as
+     * The names behind {@code /ahs}: all items of Hypixel's item list that the Bazaar does not carry and that can be auctioned, plus the potions of the auction list ({@link #potionNamesOf}); empty as long as
      * the item list is not loaded. If the Bazaar's list is not there yet, nothing can be subtracted: then the whole list is shown until it arrives (the number of its entries
      * is part of the check whether to rebuild).
      */
@@ -158,7 +165,7 @@ public final class SearchNames {
         Built built = auction;
         if (built.basis() == basis) return built.names();
         // An empty list is remembered too: As long as the source is empty, there is nothing new to build
-        Built fresh = new Built(basis, List.copyOf(mergeNames(auctionNamesOf(ids, bazaarIds, ItemNames::displayName, bazaar()), potionNamesOf(auctionKeys))));
+        Built fresh = new Built(basis, List.copyOf(mergeNames(auctionNamesOf(sellable(ids, ItemNames::auctionable), bazaarIds, ItemNames::displayName, bazaar()), potionNamesOf(auctionKeys))));
         auction = fresh;
         return fresh.names();
     }
