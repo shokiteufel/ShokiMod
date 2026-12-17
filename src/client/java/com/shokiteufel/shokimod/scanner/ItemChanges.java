@@ -206,6 +206,29 @@ public final class ItemChanges {
         return lastSource;
     }
 
+    /**
+     * A reward chest of a dungeon or of Kuudra was booked at the click on "Open Reward Chest". Its loot arrives a moment later on the usual paths too
+     * (inventory, sack message, Essence in the tab list or the action bar) and must not count a second time (report 18.12.: everything from a Kuudra chest
+     * stood twice in the tracker).
+     */
+    public static void chestBooked(Map<String, Integer> loot) {
+        if (loot == null || !aktiv()) {
+            return;
+        }
+        long jetzt = System.nanoTime();
+        for (Map.Entry<String, Integer> e : loot.entrySet()) {
+            if (e.getKey() == null || e.getValue() == null || e.getValue() <= 0) {
+                continue;
+            }
+            if (e.getKey().startsWith("ESSENCE_")) {
+                EssenceState.booked(e.getKey(), e.getValue());
+            } else {
+                // With a line object of its own: only then the inventory deducts from it as well, not just the sack message
+                vorgebucht.add(new Vormerkung(e.getKey(), e.getValue(), jetzt, new Object()));
+            }
+        }
+    }
+
     /** A find that does not come via the inventory (for example essence from the tab list or the action bar). */
     public static void report(Map<String, Integer> gains, String source) {
         if (gains == null || gains.isEmpty() || !aktiv()) {
@@ -306,7 +329,7 @@ public final class ItemChanges {
             // Loot of a corpse that the chat has already booked and that fell straight into the inventory (chat before slot update): count only once
             int menge = Vormerkung.vomInventarAbziehen(vorgebucht, z.id(), z.menge(), jetzt, LEICHE_INVENTAR_NANOS);
             if (menge < z.menge()) {
-                ShokiMod.LOGGER.info("[Profit] {} x{} came into the inventory, but the corpse loot line counted {} of it already - counted once",
+                ShokiMod.LOGGER.info("[Profit] {} x{} came into the inventory, but a corpse loot line or a reward chest counted {} of it already - counted once",
                         z.id(), z.menge(), z.menge() - menge);
             }
             if (menge > 0) {

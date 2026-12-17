@@ -178,6 +178,7 @@ public class ShokiMod implements ClientModInitializer {
         com.shokiteufel.shokimod.garden.PlotIcons.register();
         com.shokiteufel.shokimod.handler.ItemSearchKey.register();
         com.shokiteufel.shokimod.handler.DeployableReminder.register();
+        com.shokiteufel.shokimod.handler.KuudraKeyCost.register();
         com.shokiteufel.shokimod.handler.SeaCreatureHp.register();
         com.shokiteufel.shokimod.handler.TrashBooks.register();
         com.shokiteufel.shokimod.handler.SoundMute.register();

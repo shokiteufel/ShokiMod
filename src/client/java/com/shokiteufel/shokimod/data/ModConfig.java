@@ -10472,6 +10472,10 @@ public class ModConfig extends Config {
         @Expose
         public Map<String, Double> dayCoins = new HashMap<>();
 
+        /** What each Kuudra key cost in the emissary's shop when it was last open: "COINS" and item IDs with their amounts (see KuudraKeyCost) */
+        @Expose
+        public Map<String, Map<String, Integer>> kuudraKeyCosts = new HashMap<>();
+
         /**
          * Whether the completed days are already in the log: 0 = still in {@link #history}, 1 = in the log.
          * The rewriting happens by itself as soon as prices are there, or on command (/shoki profitlog migrate).
@@ -10503,7 +10507,7 @@ public class ModConfig extends Config {
 
         @Expose
         @ConfigOption(name = "Chest key as minus",
-                desc = "The Dungeon Chest Key a reward chest needs counts as spent, at its price. Kuudra keys have no price list and are left out.")
+                desc = "The key a reward chest needs counts as spent. A Kuudra key costs what the emissary's key shop showed last (coins plus materials): open it once.")
         @ConfigEditorBoolean
         public boolean countChestKey = true;
 

@@ -78,13 +78,58 @@ public final class EssenceState {
     /** The last read amount per type */
     private static final Map<String, Long> totals = new LinkedHashMap<>();
 
+    /** Essence another path has booked already (a reward chest, read at the click): the widget and the action bar report the same gain a moment later */
+    private static final List<long[]> booked = new java.util.ArrayList<>();
+    private static final Map<long[], String> bookedId = new java.util.IdentityHashMap<>();
+    /** This long a booking waits for its gain; the tab list follows within seconds */
+    static final long BOOKED_MILLIS = 60_000L;
+
     private EssenceState() {
+    }
+
+    /** A reward chest has booked this much Essence: the next gain of the same type counts only with what goes beyond it (the bonus on top) */
+    public static void booked(String itemId, int amount) {
+        booked(itemId, amount, System.currentTimeMillis());
+    }
+
+    static void booked(String itemId, int amount, long now) {
+        if (itemId == null || amount <= 0) return;
+        long[] entry = {amount, now};
+        booked.add(entry);
+        bookedId.put(entry, itemId);
+    }
+
+    /** The gains without what was booked before; a type of which nothing is left drops out */
+    static Map<String, Integer> withoutBooked(Map<String, Integer> gains, long now) {
+        booked.removeIf(e -> {
+            boolean old = now - e[1] > BOOKED_MILLIS || e[0] <= 0;
+            if (old) bookedId.remove(e);
+            return old;
+        });
+        if (booked.isEmpty() || gains.isEmpty()) return gains;
+        Map<String, Integer> out = new LinkedHashMap<>();
+        for (Map.Entry<String, Integer> gain : gains.entrySet()) {
+            int rest = gain.getValue();
+            for (long[] e : booked) {
+                if (rest <= 0 || e[0] <= 0 || !gain.getKey().equals(bookedId.get(e))) continue;
+                int taken = (int) Math.min(e[0], rest);
+                e[0] -= taken;
+                rest -= taken;
+            }
+            if (rest < gain.getValue()) {
+                ShokiMod.LOGGER.info("[Essence] {} x{}: {} of it was booked by a reward chest already", gain.getKey(), gain.getValue(), gain.getValue() - rest);
+            }
+            if (rest > 0) out.put(gain.getKey(), rest);
+        }
+        return out;
     }
 
     /** When the profile or the world changes, the next amount counts as the start again */
     public static void reset() {
         totals.clear();
         lastBarGain.clear();
+        booked.clear();
+        bookedId.clear();
         widgetSeenAt = 0L;
     }
 
@@ -132,7 +177,7 @@ public final class EssenceState {
         lastBarGain.keySet().retainAll(gesehen.keySet());
 
         if (!zuwachs.isEmpty()) ShokiMod.LOGGER.info("[Essence] action bar +{}", zuwachs);
-        return zuwachs;
+        return withoutBooked(zuwachs, System.currentTimeMillis());
     }
 
     /** The last read amount, for troubleshooting */
@@ -161,7 +206,7 @@ public final class EssenceState {
             zuwachs.put(itemId(entry.getKey()), (int) delta);
         }
         if (!zuwachs.isEmpty()) ShokiMod.LOGGER.info("[Essence] gained {}", zuwachs);
-        return zuwachs;
+        return withoutBooked(zuwachs, System.currentTimeMillis());
     }
 
     /** "Fossil" becomes ESSENCE_FOSSIL - that is how the Bazaar lists it */

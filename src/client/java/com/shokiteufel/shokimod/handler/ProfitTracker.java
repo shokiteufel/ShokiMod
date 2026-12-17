@@ -389,7 +389,7 @@ public final class ProfitTracker {
      */
     public static boolean mayBeNegative(String itemId) {
         return isBait(itemId) || "PORTABLE_CAMPFIRE".equals(itemId) || com.shokiteufel.shokimod.scanner.CorpseKeys.isKey(itemId)
-                || CHEST_COINS.equals(itemId) || SPAWN_COINS.equals(itemId) || "DUNGEON_CHEST_KEY".equals(itemId);
+                || CHEST_COINS.equals(itemId) || SPAWN_COINS.equals(itemId) || "DUNGEON_CHEST_KEY".equals(itemId) || KuudraKeyCost.isKey(itemId);
     }
 
     /**
@@ -419,12 +419,14 @@ public final class ProfitTracker {
             for (Map.Entry<String, Integer> entry : loot.entrySet()) {
                 adjust(entry.getKey(), entry.getValue());
             }
+            // The same loot reaches the inventory, the sacks and the Essence counter a moment later: it is counted here, not there again
+            ItemChanges.chestBooked(loot);
         }
         if (cfg().countChestCost && coins > 0) {
             adjust(CHEST_COINS, (int) Math.min(Integer.MAX_VALUE, coins) * -1);
         }
         // Only a key with a price: without a price list it would stand there as an entry without value
-        if (cfg().countChestKey && keyId != null && ItemValue.trackedUnitPrice(keyId, SellMode.INSTANT_SELL) > 0) {
+        if (cfg().countChestKey && keyId != null && (KuudraKeyCost.isKey(keyId) ? KuudraKeyCost.price(keyId) : ItemValue.trackedUnitPrice(keyId, SellMode.INSTANT_SELL)) > 0) {
             adjust(keyId, -1);
         }
     }
@@ -507,6 +509,11 @@ public final class ProfitTracker {
     /** The same for old days without own prices: everything at the current price */
     public static Map<String, Long> frozenFromNow(Map<String, Integer> counts) {
         return frozenCoins(counts, Map.of());
+    }
+
+    /** A price outside the price lists changed: the rows are rebuilt */
+    static void pricesChanged() {
+        invalidateRows();
     }
 
     public static void adjust(String itemId, int delta) {
@@ -917,6 +924,8 @@ public final class ProfitTracker {
             double own = customPrice(itemId);
             if (own > 0) return own;
         }
+        // A Kuudra key is soulbound and in no price list: it costs what the emissary's shop showed
+        if (KuudraKeyCost.isKey(itemId)) return KuudraKeyCost.price(itemId);
 
         // A used bait costs what a new one costs with instant buy (user 10.12.: "count baits at the insta-buy price"): instant sell is almost nothing for them
         // (Rare Bait 0.9 coins versus about 3,000 with instant buy), and what is used up has to be replaced. Without a price in the Bazaar the usual way applies

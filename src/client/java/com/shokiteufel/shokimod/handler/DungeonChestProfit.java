@@ -44,6 +44,8 @@ public final class DungeonChestProfit {
     /** Two clicks on the same button in quick succession are one */
     private static long lastBookedAt = 0L;
     private static final long DEBOUNCE_MILLIS = 2_500L;
+    /** The window whose chest is booked: a chest opens once, however often and however late its button is clicked again */
+    private static java.lang.ref.WeakReference<Object> bookedMenu = new java.lang.ref.WeakReference<>(null);
 
     private DungeonChestProfit() {
     }
@@ -57,8 +59,9 @@ public final class DungeonChestProfit {
         if (!ProfitTracker.enabled()) return;
 
         long now = System.currentTimeMillis();
-        if (now - lastBookedAt < DEBOUNCE_MILLIS) return;
+        if (now - lastBookedAt < DEBOUNCE_MILLIS || bookedMenu.get() == screen.getMenu()) return;
         lastBookedAt = now;
+        bookedMenu = new java.lang.ref.WeakReference<>(screen.getMenu());
 
         Map<String, Integer> loot = new LinkedHashMap<>();
         for (Slot other : screen.getMenu().slots) {
