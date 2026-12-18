@@ -116,6 +116,48 @@ class ChatChannelTrackerTest {
         assertEquals("", t.text(T0, 0));
     }
 
+    /** The user's log, 19 December: started the game, typed "123", and it went to the party chat while the mod said "All" */
+    @Test
+    void yourOwnMessageSaysWhichChatYouAreIn() {
+        ChatChannelTracker t = new ChatChannelTracker();
+        t.assumeAllIfUnknown();
+        assertTrue(t.onOwnMessage("Party > [MVP+] Tester : 123", "Tester", "123"));
+        assertEquals(ChatChannel.PARTY, t.channel());
+        assertFalse(t.onOwnMessage("Party > [MVP+] Tester: again", "Tester", "again"), "nothing new");
+        assertTrue(t.onOwnMessage("Guild > [MVP+] Tester [Staff]: hi", "Tester", "hi"));
+        assertEquals(ChatChannel.GUILD, t.channel());
+        assertTrue(t.onOwnMessage("[597] [MVP+] Tester: hello all", "Tester", "hello all"));
+        assertEquals(ChatChannel.ALL, t.channel());
+        assertEquals(ChatChannel.OFFICER, ChatChannelTracker.channelOfOwnMessage("Officer > Tester: x", "Tester", "x"));
+        assertEquals(ChatChannel.SKYBLOCK_COOP, ChatChannelTracker.channelOfOwnMessage("Co-op > [VIP] Tester: x", "Tester", "x"));
+    }
+
+    @Test
+    void linesOfOthersAndPrivateOnesAreNotYourMessage() {
+        assertNull(ChatChannelTracker.channelOfOwnMessage("Party > [MVP+] Other: 123", "Tester", "123"), "someone else wrote the same");
+        assertNull(ChatChannelTracker.channelOfOwnMessage("Party > [MVP+] Other: Tester: 123", "Tester", "123"), "your name only inside the text");
+        assertNull(ChatChannelTracker.channelOfOwnMessage("Party > [MVP+] NotTester: 123", "Tester", "123"));
+        assertNull(ChatChannelTracker.channelOfOwnMessage("To [MVP+] Tester: 123", "Tester", "123"));
+        assertNull(ChatChannelTracker.channelOfOwnMessage("Party > [MVP+] Tester: 1234", "Tester", "123"));
+        assertNull(ChatChannelTracker.channelOfOwnMessage(null, "Tester", "123"));
+        assertNull(ChatChannelTracker.channelOfOwnMessage("Party > Tester: 123", "", "123"));
+    }
+
+    @Test
+    void afterAStartTheChatOfTheLastSessionApplies() {
+        ChatChannelTracker t = new ChatChannelTracker();
+        t.assumeIfUnknown(ChatChannel.PARTY);
+        assertEquals(ChatChannel.PARTY, t.channel());
+        t.assumeIfUnknown(ChatChannel.GUILD);
+        assertEquals(ChatChannel.PARTY, t.channel(), "a known chat stays");
+        ChatChannelTracker fresh = new ChatChannelTracker();
+        fresh.assumeIfUnknown(null);
+        assertEquals(ChatChannel.ALL, fresh.channel());
+        ChatChannelTracker priv = new ChatChannelTracker();
+        priv.assumeIfUnknown(ChatChannel.PRIVATE);
+        assertEquals(ChatChannel.ALL, priv.channel(), "a conversation expires");
+    }
+
     @Test
     void emptyAndOtherLinesChangeNothing() {
         ChatChannelTracker t = new ChatChannelTracker();

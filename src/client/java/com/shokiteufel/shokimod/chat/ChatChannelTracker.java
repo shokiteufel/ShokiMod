@@ -61,6 +61,49 @@ public final class ChatChannelTracker {
         if (channel == null) set(ChatChannel.ALL, null);
     }
 
+    /**
+     * After the start of the game, as long as nothing has been read yet: the chat of the last session applies. Hypixel keeps the chat over a restart (the user's log, 19 December:
+     * started, typed "123" without any command, and it went to the party chat while the mod said "All"). A private conversation is not carried over: it expires.
+     */
+    public void assumeIfUnknown(ChatChannel remembered) {
+        if (channel == null) set(remembered == null || remembered == ChatChannel.PRIVATE ? ChatChannel.ALL : remembered, null);
+    }
+
+    /**
+     * Your own message has arrived in the chat: where it stands says which chat you are in, whatever the mod believed before. "Party > [MVP+] Name: text" is the party chat,
+     * "Guild > ", "Officer > " and "Co-op > " likewise, and a line that begins with your level or rank is the "All" chat. Only for a message typed without a command -
+     * {@code /pc text} writes into the party without changing the chat.
+     *
+     * @param plain   the chat line without color codes
+     * @param ownName your player name
+     * @param sent    what you typed
+     * @return whether this changed the chat
+     */
+    public boolean onOwnMessage(String plain, String ownName, String sent) {
+        ChatChannel next = channelOfOwnMessage(plain, ownName, sent);
+        if (next == null || next == channel) return false;
+        set(next, null);
+        return true;
+    }
+
+    /** Pure: the chat this line of yours stands in, or null if it is not your message (or a private one: those have their own lines) */
+    static ChatChannel channelOfOwnMessage(String plain, String ownName, String sent) {
+        if (plain == null || ownName == null || ownName.isEmpty() || sent == null) return null;
+        String line = WHITESPACE.matcher(plain).replaceAll(" ").trim();
+        String text = WHITESPACE.matcher(sent).replaceAll(" ").trim();
+        if (text.isEmpty() || !line.endsWith(": " + text)) return null;
+        String head = line.substring(0, line.length() - text.length() - 2).trim();
+        // Your name has to be the one who speaks: the last name before the colon (a guild rank "[Staff]" may follow it)
+        if (!Pattern.compile("(^|[^A-Za-z0-9_])" + Pattern.quote(ownName) + "( \\[[^\\]]+\\])?$").matcher(head).find()) return null;
+        // A colon before it: the name is part of what someone else wrote
+        if (head.contains(": ") || head.startsWith("To ") || head.startsWith("From ")) return null;
+        if (head.startsWith("Party > ")) return ChatChannel.PARTY;
+        if (head.startsWith("Guild > ")) return ChatChannel.GUILD;
+        if (head.startsWith("Officer > ")) return ChatChannel.OFFICER;
+        if (head.startsWith("Co-op > ")) return ChatChannel.SKYBLOCK_COOP;
+        return ChatChannel.ALL;
+    }
+
     /** Forgets everything: the next switch that Hypixel reports is the first one again */
     public void reset() {
         channel = null;

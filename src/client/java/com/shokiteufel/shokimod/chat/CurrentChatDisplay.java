@@ -44,15 +44,65 @@ public final class CurrentChatDisplay {
         // The connection ends: the next switch Hypixel reports is the first one again
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> reset());
         // Newly connected: until Hypixel reports otherwise, you are in the "All" chat
-        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> TRACKER.assumeAllIfUnknown());
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> TRACKER.assumeIfUnknown(remembered()));
+        // A message typed without a command: the line it comes back as says which chat it went to (only observed)
+        ClientSendMessageEvents.CHAT.register(CurrentChatDisplay::onOwnChat);
         // Your own command "/chat party": an anticipation that Hypixel's answer confirms or corrects (only observed, nothing about the command is changed)
         ClientSendMessageEvents.COMMAND.register(CurrentChatDisplay::onOwnCommand);
+    }
+
+    /** How long a typed message waits for its line in the chat */
+    static final long OWN_MESSAGE_MILLIS = 5000L;
+    private static String ownSent = null;
+    private static long ownSentAt = 0L;
+
+    private static void onOwnChat(String message) {
+        if (!FeatureGate.currentChatDisplay() || message == null || message.isBlank()) return;
+        ownSent = message;
+        ownSentAt = System.currentTimeMillis();
+    }
+
+    /** The chat of the last session, or null */
+    private static ChatChannel remembered() {
+        String name = com.shokiteufel.shokimod.data.ModConfig.INSTANCE.chatTab.lastChatChannel;
+        if (name == null || name.isEmpty()) return null;
+        try {
+            return ChatChannel.valueOf(name);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    /** Keeps the chat for the next start of the game */
+    private static void remember() {
+        ChatChannel now = TRACKER.channel();
+        var cfg = com.shokiteufel.shokimod.data.ModConfig.INSTANCE.chatTab;
+        String name = now == null || now == ChatChannel.PRIVATE ? "ALL" : now.name();
+        if (name.equals(cfg.lastChatChannel)) return;
+        cfg.lastChatChannel = name;
+        com.shokiteufel.shokimod.data.ModConfig.INSTANCE.saveNow();
     }
 
     /** A chat line (plain text): does it say which chat you are in? */
     public static void onChatMessage(String plain) {
         ChatChannel before = TRACKER.channel();
+        if (ownSent != null) {
+            long now = System.currentTimeMillis();
+            Minecraft client = Minecraft.getInstance();
+            String name = client == null || client.getUser() == null ? "" : client.getUser().getName();
+            if (now - ownSentAt > OWN_MESSAGE_MILLIS) {
+                ownSent = null;
+            } else if (ChatChannelTracker.channelOfOwnMessage(plain, name, ownSent) != null) {
+                if (TRACKER.onOwnMessage(plain, name, ownSent)) {
+                    ShokiMod.LOGGER.info("[Chat] Chat corrected by your own message: {} (previously {})", TRACKER.channel(), before);
+                    remember();
+                }
+                ownSent = null;
+                return;
+            }
+        }
         boolean changed = TRACKER.onLine(plain, System.currentTimeMillis());
+        if (changed) remember();
         if (changed) {
             ShokiMod.LOGGER.info("[Chat] Chat read: {} (previously {}) from \"{}\"", TRACKER.channel(), before, plain);
         } else if (unrecognisedLogged < MAX_UNRECOGNISED_LOGGED && plain != null && plain.contains(" channel") && plain.startsWith("You")) {
@@ -67,6 +117,7 @@ public final class CurrentChatDisplay {
         if (!FeatureGate.currentChatDisplay()) return;
         ChatChannel before = TRACKER.channel();
         if (TRACKER.onOwnCommand(command)) {
+            remember();
             ShokiMod.LOGGER.info("[Chat] Command /{}: chat now {} (previously {}, Hypixel will confirm shortly)", command, TRACKER.channel(), before);
         }
     }

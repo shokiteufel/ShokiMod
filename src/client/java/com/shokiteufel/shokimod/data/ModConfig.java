@@ -8411,6 +8411,10 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean currentChatDisplay = false;
 
+        /** The chat of the last session (name of the ChatChannel): Hypixel keeps it over a restart, so the mod does too */
+        @Expose
+        public String lastChatChannel = "";
+
         @Expose
         @ConfigOption(name = "Current Chat Display In Chat Bar", desc = "Needs Current Chat Display. Writes the chat into the input line itself, in front of your text: Party: hello. The box above the input is then gone, unless Free Position is on.")
         @ConfigEditorBoolean
