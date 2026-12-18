@@ -655,10 +655,39 @@ public final class ProfitTracker {
     private static final Pattern LEVEL_UP = Pattern.compile(
             "^Your (?<pet>.+?) leveled up to level (?<level>\\d+)!$");
 
+    /** The end of a slayer quest, with and without Auto Slayer. A player's chat line starts with a rank or a channel, never with this */
+    private static final String SLAYER_DONE = "SLAYER QUEST COMPLETE!";
+
+    /** A slayer boss is done: one more in all three periods */
+    static void bossFinished() {
+        cfg().slayerBosses++;
+        cfg().daySlayerBosses++;
+        cfg().totalSlayerBosses++;
+        dirty = true;
+    }
+
+    /** The finished slayer bosses of the shown period */
+    public static int bosses() {
+        return switch (view()) {
+            case DAY -> cfg().daySlayerBosses;
+            case TOTAL -> cfg().totalSlayerBosses;
+            case SESSION -> cfg().slayerBosses;
+        };
+    }
+
+    /** Pure: "23" without a clock, "23 (11.5/h)" with one; below ten an hour with one decimal place */
+    public static String bossesText(int bosses, long uptimeMillis, boolean perHour) {
+        String count = String.format(java.util.Locale.ROOT, "%,d", bosses);
+        if (!perHour || uptimeMillis < 1_000L) return count;
+        double rate = bosses / (uptimeMillis / 3_600_000d);
+        return count + " (" + String.format(java.util.Locale.ROOT, rate < 100 ? "%.1f" : "%,.0f", rate) + "/h)";
+    }
+
     public static void onChatMessage(String formatted, String plain) {
         // No look at the switch of the box: the pop-up for a finished
         // pet does not depend on the tracker - whoever has it off still wants to see it
         if (plain == null) return;
+        if (enabled() && plain.trim().startsWith(SLAYER_DONE)) bossFinished();
 
         Matcher matcher = LEVEL_UP.matcher(plain.trim());
         if (!matcher.matches()) return;
@@ -1386,6 +1415,7 @@ public final class ProfitTracker {
         cfg().dayCounts.clear();
         cfg().dayCoins.clear();
         cfg().dayUptimeMillis = 0L;
+        cfg().daySlayerBosses = 0;
         cfg().dayStartedAt = start;
         dirty = true;
         if (stand) {
@@ -2088,18 +2118,21 @@ public final class ProfitTracker {
     }
 
     private static void clearDay() {
+        cfg().daySlayerBosses = 0;
         cfg().dayCounts.clear();
         cfg().dayCoins.clear();
         cfg().dayUptimeMillis = 0L;
     }
 
     private static void clearTotal() {
+        cfg().totalSlayerBosses = 0;
         cfg().totalCounts.clear();
         cfg().totalUptimeMillis = 0L;
         cfg().totalStartedAt = 0L;
     }
 
     private static void clearSession() {
+        cfg().slayerBosses = 0;
         cfg().counts.clear();
         cfg().uptimeMillis = 0L;
         cfg().startedAt = 0L;

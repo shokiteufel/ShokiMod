@@ -218,6 +218,11 @@ public final class ProfitHud {
             panel.pair("Profit/h:", ItemValue.format(ProfitTracker.perHour(total)), LABEL_COLOUR, VALUE_COLOUR).boldValue();
             ids.add(null);
         }
+        // Only for whoever slays: the line appears with the first boss of the shown period
+        if (cfg.showBosses && ProfitTracker.bosses() > 0) {
+            panel.pair("Bosses:", ProfitTracker.bossesText(ProfitTracker.bosses(), ProfitTracker.uptimeMillis(), cfg.timerEnabled), LABEL_COLOUR, VALUE_COLOUR).boldValue();
+            ids.add(null);
+        }
         if (cfg.timerEnabled && cfg.showTime) {
             // "Active Time", not "Time": the clock only counts while something is coming in,
             // and the waiting time before a pause is deducted again

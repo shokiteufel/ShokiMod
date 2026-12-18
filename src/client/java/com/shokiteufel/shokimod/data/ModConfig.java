@@ -10361,6 +10361,20 @@ public class ModConfig extends Config {
         public boolean showPerHour = true;
 
         @Expose
+        @ConfigAccordionId(id = 43)
+        @ConfigOption(name = "Show slayer bosses", desc = "A Bosses line in the panel: how many slayer bosses you finished in the shown period and, with the timer on, how many per hour.")
+        @ConfigEditorBoolean
+        public boolean showBosses = false;
+
+        /** Finished slayer quests of the session, the day and in total; counted whether the line is shown or not */
+        @Expose
+        public int slayerBosses = 0;
+        @Expose
+        public int daySlayerBosses = 0;
+        @Expose
+        public int totalSlayerBosses = 0;
+
+        @Expose
         @ConfigOption(name = "Show Active Time", desc = "The Active Time line in the panel - the time that actually counted, without the waiting before a pause.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 43)
