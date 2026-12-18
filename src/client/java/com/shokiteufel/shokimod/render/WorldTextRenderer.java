@@ -37,6 +37,15 @@ public class WorldTextRenderer {
         renderSpawnRoute(client);
         renderCrystalPlaces();
         renderJungleSkip(client);
+        renderFerocityCake();
+    }
+
+    /** Alerts > Reminder > Cake > Skip Ferocity Cake: a red frame around the cake that is to be left alone, through walls */
+    private static void renderFerocityCake() {
+        for (var box : com.shokiteufel.shokimod.handler.FerocityCake.boxes()) {
+            Gizmos.cuboid(box, GizmoStyle.stroke(ROUTE_NEXT, MARKER_LINE_WIDTH * 2)).setAlwaysOnTop();
+            renderGizmoLabel("Ferocity - skip", BlockPos.containing(box.getCenter()), ROUTE_NEXT);
+        }
     }
 
     /** Mining > Nucleus runs > Jungle Skip: the three calculated points, each as a frame with its number and the distance, through walls - until the lobby is left */

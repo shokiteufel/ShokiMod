@@ -48,6 +48,7 @@ public class NetworkHandler {
             com.shokiteufel.shokimod.scanner.EssenceState.reset();
             // Mining > Nucleus runs > Jungle Skip: the temple of the next lobby lies somewhere else
             JungleSkip.reset();
+            FerocityCake.reset();
             PestReminder.reset();
             VisitorReminder.reset();
             HotspotTracker.reset();

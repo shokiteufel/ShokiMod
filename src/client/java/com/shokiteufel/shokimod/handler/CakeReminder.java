@@ -152,9 +152,23 @@ public final class CakeReminder {
         if (cakes == null) return out;
         long now = System.currentTimeMillis();
         for (Map.Entry<String, Long> entry : cakes.entrySet()) {
+            if (FerocityCake.enabled() && FerocityCake.STAT.equals(entry.getKey())) continue;
             if (entry.getValue() != null && now - entry.getValue() > CAKE_MILLIS) out.add(entry.getKey());
         }
         return out;
+    }
+
+    /**
+     * Pure: does the count of the tab list mean "everything is on"? With Skip Ferocity Cake one cake may be missing (19/20) - unless the Ferocity cake itself is known to be active,
+     * then the missing one is another cake.
+     */
+    static boolean allActive(int active, int total, boolean skipFerocity, boolean ferocityActive) {
+        return active >= (skipFerocity && !ferocityActive ? total - 1 : total);
+    }
+
+    private static boolean ferocityActive() {
+        Long eaten = cfg().cakes == null ? null : cfg().cakes.get(FerocityCake.STAT);
+        return eaten != null && System.currentTimeMillis() - eaten <= CAKE_MILLIS;
     }
 
     /** "Century Cakes: 5h (12/12)" in the tab list means: all active again */
@@ -163,7 +177,7 @@ public final class CakeReminder {
             Matcher m = CENTURY.matcher(line);
             if (!m.find()) continue;
             try {
-                return Integer.parseInt(m.group(1)) == Integer.parseInt(m.group(2));
+                return allActive(Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)), FerocityCake.enabled(), ferocityActive());
             } catch (NumberFormatException e) {
                 return false;
             }

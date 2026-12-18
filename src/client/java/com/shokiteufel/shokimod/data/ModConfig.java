@@ -11494,6 +11494,12 @@ public class ModConfig extends Config {
         @ConfigAccordionId(id = 50)
         public boolean cakeSound = true;
 
+        @Expose
+        @ConfigOption(name = "Skip Ferocity Cake", desc = "For everyone who leaves the Ferocity cake out: the reminder ignores it and takes 19/20 cakes as complete, and the Ferocity cake on islands gets a red frame.")
+        @ConfigEditorBoolean
+        @ConfigAccordionId(id = 50)
+        public boolean skipFerocityCake = false;
+
         @ConfigOption(name = "Test", desc = "Shows the reminder line with the clickable [Get Cakes!].")
         @ConfigEditorButton(buttonText = "Test")
         @ConfigAccordionId(id = 50)

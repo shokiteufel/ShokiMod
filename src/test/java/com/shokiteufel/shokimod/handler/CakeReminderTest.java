@@ -33,6 +33,26 @@ class CakeReminderTest {
     }
 
     @Test
+    void withSkipFerocityCakeOneMissingCakeIsComplete() {
+        assertTrue(CakeReminder.allActive(20, 20, false, false));
+        assertFalse(CakeReminder.allActive(19, 20, false, false));
+        assertTrue(CakeReminder.allActive(19, 20, true, false), "19/20 without the Ferocity cake");
+        assertTrue(CakeReminder.allActive(20, 20, true, true));
+        assertFalse(CakeReminder.allActive(18, 20, true, false));
+        assertFalse(CakeReminder.allActive(19, 20, true, true), "Ferocity is on, so the missing one is another cake");
+    }
+
+    @Test
+    void theFerocityCakeIsToldByItsHead() {
+        String json = "{\"textures\":{\"SKIN\":{\"url\":\"http://textures.minecraft.net/texture/" + FerocityCake.TEXTURE + "\"}}}";
+        assertTrue(FerocityCake.isFerocityCake(java.util.Base64.getEncoder().encodeToString(json.getBytes())));
+        String other = json.replace(FerocityCake.TEXTURE, "50f144fd4d7c89e03f35d7efe41d39783968235916a009e4d0f882ec2c8e6eb7");
+        assertFalse(FerocityCake.isFerocityCake(java.util.Base64.getEncoder().encodeToString(other.getBytes())));
+        assertFalse(FerocityCake.isFerocityCake("not base64 !"));
+        assertFalse(FerocityCake.isFerocityCake(null));
+    }
+
+    @Test
     void theLaterTimeWinsWhenBothAreRemembered() {
         Map<String, Long> cakes = new HashMap<>(Map.of("Pet Luck", 100L, "Pet Growth", 900L));
         assertTrue(CakeReminder.renameCakes(cakes));
