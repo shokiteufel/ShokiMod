@@ -4548,13 +4548,18 @@ public class ModConfig extends Config {
      * 100 you die. You are warned once when it reaches the threshold - 90 by default. Like the other
      * warnings, off by default.
      */
-    /** Mining > Reminder: clickable chat lines. So far one: the drill that is running out of fuel */
+    /** Mining > Reminder: clickable chat lines: the drill that is running out of fuel, and the skip of the Jungle Temple */
     public static class MiningReminderCategory {
 
         @Expose
         @ConfigOption(name = "Drill fuel", desc = "When a drill reports its fuel, adds a clickable [Refuel: 5 Oil Barrels] line. A click runs /gfs OIL_BARREL, then /call jotraeline.")
         @ConfigEditorBoolean
         public boolean drillRefuel = false;
+
+        @Expose
+        @ConfigOption(name = "Jungle Skip", desc = "At the Jungle Temple gate, once per lobby: a [Calculate Jungle Skip] line. A click writes the three skip points to chat and marks them as waypoints until you leave the lobby.")
+        @ConfigEditorBoolean
+        public boolean jungleSkip = false;
     }
 
     public static class ColdAlertCategory {

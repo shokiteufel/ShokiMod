@@ -179,6 +179,7 @@ public class ShokiMod implements ClientModInitializer {
         com.shokiteufel.shokimod.handler.ItemSearchKey.register();
         com.shokiteufel.shokimod.handler.DeployableReminder.register();
         com.shokiteufel.shokimod.handler.KuudraKeyCost.register();
+        com.shokiteufel.shokimod.handler.JungleSkip.register();
         com.shokiteufel.shokimod.handler.SeaCreatureHp.register();
         com.shokiteufel.shokimod.handler.TrashBooks.register();
         com.shokiteufel.shokimod.handler.SoundMute.register();
@@ -541,6 +542,11 @@ public class ShokiMod implements ClientModInitializer {
                         }))
                         // /shoki refuel -> the target of the chat line "[Refuel: n Oil Barrels]": gets the barrels from the sack
                         // (/gfs OIL_BARREL n), waits a second and makes the call (/call jotraeline). The amount is stored in the mod
+                        // /shoki jungleskip -> the target of the chat line "[Calculate Jungle Skip]": the three points of the Jungle Temple skip
+                        .then(ClientCommands.literal("jungleskip").executes(context -> {
+                            com.shokiteufel.shokimod.handler.JungleSkip.run();
+                            return 1;
+                        }))
                         .then(ClientCommands.literal("refuel").executes(context -> {
                             com.shokiteufel.shokimod.handler.DrillRefuel.run();
                             return 1;

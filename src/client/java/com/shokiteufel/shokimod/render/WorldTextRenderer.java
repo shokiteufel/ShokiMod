@@ -24,6 +24,7 @@ public class WorldTextRenderer {
     private static final double CORPSE_RANGE = 80.0;
     /** The color of the point after next of a round */
     private static final int ROUTE_NEXT = 0xFFFF5555;
+    private static final int JUNGLE_SKIP = 0xFF55FF55;
 
     public static void render(Minecraft client) {
         if (client.player == null) return;
@@ -35,6 +36,20 @@ public class WorldTextRenderer {
         renderGemstoneVeins(client);
         renderSpawnRoute(client);
         renderCrystalPlaces();
+        renderJungleSkip(client);
+    }
+
+    /** Mining > Reminder > Jungle Skip: the three calculated points, each as a frame with its number and the distance, through walls - until the lobby is left */
+    private static void renderJungleSkip(Minecraft client) {
+        var points = com.shokiteufel.shokimod.handler.JungleSkip.waypoints();
+        for (int i = 0; i < points.size(); i++) {
+            var p = points.get(i);
+            BlockPos pos = new BlockPos(p.x(), p.y(), p.z());
+            GizmoProperties box = Gizmos.cuboid(pos, GizmoStyle.stroke(JUNGLE_SKIP, MARKER_LINE_WIDTH));
+            box.setAlwaysOnTop();
+            double distance = Math.sqrt(client.player.distanceToSqr(p.x() + 0.5, p.y() + 0.5, p.z() + 0.5));
+            renderGizmoLabel(com.shokiteufel.shokimod.handler.JungleSkip.label(i + 1, distance), pos, JUNGLE_SKIP);
+        }
     }
 
     /**
