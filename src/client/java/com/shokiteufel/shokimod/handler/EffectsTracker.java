@@ -47,7 +47,7 @@ public final class EffectsTracker {
     private static final Pattern REMAINING = Pattern.compile("^Remaining: (?<time>[\\d:]+)$");
     private static final Pattern TAB_EFFECT = Pattern.compile(
             " *(?<effect>[\\w\\-' ]+ (?<tier>[IVXLC]+)) ?(?:|[: ])+(?<time>[dhms0-9 ]+)");
-    private static final Pattern DURATION_PART = Pattern.compile("(\\d+)([dhms])");
+    private static final Pattern DURATION_PART = Pattern.compile("(\\d+)([Mdhms])");
     private static final Pattern COLOUR_CODE = Pattern.compile("(?i)§[0-9A-FK-OR]");
     private static final String GOD_FILTER = "▶ God Potion Effects";
     private static final String CLEARED = "You cleared all of your active effects!";
@@ -228,8 +228,27 @@ public final class EffectsTracker {
 
     // ------------------------------------------------------------------ Drinking and eating
 
-    /** Something consumed: whose time grows by how much. {@code god}: the God Potion */
-    record Consumed(String name, long millis, boolean god) {
+    /**
+     * Something consumed: whose time grows by how much. {@code god}: the God Potion. {@code total}: the line names how long the effect lasts from now, not what was added
+     * (the Brine Tonic: "You can now charm ... for 4d!").
+     */
+    record Consumed(String name, long millis, boolean god, boolean total) {
+        Consumed(String name, long millis, boolean god) {
+            this(name, millis, god, false);
+        }
+    }
+
+    /**
+     * "SALT! You can now charm Galatea Sea Creatures Shards for 4d!" - the Brine Tonic. From the user's logs (224 lines, 19 December): the time is what is left in total, cut off
+     * after its largest unit, also as "46h" and "1M 2d"; two tonics in a row went from "24h" to "47h" and from "46h" to "2d", so one tonic is 24 hours.
+     */
+    private static final Pattern BRINE_DRUNK = Pattern.compile("^SALT! You can now charm .+ for (?<time>[0-9dhmsM ]+)!");
+    static final String BRINE_NAME = "Brine Tonic";
+    static final long BRINE_MILLIS = 24L * 3_600_000L;
+
+    /** Pure: the remaining time after a tonic: what was left plus a day, kept inside the range the line allows */
+    static long brineLeft(long leftBefore, long shown) {
+        return fitted(Math.max(0L, leftBefore) + BRINE_MILLIS, shown);
     }
 
     /** "SIP! The God Potion grants you powers for 28h 48m!" - the first word changes (SIP, SLURP, GULP) */
@@ -251,6 +270,11 @@ public final class EffectsTracker {
         if (god.find()) {
             long ms = durationOf(god.group("time"));
             return ms > 0L ? new Consumed(GOD_NAME, ms, true) : null;
+        }
+        Matcher brine = BRINE_DRUNK.matcher(line);
+        if (brine.find()) {
+            long ms = durationOf(brine.group("time"));
+            return ms > 0L ? new Consumed(BRINE_NAME, ms, false, true) : null;
         }
         Matcher mixin = MIXIN_DRUNK.matcher(line);
         if (mixin.find()) {
@@ -291,7 +315,7 @@ public final class EffectsTracker {
 
     private static void consume(Consumed c, long now) {
         EffectEntry entry = entryFor(c);
-        entry.expiry = extended(entry.expiry, now, c.millis());
+        entry.expiry = c.total() ? now + brineLeft(entry.expiry - now, c.millis()) : extended(entry.expiry, now, c.millis());
         forget(key(entry.name));
         ModConfig.INSTANCE.saveNow();
         ShokiMod.LOGGER.info("[Effects] consumed {}: +{} -> {} left", c.name(), com.shokiteufel.shokimod.render.hud.EffectsHud.format(c.millis()),
@@ -869,7 +893,12 @@ public final class EffectsTracker {
         boolean changed = false;
         for (String line : TabListScanner.lastLines()) {
             Matcher m = TAB_EFFECT.matcher(line);
-            if (!m.matches()) continue;
+            if (!m.matches()) {
+                // The God Potion has no level, so the pattern above does not know it: " God Potion: 1d 4h"
+                long god = tabGodMillis(line);
+                if (god > 0L) changed |= fitToTab(godEntry(), god, now);
+                continue;
+            }
             EffectEntry entry = cfg().list.get(key(m.group("effect")));
             // A mixin from the list that appears in the tab list for the first time: from now on with the name from the game
             if (entry == null && isMixin(m.group("effect"))) {
@@ -880,28 +909,48 @@ public final class EffectsTracker {
 
             long shown = durationOf(m.group("time"));
             if (shown <= 0L) continue;
-            long unit = shown % 60_000L != 0L ? 1000L
-                    : shown % 3_600_000L != 0L ? 60_000L
-                    : shown % 86_400_000L != 0L ? 3_600_000L : 86_400_000L;
-            long upper = shown + unit;
-            long estimate = entry.expiry <= 0L ? 0L : entry.expiry - now;
-            // The estimate stays as long as it lies within the range that the display allows
-            long fixed = estimate < shown ? shown : estimate >= upper ? upper - 1000L : estimate;
-            if (Math.abs(fixed - estimate) > 1000L || entry.expiry <= 0L) {
-                long before = entry.expiry;
-                entry.expiry = now + fixed;
-                // The alarms apply again once the effect has really been renewed. A display
-                // that stands still (Smoldering Polarization does not always count down) only pushes
-                // the end back second by second - that is not a new effect, and
-                // every reset made the alarm go off again every second
-                if (before <= 0L || entry.expiry - before > REFRESH_MILLIS) forget(key(entry.name));
-                changed = true;
-            }
+            changed |= fitToTab(entry, shown, now);
         }
         if (changed) {
             captureQuiet();
             ModConfig.INSTANCE.saveNow();
         }
+    }
+
+    private static final Pattern TAB_GOD = Pattern.compile("^ *God Potion ?:? *(?<time>(?:\\d+[dhms] ?)+)$");
+
+    /** Pure: the time behind "God Potion" in a line of the tab list, or 0 if the line is another one */
+    static long tabGodMillis(String line) {
+        if (line == null || line.indexOf("God Potion") < 0) return 0L;
+        Matcher m = TAB_GOD.matcher(line.trim());
+        return m.matches() ? durationOf(m.group("time")) : 0L;
+    }
+
+    /**
+     * Pure: where the remaining time lands if the tab list shows {@code shown}. The display is cut off after its last unit ("1d 4h" is anything from 28 to just under 29 hours):
+     * an estimate inside that range stays, one outside moves to its edge.
+     */
+    static long fitted(long estimate, long shown) {
+        long unit = shown % 60_000L != 0L ? 1000L
+                : shown % 3_600_000L != 0L ? 60_000L
+                : shown % 86_400_000L != 0L ? 3_600_000L : 86_400_000L;
+        long upper = shown + unit;
+        return estimate < shown ? shown : estimate >= upper ? upper - 1000L : estimate;
+    }
+
+    /** The end of an effect follows what the tab list shows. @return whether it moved */
+    private static boolean fitToTab(EffectEntry entry, long shown, long now) {
+        long estimate = entry.expiry <= 0L ? 0L : entry.expiry - now;
+        long fixed = fitted(estimate, shown);
+        if (Math.abs(fixed - estimate) <= 1000L && entry.expiry > 0L) return false;
+        long before = entry.expiry;
+        entry.expiry = now + fixed;
+        // The alarms apply again once the effect has really been renewed. A display
+        // that stands still (Smoldering Polarization does not always count down) only pushes
+        // the end back second by second - that is not a new effect, and
+        // every reset made the alarm go off again every second
+        if (before <= 0L || entry.expiry - before > REFRESH_MILLIS) forget(key(entry.name));
+        return true;
     }
 
     /** "Remaining: 105:01:34" from the description, in milliseconds */
@@ -934,6 +983,8 @@ public final class EffectsTracker {
         while (m.find()) {
             long n = Long.parseLong(m.group(1));
             total += switch (m.group(2)) {
+                // A month in the game's notation ("1M 2d"); thirty days, the tab list corrects the rest
+                case "M" -> n * 30L * 86_400_000L;
                 case "d" -> n * 86_400_000L;
                 case "h" -> n * 3_600_000L;
                 case "m" -> n * 60_000L;

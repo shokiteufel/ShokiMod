@@ -45,6 +45,18 @@ class EffectsConsumeTest {
     }
 
     @Test
+    void theBrineTonicNamesHowLongItLastsFromNow() {
+        assertEquals(new EffectsTracker.Consumed("Brine Tonic", 96 * H, false, true), EffectsTracker.consumed("SALT! You can now charm Galatea Sea Creatures Shards for 4d!"));
+        assertNull(EffectsTracker.consumed("SALT! Salt overload!"));
+        assertEquals(46 * H, EffectsTracker.consumed("SALT! You can now charm monster Shards for 46h!").millis());
+        assertEquals(32 * 24 * H, EffectsTracker.consumed("SALT! You can now charm monster Shards for 1M 2d!").millis());
+        // The user's log: "24h" and one tonic later "47h"; "46h" and one later "2d"
+        assertEquals(47 * H + 30 * M, EffectsTracker.brineLeft(23 * H + 30 * M, 47 * H), "a day on top, inside what the line shows");
+        assertEquals(70 * H + 10 * M, EffectsTracker.brineLeft(46 * H + 10 * M, 48 * H), "2d is anything from 48 hours to just under 72");
+        assertEquals(96 * H, EffectsTracker.brineLeft(0, 96 * H), "nothing known before: what the line says");
+    }
+
+    @Test
     void otherLinesAreNothingConsumed() {
         assertNull(EffectsTracker.consumed("You bought God Potion!"));
         assertNull(EffectsTracker.consumed("God Potion expires in 30 Minutes"));
@@ -65,6 +77,18 @@ class EffectsConsumeTest {
         assertEquals(20 * H, EffectsTracker.commonMillis(List.of(20 * H, 20 * H + 1_000, 30 * H, 20 * H)) / H * H);
         assertEquals(-1, EffectsTracker.commonMillis(List.of(20 * H)), "one alone proves nothing");
         assertEquals(-1, EffectsTracker.commonMillis(List.of()));
+    }
+
+    @Test
+    void theTabListNamesTheGodPotionWithoutALevel() {
+        assertEquals(28 * H, EffectsTracker.tabGodMillis(" God Potion: 1d 4h"));
+        assertEquals(35 * M + 10_000, EffectsTracker.tabGodMillis("God Potion 35m 10s"));
+        assertEquals(0, EffectsTracker.tabGodMillis(" Speed VIII: 1d 4h"));
+        assertEquals(0, EffectsTracker.tabGodMillis("You have a God Potion active!"));
+        // "1d 4h" is anything from 28 hours to just under 29: an estimate inside stays, one outside moves to the edge
+        assertEquals(28 * H + 30 * M, EffectsTracker.fitted(28 * H + 30 * M, 28 * H));
+        assertEquals(28 * H, EffectsTracker.fitted(20 * H, 28 * H));
+        assertEquals(29 * H - 1_000, EffectsTracker.fitted(40 * H, 28 * H));
     }
 
     @Test
