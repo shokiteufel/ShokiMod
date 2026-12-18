@@ -34,6 +34,8 @@ public final class CurrentChatHud {
     /** Should the panel be drawn now? */
     public static boolean shownNow() {
         if (!ModConfig.INSTANCE.chatTab.currentChatDisplay) return false;
+        // In the chat bar: the input line says it, the box is not needed (unless it has a place of its own)
+        if (ModConfig.INSTANCE.chatTab.currentChatInBar && !ModConfig.INSTANCE.chatTab.currentChatFreePosition) return false;
         return HudEditorScreen.isOpen() || CurrentChatDisplay.visibleNow();
     }
 

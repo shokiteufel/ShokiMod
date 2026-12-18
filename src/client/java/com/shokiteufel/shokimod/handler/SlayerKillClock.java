@@ -15,11 +15,12 @@ package com.shokiteufel.shokimod.handler;
  *       this line in the same second). It is the most precise mark, but a perk of the slayer level: whoever does not have it does not see it.</li>
  *   <li>"SLAYER QUEST COMPLETE!" comes 1 to 2 s after the death, and after "COCOONED" only 5 to 7 s after it.</li>
  *   <li>"YOU COCOONED YOUR SLAYER BOSS" came in 20 of the 69 fights: in 15 at the moment of death, but in 5 it came 8 to 9 s before (the boss was only
- *       cocooned and died later). So on its own it is no good as the end - Skyblocker still takes it as the first message.</li>
+ *       cocooned and died later). Since 2.16.25 it is the end all the same, as with Skyblocker: the user asked for it, because what follows is only the wait for the cocooned
+ *       boss to appear.</li>
  *   <li>"NICE! SLAYER BOSS SLAIN!" did not come in any fight.</li>
  * </ul>
- * Therefore: if the "Slayer Kill" line is there, it is the end. If it is missing, the first of the death messages counts. A message like "COCOONED" waits
- * briefly for the line ({@link #deathMessage}) and is counted with the completion message ({@link #finished}) or after {@link #GIVE_UP_NANOS}.
+ * Therefore: "COCOONED" ends the fight at once ({@link #deathMessage}). Otherwise the "Slayer Kill" line is the end if it is there, and if it is missing, the completion
+ * message ({@link #finished}); a "Slayer Kill" line that nothing follows is counted after {@link #GIVE_UP_NANOS}.
  *
  * <p>The sidebar does not decide the end: a gap in it (it is rebuilt line by line) ends nothing, and its grid (read every five
  * ticks = 0.25 s) had snapped the times to ,00 ,25 ,99 in 2.4.5. It only serves for the start and for discarding: "SLAYER QUEST FAILED!"
@@ -57,6 +58,11 @@ public final class SlayerKillClock {
      * ends with the fight: the boss time and the time until death do not change because of this.
      */
     private long completeStart = -1L;
+    /**
+     * When the boss of this quest was cocooned, or -1. Then the quest ends there and not at the completion message: that one only comes when the cocooned boss appears, 5 to 9 s
+     * later, and that wait is not part of the fight (the user, 18 December: "YOU COCOONED YOUR SLAYER BOSS" is the finish).
+     */
+    private long cocoonEnd = -1L;
     /** Name (with tier) of the boss of the last quest, or null as long as no fight has been counted */
     private String lastKey = null;
     /** Since when the line "Slay the boss!" has been missing, or -1 */
@@ -101,6 +107,7 @@ public final class SlayerKillClock {
     public void questStarted(long now) {
         questStart = now;
         completeStart = now;
+        cocoonEnd = -1L;
         lastKey = null;
         cancelBoss();
     }
@@ -114,13 +121,15 @@ public final class SlayerKillClock {
      */
     public QuestDone questCompleted(long now) {
         long start = completeStart;
+        long end = cocoonEnd >= 0L ? cocoonEnd : now;
         String key = lastKey == null || lastKey.isEmpty() ? "Slayer boss" : lastKey;
         completeStart = -1L;
+        cocoonEnd = -1L;
         lastKey = null;
-        if (start < 0L || now <= start) {
+        if (start < 0L || end <= start) {
             return null;
         }
-        return new QuestDone(key, now - start);
+        return new QuestDone(key, end - start);
     }
 
     /**
@@ -189,6 +198,7 @@ public final class SlayerKillClock {
         cancelBoss();
         questStart = -1L;
         completeStart = -1L;
+        cocoonEnd = -1L;
         lastKey = null;
     }
 
@@ -221,6 +231,14 @@ public final class SlayerKillClock {
      *         (the completion message after "Slayer Kill") or it is still waiting for the line
      */
     public Kill deathMessage(long now, boolean last) {
+        if (!last) {
+            // Cocooned: the fight is over here, for the boss time and for the quest time. Only a "Slayer Kill" line that came just before is the more precise mark
+            long end = killAt >= 0L ? killAt : now;
+            if (completeStart >= 0L && cocoonEnd < 0L) {
+                cocoonEnd = end;
+            }
+            return bossStart < 0L ? null : finishAt(end, killAt >= 0L);
+        }
         if (bossStart < 0L) {
             // Nothing is running: the completion message now only ends the quest (the sidebar still shows the line for a moment)
             if (last) {
@@ -231,9 +249,6 @@ public final class SlayerKillClock {
         }
         if (deathAt < 0L) {
             deathAt = now;
-        }
-        if (!last && killAt < 0L) {
-            return null;
         }
         return finishAt(killAt >= 0L ? killAt : deathAt, killAt >= 0L);
     }

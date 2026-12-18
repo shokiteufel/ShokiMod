@@ -162,6 +162,18 @@ public final class ChatChannelTracker {
         return out.toString();
     }
 
+    /**
+     * Pure: the chat for the input line, in front of what you type: "§9Party: ", in a private conversation the name of the other one ("§6Name: "). Empty as long as nothing
+     * has been read, while a command is typed (it does not go into that chat) and once the private conversation has expired.
+     */
+    public String barPrefix(String typed, long now) {
+        if (channel == null || (typed != null && typed.startsWith("/"))) return "";
+        if (channel == ChatChannel.PRIVATE) {
+            return privatePlayer == null || privateEnd <= now ? "" : "§6" + privatePlayer + ": ";
+        }
+        return channel.display() + ": ";
+    }
+
     /** "4m 59s", "59s" */
     static String remaining(long millis) {
         long seconds = Math.max(0L, (millis + 999L) / 1000L);

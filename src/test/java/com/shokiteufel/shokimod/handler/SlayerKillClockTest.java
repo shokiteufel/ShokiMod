@@ -71,10 +71,10 @@ class SlayerKillClockTest {
     @Test
     void cocoonedAtTheMomentOfDeathCountsOnceWithTheKillLineTime() {
         questUndBoss(0L, 100 * S);
-        assertNull(clock.deathMessage(120 * S, false), "COCOONED waits for the line");
-        SlayerKillClock.Kill kill = clock.killMark(120_100_000_000L);
-        assertEquals(20_100_000_000L, kill.bossNanos());
-        assertTrue(kill.byKillLine());
+        SlayerKillClock.Kill kill = clock.deathMessage(120 * S, false);
+        assertEquals(20 * S, kill.bossNanos(), "COCOONED is the end");
+        assertFalse(kill.byKillLine());
+        assertNull(clock.killMark(120_100_000_000L), "the line right after: already counted");
         assertNull(clock.finished(126 * S), "the completion message 6 s later: already counted");
     }
 
@@ -86,32 +86,24 @@ class SlayerKillClockTest {
         assertEquals(20 * S, kill.bossNanos(), "the line is the death, not the message 0.2 s later");
     }
 
-    /** 5 of 20 "COCOONED" fights: the boss was only cocooned and died 8 to 9 s later - "COCOONED" as the end would be too short */
+    /** 5 of 20 "COCOONED" fights: the boss was only cocooned and died 8 to 9 s later - the user's wish (18 December): the cocoon is the finish all the same */
     @Test
-    void aCocoonedBossThatDiesLaterCountsFromTheKillLine() {
+    void aCocoonedBossThatDiesLaterCountsFromTheCocoon() {
         questUndBoss(0L, 100 * S);
-        assertNull(clock.deathMessage(110 * S, false));
-        SlayerKillClock.Kill kill = clock.killMark(118_500_000_000L);
-        assertEquals(18_500_000_000L, kill.bossNanos(), "not 10 s (COCOONED), but the death 8.5 s later");
+        SlayerKillClock.Kill kill = clock.deathMessage(110 * S, false);
+        assertEquals(10 * S, kill.bossNanos(), "COCOONED, not the death 8.5 s later");
+        assertNull(clock.killMark(118_500_000_000L));
+        assertNull(clock.finished(119 * S));
+        assertEquals(110 * S, clock.questCompleted(119 * S).nanos(), "the quest ends at the cocoon too");
     }
 
     @Test
     void withoutTheKillLineTheFirstDeathMessageCounts() {
         questUndBoss(0L, 100 * S);
-        assertNull(clock.deathMessage(110 * S, false), "COCOONED alone waits for the completion message");
-        SlayerKillClock.Kill kill = clock.finished(116 * S);
+        SlayerKillClock.Kill kill = clock.deathMessage(110 * S, false);
         assertEquals(10 * S, kill.bossNanos(), "as with Skyblocker: the first death message");
         assertFalse(kill.byKillLine());
-    }
-
-    @Test
-    void aWaitingDeathIsCountedAfterTheTimeoutIfNothingElseComes() {
-        questUndBoss(0L, 100 * S);
-        clock.deathMessage(110 * S, false);
-        assertNull(clock.timeout(124 * S), "14 s: not yet");
-        SlayerKillClock.Kill kill = clock.timeout(126 * S);
-        assertEquals(10 * S, kill.bossNanos());
-        assertFalse(clock.running());
+        assertNull(clock.finished(116 * S), "already counted");
     }
 
     @Test

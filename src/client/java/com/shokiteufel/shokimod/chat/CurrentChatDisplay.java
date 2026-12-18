@@ -83,6 +83,12 @@ public final class CurrentChatDisplay {
         return TRACKER.text(System.currentTimeMillis(), PartyRoster.INSTANCE.members().size());
     }
 
+    /** Chat > Current Chat Display In Chat Bar: the word in front of the typed text ("§9Party: "), or empty if it is off or nothing is to be shown */
+    public static String barPrefix(String typed) {
+        if (!FeatureGate.currentChatDisplay() || !com.shokiteufel.shokimod.data.ModConfig.INSTANCE.chatTab.currentChatInBar || !com.shokiteufel.shokimod.data.GameState.Server.isSkyblock()) return "";
+        return TRACKER.barPrefix(typed, System.currentTimeMillis());
+    }
+
     /** Is the box shown now: with the chat open, and shortly after? */
     public static boolean visibleNow() {
         Minecraft client = Minecraft.getInstance();

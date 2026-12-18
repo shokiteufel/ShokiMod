@@ -62,14 +62,14 @@ class SlayerQuestCompleteTest {
     }
 
     @Test
-    void aCocoonedBossMakesTheQuestTimeIncludeTheWait() {
+    void aCocoonedBossEndsTheQuestTimeAtTheCocoon() {
         clock.questStarted(0L);
         clock.bossGone(S);
         clock.bossSeen(KEY, 100 * S);
         clock.deathMessage(120 * S, false); // YOU COCOONED YOUR SLAYER BOSS - the boss is still alive
         clock.killMark(126 * S); // Your Slayer Kill: the death
         SlayerKillClock.QuestDone done = clock.questCompleted(128 * S);
-        assertEquals(128 * S, done.nanos(), "until the completion message: as long as it takes (here 2 s after death)");
+        assertEquals(120 * S, done.nanos(), "until the cocoon, not until the completion message 8 s later");
     }
 
     @Test

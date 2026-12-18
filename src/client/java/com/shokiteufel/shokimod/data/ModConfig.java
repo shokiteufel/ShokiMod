@@ -8412,6 +8412,11 @@ public class ModConfig extends Config {
         public boolean currentChatDisplay = false;
 
         @Expose
+        @ConfigOption(name = "Current Chat Display In Chat Bar", desc = "Needs Current Chat Display. Writes the chat into the input line itself, in front of your text: Party: hello. The box above the input is then gone, unless Free Position is on.")
+        @ConfigEditorBoolean
+        public boolean currentChatInBar = false;
+
+        @Expose
         @ConfigOption(name = "Current Chat Display Free Position", desc = "Off: the Current Chat Display sits above the chat input line, at the left edge. On: it sits where you put it with /shoki hud.")
         @ConfigEditorBoolean
         public boolean currentChatFreePosition = false;
@@ -10779,7 +10784,7 @@ public class ModConfig extends Config {
         public boolean bossKillTime = false;
 
         @Expose
-        @ConfigOption(name = "Quest kill time", desc = "Writes in chat the time from quest accepted to boss dead, plus the session average. Accept the quest with the mod on. Only in SkyBlock.")
+        @ConfigOption(name = "Quest kill time", desc = "Writes in chat the time from quest accepted to boss dead (a cocooned boss counts as dead), plus the session average. Accept the quest with the mod on. Only in SkyBlock.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 114)
         public boolean questKillTime = false;
