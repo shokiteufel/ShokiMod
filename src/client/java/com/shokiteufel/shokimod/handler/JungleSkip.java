@@ -24,8 +24,9 @@ import java.util.List;
  * The user's request (18 December, with a picture "coords from right guardian"): two "Kalhuiki Door Guardian" NPCs stand at the gate, and the points are the coordinates of the
  * right one plus {@code +4 +10 +65}, {@code +29 -32 +65} and {@code +29 -32 +48}. The temple lies somewhere else in every lobby, which is why they have to be calculated.
  *
- * "Right" as seen standing in front of the gate. The offsets lead in +z into the temple, so the gate is looked at towards +z and the right guardian is the one with the smaller x.
- * Should the two ever stand in a line along z instead, the side is taken from where the player stands.
+ * "Right" as seen standing in front of the gate: the guardian with the larger x. Checked in game by the user (18 December): the guardians stood at x 373 and 379 (same y and z), and
+ * the right points were those counted from 379; 2.16.17 took the smaller x and was six blocks off on every point. Should the two ever stand in a line along z instead, the side is
+ * taken from where the player stands.
  */
 public final class JungleSkip {
 
@@ -68,8 +69,8 @@ public final class JungleSkip {
      * @param playerX where the player stands; only asked if the guardians stand in a line along z
      */
     static Pos right(Pos a, Pos b, double playerX, double playerZ) {
-        if (Math.abs(a.x() - b.x()) >= Math.abs(a.z() - b.z())) return a.x() <= b.x() ? a : b;
-        // Looking from the player to the middle between the two: the right one is on the positive side (facing +z, right is -x)
+        if (Math.abs(a.x() - b.x()) >= Math.abs(a.z() - b.z())) return a.x() >= b.x() ? a : b;
+        // Looking from the player to the middle between the two: the right one is on the positive side (facing -z, right is +x)
         double midX = (a.x() + b.x()) / 2.0, midZ = (a.z() + b.z()) / 2.0;
         double side = (midX - playerX) * (a.z() - midZ) - (midZ - playerZ) * (a.x() - midX);
         return side >= 0 ? a : b;

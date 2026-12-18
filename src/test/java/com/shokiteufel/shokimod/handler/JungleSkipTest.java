@@ -27,11 +27,13 @@ class JungleSkipTest {
     }
 
     @Test
-    void theRightGuardianHasTheSmallerX() {
-        Pos west = new Pos(500, 100, 400), east = new Pos(507, 100, 400);
+    void theRightGuardianHasTheLargerX() {
+        // The user's lobby of 18 December: guardians at x 373 and 379, and the right points were 383 124 411, 408 82 411 and 408 82 394
+        Pos west = new Pos(373, 114, 346), east = new Pos(379, 114, 346);
         // Wherever the player stands, also behind the gate
-        assertEquals(west, JungleSkip.right(west, east, 503, 390));
-        assertEquals(west, JungleSkip.right(east, west, 503, 420));
+        assertEquals(east, JungleSkip.right(west, east, 376, 360));
+        assertEquals(east, JungleSkip.right(east, west, 376, 330));
+        assertEquals(List.of(new Pos(383, 124, 411), new Pos(408, 82, 411), new Pos(408, 82, 394)), JungleSkip.points(east));
     }
 
     @Test
