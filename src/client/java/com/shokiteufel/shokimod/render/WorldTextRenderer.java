@@ -25,6 +25,8 @@ public class WorldTextRenderer {
     /** The color of the point after next of a round */
     private static final int ROUTE_NEXT = 0xFFFF5555;
     private static final int JUNGLE_SKIP = 0xFF55FF55;
+    private static final int FEROCITY_FILL = 0xD0FF0000;
+    private static final int FEROCITY_EDGE = 0xFFFF0000;
 
     public static void render(Minecraft client) {
         if (client.player == null) return;
@@ -40,11 +42,16 @@ public class WorldTextRenderer {
         renderFerocityCake();
     }
 
-    /** Alerts > Reminder > Cake > Skip Ferocity Cake: a red frame around the cake that is to be left alone, through walls */
+    /**
+     * Alerts > Reminder > Cake > Skip Ferocity Cake: the cake that is to be left alone, painted bright red. Not through walls and without a text: it only shows where the cake
+     * itself is in view (the user's wish, 18 December).
+     */
     private static void renderFerocityCake() {
         for (var box : com.shokiteufel.shokimod.handler.FerocityCake.boxes()) {
-            Gizmos.cuboid(box, GizmoStyle.stroke(ROUTE_NEXT, MARKER_LINE_WIDTH * 2)).setAlwaysOnTop();
-            renderGizmoLabel("Ferocity - skip", BlockPos.containing(box.getCenter()), ROUTE_NEXT);
+            // A little larger than the head, so that the paint lies over it and does not flicker in its faces
+            var around = box.inflate(0.03);
+            Gizmos.cuboid(around, GizmoStyle.fill(FEROCITY_FILL));
+            Gizmos.cuboid(around, GizmoStyle.stroke(FEROCITY_EDGE, MARKER_LINE_WIDTH));
         }
     }
 
