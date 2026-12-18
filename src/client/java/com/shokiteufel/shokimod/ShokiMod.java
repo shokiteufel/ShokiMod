@@ -579,6 +579,11 @@ public class ShokiMod implements ClientModInitializer {
                             return 1;
                         }))
                         // /shoki topslayer -> the three fastest boss times per Slayer in chat, only from the highest tier (IV and V for the Vampire)
+                        // /shoki topnucleusrun -> the three fastest Crystal Nucleus runs (loot bundle to loot bundle) in chat
+                        .then(ClientCommands.literal("topnucleusrun").executes(context -> {
+                            com.shokiteufel.shokimod.handler.NucleusRunTime.showTop();
+                            return 1;
+                        }))
                         .then(ClientCommands.literal("topslayer").executes(context -> {
                             com.shokiteufel.shokimod.handler.SlayerKillTime.showTop();
                             return 1;

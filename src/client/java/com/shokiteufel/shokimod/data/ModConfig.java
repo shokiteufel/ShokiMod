@@ -2297,7 +2297,7 @@ public class ModConfig extends Config {
         public MiningReminderCategory reminder = new MiningReminderCategory();
 
         @Expose
-        @Category(name = "Nucleus runs", desc = "Crystal Nucleus runs: the Jungle Temple skip.")
+        @Category(name = "Nucleus runs", desc = "Crystal Nucleus runs: the time per run and the Jungle Temple skip.")
         public NucleusRunsCategory nucleus = new NucleusRunsCategory();
 
         @Expose
@@ -4578,6 +4578,15 @@ public class ModConfig extends Config {
 
     /** Mining > Nucleus runs: help for the runs through the Crystal Hollows (the user's sorting, 18 December) */
     public static class NucleusRunsCategory {
+
+        @Expose
+        @ConfigOption(name = "Run time", desc = "Writes how long a Nucleus run took, from one loot bundle to the next, with best time and rank. Over 10 minutes is not shown. /shoki topnucleusrun: top 3.")
+        @ConfigEditorBoolean
+        public boolean runTime = false;
+
+        /** The fastest runs in milliseconds, ascending; at most 25 (see NucleusRunTime) */
+        @Expose
+        public List<Long> runTimes = new ArrayList<>();
 
         @Expose
         @ConfigOption(name = "Jungle Skip", desc = "At the Jungle Temple gate, once per lobby: a [Calculate Jungle Skip] line. A click writes the three skip points to chat and marks them as waypoints until you leave the lobby.")
