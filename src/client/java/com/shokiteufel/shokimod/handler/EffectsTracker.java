@@ -133,6 +133,171 @@ public final class EffectsTracker {
         return GOD_POTION_EFFECTS.contains(n) || GOD_POTION_ANY_LEVEL.contains(baseOf(n));
     }
 
+    // ------------------------------------------------------------------ The God Potion as one entry
+
+    /**
+     * The God Potion is ONE entry since 2.16.21 (user request, 19 December: "take all the effects that are in the God Potion simply as 'Godpot', so that you do not have to switch
+     * 33 effects on and off"). Its effects are no longer remembered one by one; their common remaining time in /effects is the time of the potion.
+     */
+    public static final String GOD_NAME = "God Potion";
+    static final String GOD_KEY = "god potion";
+
+    public static boolean isGodEntry(EffectEntry entry) {
+        return entry != null && entry.name != null && GOD_KEY.equals(key(entry.name));
+    }
+
+    /** The remaining time most of these have in common (to five seconds), or -1 if no two agree: one effect may have been extended by a potion of its own */
+    static long commonMillis(List<Long> remaining) {
+        Map<Long, Integer> buckets = new HashMap<>();
+        long best = -1L;
+        int bestCount = 1;
+        for (Long ms : remaining) {
+            if (ms == null || ms <= 0L) continue;
+            long bucket = ms / 5000L;
+            int count = buckets.merge(bucket, 1, Integer::sum);
+            if (count > bestCount) {
+                bestCount = count;
+                best = ms;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * Pure: folds the remembered effects of the God Potion into the one entry. It is in the panel or gives an alert if one of them did; a preset slot that held one of them holds
+     * the entry instead. Its end is the one most of them had in common.
+     *
+     * @return whether anything changed
+     */
+    static boolean foldGodPotion(Map<String, EffectEntry> list, List<ModConfig.EffectPreset> presets, long now) {
+        List<String> old = new ArrayList<>();
+        boolean hud = false, alert = false;
+        List<Long> ends = new ArrayList<>();
+        for (Map.Entry<String, EffectEntry> found : list.entrySet()) {
+            EffectEntry e = found.getValue();
+            if (isGodEntry(e) || !isGodPotion(e.name)) continue;
+            old.add(found.getKey());
+            if (!e.hidden) {
+                hud |= e.hud;
+                alert |= e.alert;
+            }
+            if (e.expiry > now) ends.add(e.expiry - now);
+        }
+        if (old.isEmpty()) return false;
+        for (String k : old) list.remove(k);
+        if (!list.containsKey(GOD_KEY)) {
+            EffectEntry god = new EffectEntry();
+            god.name = GOD_NAME;
+            god.hud = hud;
+            god.alert = alert;
+            long common = commonMillis(ends);
+            god.expiry = common > 0L ? now + common : 0L;
+            list.put(GOD_KEY, god);
+        }
+        for (ModConfig.EffectPreset p : presets) {
+            for (List<String> names : List.of(p.hud, p.alert)) {
+                if (names.removeAll(old) && !names.contains(GOD_KEY)) names.add(GOD_KEY);
+            }
+        }
+        return true;
+    }
+
+    private static boolean godFolded = false;
+
+    /** Once per game start */
+    private static void foldGodPotionOnce() {
+        if (godFolded) return;
+        godFolded = true;
+        if (foldGodPotion(cfg().list, cfg().presets, System.currentTimeMillis())) {
+            ModConfig.INSTANCE.saveNow();
+            ShokiMod.LOGGER.info("[Effects] the effects of the God Potion are one entry now");
+        }
+    }
+
+    /** The entry of the God Potion; a new one is in the panel and gives an alert, like every newly remembered effect */
+    private static EffectEntry godEntry() {
+        EffectEntry god = cfg().list.get(GOD_KEY);
+        if (god == null) {
+            god = new EffectEntry();
+            god.name = GOD_NAME;
+            cfg().list.put(GOD_KEY, god);
+            captureQuiet();
+        }
+        return god;
+    }
+
+    // ------------------------------------------------------------------ Drinking and eating
+
+    /** Something consumed: whose time grows by how much. {@code god}: the God Potion */
+    record Consumed(String name, long millis, boolean god) {
+    }
+
+    /** "SIP! The God Potion grants you powers for 28h 48m!" - the first word changes (SIP, SLURP, GULP) */
+    private static final Pattern GOD_DRUNK = Pattern.compile("^[A-Z]+! The God Potion grants you powers for (?<time>[0-9dhms ]+)!");
+    /** "SCHLURP! The Glowing Mush Mixin grants you effects for 86h 24m! ..." and "SCHLURP! The effects of the Wolf Fur Mixin have been extended by 86h 24m! ..." */
+    private static final Pattern MIXIN_DRUNK = Pattern.compile(
+            "^[A-Z]+! (?:The (?<fresh>.+?) grants you effects for|The effects of the (?<more>.+?) have been extended by) (?<time>[0-9dhms ]+)!");
+    /** The gummy bear names no time: it gives Smoldering Polarization I for an hour */
+    private static final String GUMMY_EATEN = "You ate a Re-heated Gummy Polar Bear!";
+    static final String GUMMY_EFFECT = "Smoldering Polarization I";
+    static final long GUMMY_MILLIS = 60L * 60_000L;
+
+    /** Pure: what this chat line says was consumed, or null. The lines are from the user's logs (19 December) */
+    static Consumed consumed(String plain) {
+        if (plain == null) return null;
+        String line = plain.trim();
+        if (line.equals(GUMMY_EATEN)) return new Consumed(GUMMY_EFFECT, GUMMY_MILLIS, false);
+        Matcher god = GOD_DRUNK.matcher(line);
+        if (god.find()) {
+            long ms = durationOf(god.group("time"));
+            return ms > 0L ? new Consumed(GOD_NAME, ms, true) : null;
+        }
+        Matcher mixin = MIXIN_DRUNK.matcher(line);
+        if (mixin.find()) {
+            long ms = durationOf(mixin.group("time"));
+            String name = mixin.group("fresh") != null ? mixin.group("fresh") : mixin.group("more");
+            return ms > 0L ? new Consumed(name.trim(), ms, false) : null;
+        }
+        return null;
+    }
+
+    /** Pure: the new end. A running effect gets the time on top, one that has run out (or is unknown) starts now */
+    static long extended(long expiry, long now, long add) {
+        return Math.max(expiry, now) + add;
+    }
+
+    /** The entry for something consumed: the one with the same name without level and "Mixin", otherwise a new one */
+    private static EffectEntry entryFor(Consumed c) {
+        if (c.god()) return godEntry();
+        String base = baseOf(c.name());
+        for (EffectEntry e : cfg().list.values()) {
+            if (isGodEntry(e) || !baseOf(e.name).equals(base)) continue;
+            // A mixin from the list that nobody has ticked or hidden yet: drunk for the first time, it comes with panel and alert like every new effect
+            if (e.seeded && !e.hud && !e.alert && !e.hidden) {
+                e.hud = true;
+                e.alert = true;
+                captureQuiet();
+            }
+            return e;
+        }
+        EffectEntry e = new EffectEntry();
+        e.name = c.name();
+        // A mixin's line names it without its level: the first look at /effects or the tab list gives it the real name (see adoptSeeded)
+        e.seeded = !c.name().equals(GUMMY_EFFECT);
+        cfg().list.put(key(e.name), e);
+        captureQuiet();
+        return e;
+    }
+
+    private static void consume(Consumed c, long now) {
+        EffectEntry entry = entryFor(c);
+        entry.expiry = extended(entry.expiry, now, c.millis());
+        forget(key(entry.name));
+        ModConfig.INSTANCE.saveNow();
+        ShokiMod.LOGGER.info("[Effects] consumed {}: +{} -> {} left", c.name(), com.shokiteufel.shokimod.render.hud.EffectsHud.format(c.millis()),
+                com.shokiteufel.shokimod.render.hud.EffectsHud.format(entry.expiry - now));
+    }
+
     /** The effects in two groups: what the God Potion grants and everything else. An empty group is left out */
     public static List<Group> groups(boolean hidden) {
         return groups(hidden, Tab.ALL);
@@ -284,7 +449,7 @@ public final class EffectsTracker {
         List<EffectEntry> mixins = new ArrayList<>();
         List<EffectEntry> other = new ArrayList<>();
         for (EffectEntry e : sorted(hidden)) {
-            if (isGodPotion(e.name)) god.add(e);
+            if (isGodEntry(e) || isGodPotion(e.name)) god.add(e);
             else {
                 (isMixin(e.name) ? mixins : other).add(e);
             }
@@ -536,6 +701,7 @@ public final class EffectsTracker {
     public static void tick(Minecraft client) {
         if (client == null || client.player == null || client.level == null) return;
         long now = System.currentTimeMillis();
+        foldGodPotionOnce();
         if (cfg().enabled) seedCatalogue();
 
         if (client.gui.screen() instanceof AbstractContainerScreen<?> screen && now - lastMenuLook >= MENU_GAP_MILLIS) {
@@ -589,6 +755,14 @@ public final class EffectsTracker {
         boolean paused = last > 0L && now - last >= PAUSE_MILLIS;
         if (paused || standing) {
             for (EffectEntry e : c.list.values()) e.expiry = afterPause(e.expiry, last, now, standing);
+        } else {
+            // Hypixel: "They will pause if your God Potion expires." - a mixin stands still while the God Potion is known to have run out
+            EffectEntry god = c.list.get(GOD_KEY);
+            if (god != null && god.expiry > 0L && god.expiry <= last) {
+                for (EffectEntry e : c.list.values()) {
+                    if (isMixin(e.name)) e.expiry = afterPause(e.expiry, last, now, true);
+                }
+            }
         }
         if (paused || now - onlineSavedAt >= ONLINE_SAVE_MILLIS) {
             onlineSavedAt = now;
@@ -597,7 +771,14 @@ public final class EffectsTracker {
     }
 
     public static void onChatMessage(String plain) {
-        if (plain == null || !cfg().enabled || !CLEARED.equals(plain.trim())) return;
+        if (plain == null) return;
+        // Like the menu, also with the feature off: what was drunk is remembered, and whoever switches the panel on later has the times
+        Consumed consumed = consumed(plain);
+        if (consumed != null) {
+            consume(consumed, System.currentTimeMillis());
+            return;
+        }
+        if (!cfg().enabled || !CLEARED.equals(plain.trim())) return;
         for (EffectEntry e : cfg().list.values()) e.expiry = 0L;
         earlyFired.clear();
         expiredFired.clear();
@@ -618,17 +799,19 @@ public final class EffectsTracker {
             return;
         }
 
-        // If the filter shows the God Potion, these are not the effects we are looking for
+        // If the filter shows the God Potion, only its time is read here
+        boolean godOnly = false;
         for (Slot slot : screen.getMenu().slots) {
             ItemStack stack = slot.getItem();
             if (stack.isEmpty()) continue;
             if (clean(stack.getHoverName().getString()).equals("Filter")
                     && lore(stack).stream().anyMatch(GOD_FILTER::equals)) {
-                return;
+                godOnly = true;
             }
         }
 
         boolean changed = false;
+        List<Long> godTimes = new ArrayList<>();
         for (Slot slot : screen.getMenu().slots) {
             ItemStack stack = slot.getItem();
             if (stack.isEmpty()) continue;
@@ -637,6 +820,12 @@ public final class EffectsTracker {
 
             String name = clean(stack.getHoverName().getString());
             if (name.isEmpty()) continue;
+            // The effects of the God Potion are one entry: their common time is its time
+            if (isGodPotion(name)) {
+                godTimes.add(ms);
+                continue;
+            }
+            if (godOnly) continue;
             EffectEntry entry = cfg().list.get(key(name));
             if (entry == null) {
                 // A mixin that was already there from the list: it gets the name the game gives it
@@ -657,6 +846,15 @@ public final class EffectsTracker {
             if (Math.abs(entry.expiry - end) > 2000L) {
                 entry.expiry = end;
                 forget(key(name));
+                changed = true;
+            }
+        }
+        long godMillis = commonMillis(godTimes);
+        if (godMillis > 0L) {
+            EffectEntry god = godEntry();
+            if (Math.abs(god.expiry - (now + godMillis)) > 5000L) {
+                god.expiry = now + godMillis;
+                forget(GOD_KEY);
                 changed = true;
             }
         }
