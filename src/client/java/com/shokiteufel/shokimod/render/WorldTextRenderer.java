@@ -39,7 +39,7 @@ public class WorldTextRenderer {
         renderJungleSkip(client);
     }
 
-    /** Mining > Reminder > Jungle Skip: the three calculated points, each as a frame with its number and the distance, through walls - until the lobby is left */
+    /** Mining > Nucleus runs > Jungle Skip: the three calculated points, each as a frame with its number and the distance, through walls - until the lobby is left */
     private static void renderJungleSkip(Minecraft client) {
         var points = com.shokiteufel.shokimod.handler.JungleSkip.waypoints();
         for (int i = 0; i < points.size(); i++) {

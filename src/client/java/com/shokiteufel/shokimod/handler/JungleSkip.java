@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Mining > Reminder > Jungle Skip: at the gate of the Jungle Temple (Crystal Hollows) a chat line "[Calculate Jungle Skip]" comes once per lobby; the click writes the
+ * Mining > Nucleus runs > Jungle Skip: at the gate of the Jungle Temple (Crystal Hollows) a chat line "[Calculate Jungle Skip]" comes once per lobby; the click writes the
  * three points of the skip into the chat and marks them in the world as waypoints. They belong to this lobby: on leaving it they are gone (user, the same day: "only for
  * the lobby, and gone again as soon as you leave it").
  *
@@ -102,7 +102,7 @@ public final class JungleSkip {
     private static void tick(Minecraft client) {
         if (++ticks < LOOK_EVERY_TICKS) return;
         ticks = 0;
-        if (offered || !ModConfig.INSTANCE.mining.reminder.jungleSkip) return;
+        if (offered || !ModConfig.INSTANCE.mining.nucleus.jungleSkip) return;
         if (client == null || client.level == null || client.player == null) return;
         if (!GameState.Server.isSkyblock() || !AREA.equals(GameState.Server.map)) return;
         Pos found = find(client);

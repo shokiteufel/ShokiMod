@@ -10,12 +10,21 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-/** Mining > Reminder > Jungle Skip: the right guardian and the three points counted from it */
+/** Mining > Nucleus runs > Jungle Skip: the right guardian and the three points counted from it */
 class JungleSkipTest {
 
     @Test
     void offFromTheStart() {
-        assertFalse(new ModConfig().mining.reminder.jungleSkip);
+        assertFalse(new ModConfig().mining.nucleus.jungleSkip);
+    }
+
+    @Test
+    void theSwitchMovesFromReminderToNucleusRuns() {
+        ModConfig.MiningCategory mining = new ModConfig().mining;
+        mining.reminder.jungleSkip = true;
+        ModConfig.migrateJungleSkip(mining);
+        assertEquals(true, mining.nucleus.jungleSkip);
+        assertEquals(null, mining.reminder.jungleSkip);
     }
 
     @Test

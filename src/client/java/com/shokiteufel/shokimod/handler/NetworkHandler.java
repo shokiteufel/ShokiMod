@@ -46,7 +46,7 @@ public class NetworkHandler {
             com.shokiteufel.shokimod.scanner.ItemChanges.reset();
             // The first essence count in the new profile is the starting point, not a find
             com.shokiteufel.shokimod.scanner.EssenceState.reset();
-            // Mining > Reminder > Jungle Skip: the temple of the next lobby lies somewhere else
+            // Mining > Nucleus runs > Jungle Skip: the temple of the next lobby lies somewhere else
             JungleSkip.reset();
             PestReminder.reset();
             VisitorReminder.reset();

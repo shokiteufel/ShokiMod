@@ -907,6 +907,7 @@ public class ModConfig extends Config {
         // The Forge lived in a category of its own up to 2.2.2, now under Mining
         if (migrateForge(INSTANCE)) INSTANCE.saveNow();
         if (INSTANCE.mining.forge == null) INSTANCE.mining.forge = new ForgeCategory();
+        migrateJungleSkip(INSTANCE.mining);
         if (INSTANCE.mining.corpseTracker == null) INSTANCE.mining.corpseTracker = new CorpseTrackerCategory();
         INSTANCE.mining.corpseTracker.repair();
         repairCrystalMap(INSTANCE.mining);
@@ -2257,6 +2258,16 @@ public class ModConfig extends Config {
         public float hudOpacity = HUD_BACKGROUND;
     }
 
+    /** Jungle Skip moved from Mining > Reminder to Mining > Nucleus runs (2.16.19): whoever had it on keeps it on */
+    public static void migrateJungleSkip(MiningCategory mining) {
+        if (mining.nucleus == null) mining.nucleus = new NucleusRunsCategory();
+        if (mining.reminder == null) mining.reminder = new MiningReminderCategory();
+        if (mining.reminder.jungleSkip != null) {
+            if (mining.reminder.jungleSkip) mining.nucleus.jungleSkip = true;
+            mining.reminder.jungleSkip = null;
+        }
+    }
+
     public static class MiningCategory {
 
         @Expose
@@ -2284,6 +2295,10 @@ public class ModConfig extends Config {
         @Expose
         @Category(name = "Reminder", desc = "Clickable mining chat lines that do the next step for you.")
         public MiningReminderCategory reminder = new MiningReminderCategory();
+
+        @Expose
+        @Category(name = "Nucleus runs", desc = "Crystal Nucleus runs: the Jungle Temple skip.")
+        public NucleusRunsCategory nucleus = new NucleusRunsCategory();
 
         @Expose
         @Category(name = "Forge", desc = "Forge in the Dwarven Mines: time of every slot in a panel.")
@@ -4548,13 +4563,21 @@ public class ModConfig extends Config {
      * 100 you die. You are warned once when it reaches the threshold - 90 by default. Like the other
      * warnings, off by default.
      */
-    /** Mining > Reminder: clickable chat lines: the drill that is running out of fuel, and the skip of the Jungle Temple */
+    /** Mining > Reminder: clickable chat lines. So far one: the drill that is running out of fuel */
     public static class MiningReminderCategory {
 
         @Expose
         @ConfigOption(name = "Drill fuel", desc = "When a drill reports its fuel, adds a clickable [Refuel: 5 Oil Barrels] line. A click runs /gfs OIL_BARREL, then /call jotraeline.")
         @ConfigEditorBoolean
         public boolean drillRefuel = false;
+
+        /** Jungle Skip was here in 2.16.17 and 2.16.18; it lives under Mining > Nucleus runs since 2.16.19 and is moved there on loading */
+        @Expose
+        public Boolean jungleSkip = null;
+    }
+
+    /** Mining > Nucleus runs: help for the runs through the Crystal Hollows (the user's sorting, 18 December) */
+    public static class NucleusRunsCategory {
 
         @Expose
         @ConfigOption(name = "Jungle Skip", desc = "At the Jungle Temple gate, once per lobby: a [Calculate Jungle Skip] line. A click writes the three skip points to chat and marks them as waypoints until you leave the lobby.")
