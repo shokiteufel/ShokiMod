@@ -55,7 +55,11 @@ public final class NearbyOverlay {
     public static void frameStart() {
         drawnThisFrame = false;
         behindDrawnThisFrame = false;
+        fallbackAsked = false;
     }
+
+    /** Has {@link #drawIfMissed} already been asked in this frame? It is called at the end of the window's method and once more after the call of that method (GuiScreenPassMixin) */
+    private static boolean fallbackAsked = false;
 
     /** Noted that drawing happened in this frame */
     static void markDrawn() {
@@ -72,6 +76,8 @@ public final class NearbyOverlay {
      * If the ordinary path ran, the call costs two queries.
      */
     public static void drawIfMissed(GuiGraphicsExtractor graphics, net.minecraft.client.gui.screens.Screen screen) {
+        if (fallbackAsked) return;
+        fallbackAsked = true;
         if (!(screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) || !anyPanel()) return;
         if (drawnThisFrame) {
             // The ordinary path ran: the overview no longer cancels it (it was switched off) - the panels lie as usual again

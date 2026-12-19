@@ -90,6 +90,8 @@ public final class ChestValueHud {
      * and get lost. It then sits at the left edge of the screen. No particular mod is asked for - only the slots of the chest itself, not those of the inventory.
      */
     private static boolean rearranged(AbstractContainerScreen<?> window) {
+        // An overview that draws instead of the window without moving its slots (NoammAddons): the window's edge means nothing there either
+        if (NearbyOverlay.behindOverlay(window)) return true;
         for (Slot slot : window.getMenu().slots) {
             if (slot.container instanceof Inventory) continue;
             if (slotOutside(slot.x, slot.y)) return true;
