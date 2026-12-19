@@ -210,8 +210,20 @@ public final class FrozenBlaze {
      * The line must be passed without color codes.
      */
     public static boolean hidesLootshare(String unformatted) {
-        if (!wearing || !ModConfig.INSTANCE.fishing.frozenBlaze.hideLootshare) return false;
-        return unformatted != null && LOOTSHARE_ASSIST.matcher(unformatted.trim()).matches();
+        ModConfig.FrozenBlazeCategory c = ModConfig.INSTANCE.fishing.frozenBlaze;
+        if (!wearing || !c.hideLootshare) return false;
+        return hidesLootshare(unformatted, c.stillShowShardLootshare);
+    }
+
+    /** "... You received 3 Silkbreeze Shards for assisting ..." / "... a Titanoboa Shard for assisting ...": the shared loot is a shard */
+    private static final java.util.regex.Pattern LOOTSHARE_SHARD = java.util.regex.Pattern.compile(" Shards? for assisting ");
+
+    /** Pure: is this a lootshare line to hide? With {@code keepShards} the lines that name a shard stay ("Still show Shard LS") */
+    static boolean hidesLootshare(String unformatted, boolean keepShards) {
+        if (unformatted == null) return false;
+        String line = unformatted.trim();
+        if (!LOOTSHARE_ASSIST.matcher(line).matches()) return false;
+        return !(keepShards && LOOTSHARE_SHARD.matcher(line).find());
     }
 
     /** The start of every line of the NPC "Tribe Member": "[NPC] Tribe Member: ..." - written in lowercase, compared ignoring case */

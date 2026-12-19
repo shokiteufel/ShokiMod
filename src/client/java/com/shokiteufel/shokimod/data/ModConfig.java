@@ -3230,6 +3230,11 @@ public class ModConfig extends Config {
         public boolean hideLootshare = false;
 
         @Expose
+        @ConfigOption(name = "Still show Shard LS", desc = "With Hide lootshare messages on, lootshare lines that name a shard stay in chat ('... You received 3 Silkbreeze Shards for assisting <player>!'). Only listed while Hide lootshare messages is on.")
+        @ConfigEditorBoolean
+        public boolean stillShowShardLootshare = false;
+
+        @Expose
         @ConfigOption(name = "Hide Tribe Member", desc = "Hides '[NPC] Tribe Member: ...' lines and the Agarimoo fumes line in full Frozen Blaze armor. Other chat stays.")
         @ConfigEditorBoolean
         public boolean hideTribeMember = false;

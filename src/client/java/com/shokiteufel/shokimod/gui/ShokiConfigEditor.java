@@ -125,6 +125,7 @@ public class ShokiConfigEditor extends MoulConfigEditor<ModConfig> {
         this.constructed = true;
         this.appliedUpdate263 = FeatureGate.update263();
         hideUpdate263Options();
+        hideDependentOptions();
     }
 
     /**
@@ -138,6 +139,53 @@ public class ShokiConfigEditor extends MoulConfigEditor<ModConfig> {
     public void updateSearchResults(boolean reset) {
         super.updateSearchResults(reset);
         hideUpdate263Options();
+        hideDependentOptions();
+    }
+
+    /**
+     * An entry that is only listed while another switch is on: its field in {@link ModConfig} and the question whether that switch is on. The user's request
+     * (19.12.): "Still show Shard LS" is only shown when Hide loot share is on.
+     */
+    private record Dependent(Field field, java.util.function.BooleanSupplier shown) {
+    }
+
+    private static final List<Dependent> DEPENDENT = dependents();
+
+    private static List<Dependent> dependents() {
+        try {
+            return List.of(new Dependent(ModConfig.FrozenBlazeCategory.class.getField("stillShowShardLootshare"),
+                    () -> ModConfig.INSTANCE.fishing.frozenBlaze.hideLootshare));
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            ShokiMod.LOGGER.warn("A dependent entry of the settings was not found, it stays listed.", e);
+            return List.of();
+        }
+    }
+
+    /** Which of the dependent entries are shown, as bits: if it changes, the entries are rebuilt */
+    private int appliedDependents = -1;
+
+    private static int dependentState() {
+        int bits = 0;
+        for (int i = 0; i < DEPENDENT.size(); i++) if (DEPENDENT.get(i).shown().getAsBoolean()) bits |= 1 << i;
+        return bits;
+    }
+
+    @SuppressWarnings("unchecked")
+    private void hideDependentOptions() {
+        // Noted first: whatever happens below, the entries are not rebuilt in every frame
+        appliedDependents = dependentState();
+        if (VISIBLE_OPTIONS == null || DEPENDENT.isEmpty()) return;
+        try {
+            Set<ProcessedOption> visible = (Set<ProcessedOption>) VISIBLE_OPTIONS.get(this);
+            if (visible == null) return;
+            for (Dependent dependent : DEPENDENT) {
+                if (dependent.shown().getAsBoolean()) continue;
+                ProcessedOption option = getOptionFromField(dependent.field());
+                if (option != null) visible.remove(option);
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            if (constructed) ShokiMod.LOGGER.warn("Could not hide a dependent entry of the settings.", e);
+        }
     }
 
     @SuppressWarnings("unchecked")
@@ -170,7 +218,7 @@ public class ShokiConfigEditor extends MoulConfigEditor<ModConfig> {
      */
     void refreshForUpdate263() {
         boolean on = FeatureGate.update263();
-        if (on == appliedUpdate263) return;
+        if (on == appliedUpdate263 && dependentState() == appliedDependents) return;
         appliedUpdate263 = on;
         updateSearchResults();
     }
