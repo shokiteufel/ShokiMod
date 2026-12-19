@@ -342,14 +342,14 @@ public final class EffectsTracker {
     }
 
     /**
-     * The mixins as the wiki lists them (hypixelskyblock.minecraft.wiki/w/Mixins), including the tonics, jars, bottles and flasks that it
+     * The mixins as the wiki lists them (hypixelskyblock.minecraft.wiki/w/Mixins), including the tonics, jars and bottles that it
      * counts among them there, and what SkyHanni treats as a mixin. The /effects menu writes the names with level ("Spider Egg Mixin I"); comparison is
      * without level and without the word "Mixin" (see baseOf), because not every name carries it.
      */
     private static final List<String> MIXINS = List.of(
             "Zombie Brain Mixin", "Spider Egg Mixin", "Wolf Fur Mixin", "End Portal Fumes", "Gabagoey", "Deepterror",
             "Glowing Mush Mixin", "Hot Chocolate Mixin", "Blended Fish Mixin", "Pig Brain Mixin", "Melon Juice Mixin",
-            "Hotspot Tonic", "Scatha-in-a-Bottle", "Blizzard in a Bottle", "Celestial Mason Jar", "Fiesta Flask");
+            "Hotspot Tonic", "Scatha-in-a-Bottle", "Blizzard in a Bottle", "Celestial Mason Jar");
 
     private static final Set<String> MIXIN_BASES = new HashSet<>();
 
@@ -370,14 +370,14 @@ public final class EffectsTracker {
     }
 
     /**
-     * Is this a mixin? The list above decides; what it does not know but has "Mixin" in its name or is a jar, a bottle or a
-     * flask counts too - Hypixel brings out new ones, and they belong in the same tab.
+     * Is this a mixin? The list above decides; what it does not know but has "Mixin" in its name or is a jar or a bottle
+     * counts too - Hypixel brings out new ones, and they belong in the same tab. The Fiesta Flask is not one: it stands under Other.
      */
     public static boolean isMixin(String name) {
         if (name == null) return false;
         if (MIXIN_BASES.contains(baseOf(name))) return true;
         String n = name.toLowerCase(Locale.ROOT);
-        return n.contains("mixin") || n.contains(" jar") || n.contains("in-a-bottle") || n.contains("in a bottle") || n.contains(" flask");
+        return n.contains("mixin") || n.contains(" jar") || n.contains("in-a-bottle") || n.contains("in a bottle");
     }
 
     /**
