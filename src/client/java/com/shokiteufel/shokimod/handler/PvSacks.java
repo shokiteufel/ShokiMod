@@ -40,7 +40,7 @@ public final class PvSacks {
 
     /** The window "Sacks" of SkyBlockPv */
     static final String SCREEN = "me.owdding.skyblockpv.screens.windowed.tabs.inventory.SacksScreen";
-    /** The mod's ID for the hint "/pv > Sacks for a full scan" */
+    /** The mod's ID for the hint "/pv > Sacks for a full scan"; BetterPV is the other one that is read (see {@link PvFeed}) */
     static final String MOD_ID = "skyblockpv";
     /** How often (in ticks) the open window is read */
     private static final int SCAN_TICKS = 10;
@@ -249,7 +249,15 @@ public final class PvSacks {
         Screen screen = client.gui.screen();
         boolean viewer = PvProfile.isWindow(screen);
         if (visitSince > 0L) watchVisit(client, viewer, screen == null);
-        if (!viewer) {
+        // BetterPV hands the profile over (PvFeed) instead of showing it in a window that can be read: each one is taken once, whatever is open
+        PvFeed.Received got = PvFeed.latest();
+        if (got != null && got.at() != feedSeen) {
+            feedSeen = got.at();
+            Scan handed = PvFeed.scan(got.profile(), client.player.getUUID());
+            if (handed != null) apply(client, handed);
+            return;
+        }
+        if (!PvProfile.isSkyBlockPv(screen)) {
             ticks = 0;
             return;
         }
@@ -260,6 +268,14 @@ public final class PvSacks {
         ticks = SCAN_TICKS;
         Scan scan = isSacksScreen(screen) ? read(screen, client.player.getUUID()) : readAny(screen, client.player.getUUID());
         if (scan == null || !scan.own()) return;
+        apply(client, scan);
+    }
+
+    /** The profile of {@link PvFeed} that was taken last (its time of arrival) */
+    private static long feedSeen;
+
+    /** Passes the sacks of the own profile to {@link SackOverview}; during a visit by key it then goes back to the Bazaar */
+    private static void apply(Minecraft client, Scan scan) {
         boolean visit = visitSince > 0L;
         if (scan.counts().isEmpty()) {
             if (visit) {

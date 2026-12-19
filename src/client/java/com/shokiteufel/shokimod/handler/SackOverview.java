@@ -805,7 +805,7 @@ public final class SackOverview {
 
     private static boolean pvModLoaded() {
         try {
-            return FabricLoader.getInstance().isModLoaded(PvSacks.MOD_ID);
+            return FabricLoader.getInstance().isModLoaded(PvSacks.MOD_ID) || PvFeed.installed();
         } catch (RuntimeException e) {
             return false;
         }

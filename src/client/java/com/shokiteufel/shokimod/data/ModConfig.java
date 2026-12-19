@@ -7289,7 +7289,7 @@ public class ModConfig extends Config {
         public int pageSize = 10;
 
         @Expose
-        @ConfigOption(name = "Refresh key", desc = "While you point at 'Sell Sacks Now': opens /pv of SkyBlockPv, reads all your sacks there and goes back to the Bazaar by itself. P until you pick another.")
+        @ConfigOption(name = "Refresh key", desc = "While you point at 'Sell Sacks Now': opens /pv of SkyBlockPv or BetterPV, reads all your sacks there and goes back to the Bazaar by itself. P until you pick another.")
         @ConfigEditorKeybind(defaultKey = com.mojang.blaze3d.platform.InputConstants.KEY_P)
         public int refreshKey = com.mojang.blaze3d.platform.InputConstants.KEY_P;
 

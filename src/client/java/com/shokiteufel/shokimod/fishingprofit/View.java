@@ -643,7 +643,7 @@ public final class View extends Surface {
     /** The shortest way to most of it, if the mod for /pv is there */
     private int viewer(int x, int y) {
         if (!state.profileViewer()) return x;
-        return menu("Read /pv", Menu.VIEWER, x, y, null, "Reads all at once from the window of SkyBlockPv and comes back:", "Bestiary, shards, Accessory Bag, HotM, HotF and Drake Piper",
+        return menu("Read /pv", Menu.VIEWER, x, y, null, "Reads all at once from /pv (SkyBlockPv or BetterPV) and comes back:", "Bestiary, shards, Accessory Bag, HotM, HotF and Drake Piper",
                 "Only /stats, Sources and Perks have to be read in their menus");
     }
 

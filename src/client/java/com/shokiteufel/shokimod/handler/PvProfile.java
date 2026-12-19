@@ -43,17 +43,37 @@ public final class PvProfile {
     private PvProfile() {
     }
 
+    /** Is a mod there whose {@code /pv} can be read: SkyBlockPv (its window, by reflection) or BetterPV (it hands the profile over, see {@link PvFeed}) */
     public static boolean installed() {
-        return FabricLoader.getInstance().isModLoaded(PvSacks.MOD_ID);
+        return FabricLoader.getInstance().isModLoaded(PvSacks.MOD_ID) || PvFeed.installed();
     }
 
+    /** A window of either profile viewer */
     public static boolean isWindow(Screen screen) {
+        return isSkyBlockPv(screen) || PvFeed.isWindow(screen);
+    }
+
+    /** A window of SkyBlockPv: only those are read by reflection */
+    static boolean isSkyBlockPv(Screen screen) {
         return screen != null && screen.getClass().getName().startsWith(PACKAGE);
     }
 
+    /** The profile of {@link PvFeed} that was taken last (its time of arrival) */
+    private static long feedSeen;
+
+    /** A profile handed over by a viewer: taken once the calculator is in use, however long ago it arrived */
+    private static void takeFeed(Minecraft client) {
+        PvFeed.Received got = PvFeed.latest();
+        if (got == null || got.at() == feedSeen || client.player == null || !FishingProfit.inUse()) return;
+        feedSeen = got.at();
+        CalcExport.Viewer found = PvFeed.viewer(got, client.player.getUUID());
+        if (found != null) CalcExport.take(client, found);
+    }
+
     public static void tick(Minecraft client) {
+        takeFeed(client);
         Screen screen = client.gui.screen();
-        if (client.player == null || !isWindow(screen) || !FishingProfit.inUse()) {
+        if (client.player == null || !isSkyBlockPv(screen) || !FishingProfit.inUse()) {
             ticks = 0;
             return;
         }
