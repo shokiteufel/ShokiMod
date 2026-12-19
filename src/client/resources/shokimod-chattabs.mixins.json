@@ -5,7 +5,8 @@
 	"client": [
 		"ChatComponentTabsMixin",
 		"ChatNameMenuMixin",
-		"ChatBarChannelMixin"
+		"ChatBarChannelMixin",
+		"EnchantFoldMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

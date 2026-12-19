@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.shokiteufel.shokimod.data.GameState;
 import com.shokiteufel.shokimod.data.ModConfig;
 
-import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
@@ -36,7 +35,7 @@ import java.util.regex.Pattern;
 public final class EnchantFold {
 
     /** A piece of an enchantment line: a name and its level, as a number or in Roman numerals */
-    private static final Pattern PIECE = Pattern.compile("^\\p{L}[\\p{L}' \\-]*? (?:\\d{1,3}|[IVXLCDM]+)$");
+    private static final Pattern PIECE = Pattern.compile("^\\p{L}[\\p{L}'\u2019\u02BC` \\-]*? (?:\\d{1,3}|[IVXLCDM]+)$");
     private static final String ULTIMATE = "ultimate_";
     /** The pointer was not over an item for this long: a Shift that is held then is not a tap for this item */
     private static final long HOVER_GAP_MILLIS = 250L;
@@ -44,10 +43,6 @@ public final class EnchantFold {
     private static final Tap TAP = new Tap();
 
     private EnchantFold() {
-    }
-
-    public static void register() {
-        ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> onTooltip(stack, lines));
     }
 
     // ------------------------------------------------------------------ pure
@@ -165,30 +160,35 @@ public final class EnchantFold {
 
     // ------------------------------------------------------------------ game
 
-    private static void onTooltip(ItemStack stack, List<Component> lines) {
+    /**
+     * The finished lines of the item under the pointer in a window with slots (see EnchantFoldMixin).
+     *
+     * @return the lines with the enchantments folded, or null if they stay as they are
+     */
+    public static List<Component> fold(ItemStack stack, List<Component> shown) {
         ModConfig.EnchantFoldCategory cfg = ModConfig.INSTANCE.inventory.enchantFold;
-        if (!cfg.enabled || lines == null || lines.size() < 2 || !GameState.Server.isSkyblock()) return;
+        if (!cfg.enabled || stack == null || shown == null || shown.size() < 2 || !GameState.Server.isSkyblock()) return null;
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        if (data == null) return;
+        if (data == null) return null;
         CompoundTag enchantments = data.copyTag().getCompoundOrEmpty("enchantments");
         Set<String> ids = enchantments.keySet();
         // One enchantment alone (a book) is nothing to fold
-        if (ids.size() < 2) return;
+        if (ids.size() < 2) return null;
 
+        // Called only with a window with slots open and the pointer on an item: nowhere else does Shift fold anything
         Minecraft client = Minecraft.getInstance();
         boolean mouse = client.mouseHandler.isLeftPressed() || client.mouseHandler.isRightPressed();
-        // Only with an inventory or another window with slots open, and the pointer on an item: nowhere else does Shift fold anything
-        boolean inventory = client.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>;
-        if (inventory && TAP.update(ShortcutHandler.isDown(InputConstants.KEY_LSHIFT), mouse, System.currentTimeMillis())) {
+        if (TAP.update(ShortcutHandler.isDown(InputConstants.KEY_LSHIFT), mouse, System.currentTimeMillis())) {
             cfg.collapsed = !cfg.collapsed;
             ModConfig.INSTANCE.saveNow();
         }
-        if (!cfg.collapsed) return;
+        if (!cfg.collapsed) return null;
 
+        List<Component> lines = new ArrayList<>(shown);
         List<String> plain = new ArrayList<>(lines.size());
         for (Component line : lines) plain.add(line.getString());
         Found found = find(plain, ids);
-        if (found == null) return;
+        if (found == null) return null;
 
         MutableComponent folded;
         if (found.ultimate() != null) {
@@ -201,6 +201,7 @@ public final class EnchantFold {
         }
         lines.subList(found.from(), found.to()).clear();
         lines.add(found.from(), folded);
+        return lines;
     }
 
     /** The part of a line between two positions of its text, with its formatting */

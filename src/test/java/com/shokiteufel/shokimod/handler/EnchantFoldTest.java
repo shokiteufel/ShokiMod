@@ -38,6 +38,18 @@ class EnchantFoldTest {
         assertEquals(new EnchantFold.Piece(4, 0, 14, "bobbintime"), found.ultimate());
     }
 
+    /** The user's screenshot, 19 December: another mod writes one enchantment per line, without explanations and without stats above */
+    @Test
+    void aListRewrittenByAnotherModIsFoldedToo() {
+        List<String> plain = List.of("Festive Magma Lord Boots", "", "Bobbin\u2019 Time 5", "Depth Strider 3", "Feather Falling 10", "Growth 5", "Protection 5", "Rejuvenate 5",
+                "Vampiric Vitality 4", "", "Blazing Fortune II, Mana Pool I");
+        EnchantFold.Found found = EnchantFold.find(plain,
+                Set.of("ultimate_bobbin_time", "depth_strider", "feather_falling", "growth", "protection", "rejuvenate", "vampiric_vitality"));
+        assertEquals(2, found.from());
+        assertEquals(9, found.to());
+        assertEquals("bobbintime", found.ultimate().name());
+    }
+
     @Test
     void romanLevelsAnUltimateInTheMiddleAndNoneAtAll() {
         List<String> plain = List.of("Sword", "", "Sharpness VII, Ultimate Wise V", "Looting IV", "", "LEGENDARY SWORD");
