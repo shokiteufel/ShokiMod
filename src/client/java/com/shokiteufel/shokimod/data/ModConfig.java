@@ -6859,6 +6859,10 @@ public class ModConfig extends Config {
         @Category(name = "Estimated Item Value", desc = "What the item under your mouse is worth, with reforge, stars and enchants.")
         public EstimatedItemValueCategory itemValue = new EstimatedItemValueCategory();
 
+        @Expose
+        @Category(name = "Toggle Enchants", desc = "Tap Left Shift over an item: its enchants fold into one line, e.g. Flash 5 [+14].")
+        public EnchantFoldCategory enchantFold = new EnchantFoldCategory();
+
         // Separate function, not one of the 26.3 transition ones: not listed in Update263Scope and never paused by the 26.3 switch
         @Expose
         @Category(name = "NPC Shop Values", desc = "In NPC shops like SkyMart: best items in coins per Brass, Pest, Bit.")
@@ -7489,6 +7493,22 @@ public class ModConfig extends Config {
      * Inventory > Heart perks: in the Heart of the Mountain and Heart of the Forest windows the perks get a coloured background and carry their level (requested by the user, 4.12.: "with SH or
      * Skyblocker the skills were highlighted in /hotm and /hotf and the level of the perk was shown too, please adopt that as well"). Off by default.
      */
+    public static class EnchantFoldCategory {
+
+        @ConfigOption(name = "Toggle Enchants", desc = "Tap Left Shift while the mouse is over an item to fold its enchants into one line: the ultimate enchant and how many others there are, e.g. Flash 5 [+14]. Tap again to unfold. The choice applies to every item and is kept.")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Enabled", desc = "Left Shift folds and unfolds the enchants in item descriptions. Shift-clicking an item does not count as a tap.")
+        @ConfigEditorBoolean
+        public boolean enabled = false;
+
+        /** Whether the enchants are folded right now; changed with Left Shift */
+        @Expose
+        public boolean collapsed = false;
+    }
+
     public static class HeartPerksCategory {
 
         @ConfigOption(name = "Heart perks", desc = "In the /hotm and /hotf windows each perk gets a colour square (grey locked, green enabled, red off) and a small level number. Idea from SkyHanni.")

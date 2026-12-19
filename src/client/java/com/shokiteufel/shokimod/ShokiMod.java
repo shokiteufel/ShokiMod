@@ -162,6 +162,7 @@ public class ShokiMod implements ClientModInitializer {
         com.shokiteufel.shokimod.handler.SackValue.register();
         com.shokiteufel.shokimod.handler.ChestValue.register();
         com.shokiteufel.shokimod.handler.PetExpTooltip.register();
+        com.shokiteufel.shokimod.handler.EnchantFold.register();
         com.shokiteufel.shokimod.handler.PestTimer.register();
         com.shokiteufel.shokimod.handler.FarmingHudState.register();
         com.shokiteufel.shokimod.chat.ChatTabs.register();
