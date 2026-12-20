@@ -187,14 +187,17 @@ public final class PvSacks {
     private static long visitClosedAt;
     private static final long OPENS_MILLIS = 5_000L, CLOSED_MILLIS = 400L, LOADS_MILLIS = 30_000L;
 
-    /** Closes the Bazaar and opens /pv; {@link #tick} goes back to the Bazaar once the sacks are read (the user's request, 16.12.) */
+    /**
+     * Opens /pv over the Bazaar; {@link #tick} goes back to the Bazaar once the sacks are read (the user's request, 16.12.). The Bazaar is not closed first: BetterPV opens its
+     * window two ticks after the command, and in that gap without a window the key that is still held ran whatever else is bound to it (the user, 20.12.: "when I press P over
+     * Sell Sacks my pet menu opens"). The viewer's window replaces the Bazaar by itself.
+     */
     static void visit(Minecraft client) {
         if (client.player == null || client.getConnection() == null) return;
         visitSince = System.currentTimeMillis();
         visitOpened = false;
         visitClosedAt = 0L;
         ticks = 0;
-        client.player.closeContainer();
         client.getConnection().sendCommand("pv");
     }
 
@@ -210,7 +213,8 @@ public final class PvSacks {
             visitClosedAt = 0L;
             if (now - visitSince < LOADS_MILLIS) return;
             tell(client, "/pv has not loaded your profile yet. It is read once it has, as long as the window stays open.");
-        } else if (nothingOpen && !visitOpened) {
+        } else if (!visitOpened) {
+            // The Bazaar stays open until the viewer's window replaces it
             if (now - visitSince < OPENS_MILLIS) return;
             tell(client, "/pv did not open.");
         } else if (nothingOpen) {
