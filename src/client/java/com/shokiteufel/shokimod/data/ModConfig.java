@@ -7246,6 +7246,11 @@ public class ModConfig extends Config {
         @ConfigEditorDropdown
         public ShopValuePosition position = ShopValuePosition.LEFT_OF_WINDOW;
 
+        @Expose
+        @ConfigOption(name = "Stored value on Shift", desc = "In a sack, hold Shift while hovering an item: its tooltip adds what everything stored of it is worth (Insta Sell, Sell Order, NPC Sell). Works without the list above.")
+        @ConfigEditorBoolean
+        public boolean storedValueOnShift = false;
+
         // Position of the box, set via /shoki hud (applies with "Where I put it", and always in the HUD editor)
         @Expose
         public float hudX = 0.02f;
