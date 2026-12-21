@@ -154,9 +154,7 @@ public class ShokiConfigEditor extends MoulConfigEditor<ModConfig> {
     private static List<Dependent> dependents() {
         try {
             return List.of(new Dependent(ModConfig.FrozenBlazeCategory.class.getField("stillShowShardLootshare"),
-                    () -> ModConfig.INSTANCE.fishing.frozenBlaze.hideLootshare),
-                    new Dependent(ModConfig.ProfitCategory.class.getField("kuudraArmorSalvageEssence"),
-                            () -> com.shokiteufel.shokimod.handler.ProfitTracker.cfg().kuudraArmorSalvage));
+                    () -> ModConfig.INSTANCE.fishing.frozenBlaze.hideLootshare));
         } catch (ReflectiveOperationException | RuntimeException e) {
             ShokiMod.LOGGER.warn("A dependent entry of the settings was not found, it stays listed.", e);
             return List.of();

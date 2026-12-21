@@ -148,7 +148,9 @@ public final class DungeonChestProfit {
         Matcher essence = ESSENCE.matcher(name);
         if (essence.matches()) {
             int amount = essence.group("amount") != null ? Integer.parseInt(essence.group("amount")) : stack.getCount();
-            loot.merge("ESSENCE_" + essence.group("type").toUpperCase(Locale.ROOT), amount, Integer::sum);
+            String essenceId = "ESSENCE_" + essence.group("type").toUpperCase(Locale.ROOT);
+            // The chest shows the amount without the player's own bonus; what is really gained is more
+            loot.merge(essenceId, amount + EssenceBonus.extra(essenceId, amount), Integer::sum);
             return;
         }
         String id = SkyBlockItems.idOf(stack);
@@ -165,6 +167,7 @@ public final class DungeonChestProfit {
         if (id.equals("SKYBLOCK_MENU")) return;
         // Below the loot row the same item is a button, not a find
         if (OFFERED_IDS.contains(id) && !inLootRow(slotIndex)) return;
+        ProfitTracker.armorSeen(id, (int) name.chars().filter(c -> c == '\u272A').count());
         loot.merge(id, Math.max(1, stack.getCount()), Integer::sum);
     }
 

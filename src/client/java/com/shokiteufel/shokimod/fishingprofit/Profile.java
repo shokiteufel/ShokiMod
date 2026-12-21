@@ -265,7 +265,7 @@ public final class Profile {
     }
 
     /** The level that a number of shards is enough for */
-    static int syphoned(String rarity, int shards) {
+    public static int syphoned(String rarity, int shards) {
         int level = 0, needed = 0;
         for (int step : SYPHON.get(rarity)) {
             needed += step;

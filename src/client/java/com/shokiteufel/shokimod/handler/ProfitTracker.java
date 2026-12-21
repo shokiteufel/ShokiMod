@@ -939,6 +939,23 @@ public final class ProfitTracker {
     }
 
     /**
+     * The Crimson Essence a piece of Kuudra armor with this many stars salvages into: 108 for the piece and 63% of what its stars cost (25, 30, 35 ... per
+     * star), rounded down. The numbers are the ones the IQ mod reckons with; Hypixel's item list does not name them.
+     */
+    static int salvageEssence(int stars) {
+        int spent = 0;
+        for (int star = 1; star <= Math.max(0, stars); star++) spent += 20 + star * 5;
+        return 108 + (int) Math.floor(spent * 0.63);
+    }
+
+    /** A piece of Kuudra armor lay in a reward chest with this many stars */
+    public static void armorSeen(String itemId, int stars) {
+        if (!isKuudraArmor(itemId)) return;
+        Integer before = cfg().kuudraArmorStars.put(itemId, stars);
+        if (before == null || before != stars) invalidateRows();
+    }
+
+    /**
      * What one piece earns, or -1 if there is no number for it.
      *
      * The own price takes precedence - but only if one is entered. Whoever chooses Custom
@@ -964,10 +981,10 @@ public final class ProfitTracker {
         if (KuudraKeyCost.isKey(itemId)) return KuudraKeyCost.price(itemId);
 
         // Kuudra armor from a reward chest is salvaged, not sold: then it is worth its Crimson Essence. Without an Essence price the usual way applies
-        if (cfg().kuudraArmorSalvage && cfg().kuudraArmorSalvageEssence > 0 && isKuudraArmor(itemId)) {
-            long essence = (long) cfg().kuudraArmorSalvageEssence * Math.max(1, Math.abs(amount));
-            double perEssence = unitPrice("ESSENCE_CRIMSON", essence);
-            if (perEssence > 0) return perEssence * cfg().kuudraArmorSalvageEssence;
+        if (cfg().kuudraArmorSalvage && isKuudraArmor(itemId)) {
+            int perPiece = salvageEssence(cfg().kuudraArmorStars.getOrDefault(itemId, 0));
+            double perEssence = unitPrice("ESSENCE_CRIMSON", (long) perPiece * Math.max(1, Math.abs(amount)));
+            if (perEssence > 0) return perEssence * perPiece;
         }
 
         // A used bait costs what a new one costs with instant buy (user 10.12.: "count baits at the insta-buy price"): instant sell is almost nothing for them

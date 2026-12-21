@@ -10603,15 +10603,27 @@ public class ModConfig extends Config {
 
         @Expose
         @ConfigOption(name = "Kuudra armor at salvage value",
-                desc = "Aurora, Crimson, Terror, Fervor and Hollow armor counts with the Crimson Essence it salvages into instead of its auction price.")
+                desc = "Aurora, Crimson, Terror, Fervor and Hollow armor from a chest counts with the Crimson Essence it salvages into (108 plus 63% of its stars) instead of its auction price.")
         @ConfigEditorBoolean
         public boolean kuudraArmorSalvage = false;
 
+        /** The stars the last piece of a Kuudra armor from a reward chest had, by ID: the salvage value depends on them */
         @Expose
-        @ConfigOption(name = "Essence per armor piece",
-                desc = "How much Crimson Essence one piece salvages into. Salvage one piece and enter what you got.")
-        @ConfigEditorSlider(minValue = 0, maxValue = 500, minStep = 1)
-        public int kuudraArmorSalvageEssence = 218;
+        public Map<String, Integer> kuudraArmorStars = new HashMap<>();
+
+        @Expose
+        @ConfigOption(name = "Essence bonus on reward chests",
+                desc = "Adds your extra Essence to what a dungeon or Kuudra chest shows: the Essence shards known from /pv (open it once) and the Kuudra pet, once it was seen active.")
+        @ConfigEditorBoolean
+        public boolean chestEssenceBonus = true;
+
+        /** Shards syphoned into the Essence attributes and their echoes, as /pv showed them; only ever rises */
+        @Expose
+        public Map<String, Integer> essenceShards = new HashMap<>();
+
+        /** What the Kuudra pet adds to Crimson Essence in percent, from when it was last seen active; 0 as long as it never was */
+        @Expose
+        public double kuudraPetEssencePercent = 0;
 
         @Expose
         @ConfigOption(name = "Count bait as cost",

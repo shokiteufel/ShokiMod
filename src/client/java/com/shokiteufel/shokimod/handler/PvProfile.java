@@ -60,11 +60,22 @@ public final class PvProfile {
 
     /** The profile of {@link PvFeed} that was taken last (its time of arrival) */
     private static long feedSeen;
+    /** The profile of {@link PvFeed} whose Essence shards were taken last */
+    private static long bonusSeen;
+    /** The SkyBlockPv window whose Essence shards were taken already, while the calculator is not in use */
+    private static java.lang.ref.WeakReference<Screen> bonusWindow = new java.lang.ref.WeakReference<>(null);
 
     /** A profile handed over by a viewer: taken once the calculator is in use, however long ago it arrived */
     private static void takeFeed(Minecraft client) {
         PvFeed.Received got = PvFeed.latest();
-        if (got == null || got.at() == feedSeen || client.player == null || !FishingProfit.inUse()) return;
+        if (got == null || client.player == null) return;
+        // The Essence shards are wanted whether or not the calculator is in use
+        if (got.at() != bonusSeen) {
+            bonusSeen = got.at();
+            CalcExport.Viewer early = PvFeed.viewer(got, client.player.getUUID());
+            if (early != null) EssenceBonus.shardsSeen(early.attributes);
+        }
+        if (got.at() == feedSeen || !FishingProfit.inUse()) return;
         feedSeen = got.at();
         CalcExport.Viewer found = PvFeed.viewer(got, client.player.getUUID());
         if (found != null) CalcExport.take(client, found);
@@ -73,14 +84,20 @@ public final class PvProfile {
     public static void tick(Minecraft client) {
         takeFeed(client);
         Screen screen = client.gui.screen();
-        if (client.player == null || !isSkyBlockPv(screen) || !FishingProfit.inUse()) {
+        boolean calc = FishingProfit.inUse();
+        if (client.player == null || !isSkyBlockPv(screen) || !calc && bonusWindow.get() == screen) {
             ticks = 0;
             return;
         }
         if (ticks++ % SCAN_TICKS != 0) return;
         try {
             CalcExport.Viewer found = read(screen, client.player.getUUID(), Class.forName(TABLE, true, screen.getClass().getClassLoader()));
-            if (found != null) CalcExport.take(client, found);
+            if (found != null) {
+                EssenceBonus.shardsSeen(found.attributes);
+                // Without the calculator one look per window is enough
+                if (found.attributes != null) bonusWindow = new java.lang.ref.WeakReference<>(screen);
+                if (calc) CalcExport.take(client, found);
+            }
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             warn("profile", e);
         }

@@ -289,6 +289,7 @@ public class ShokiMod implements ClientModInitializer {
             // The pet's progress is only shown in the pet menu; while that is open,
             // it is read along
             com.shokiteufel.shokimod.scanner.PetState.tick(client);
+            com.shokiteufel.shokimod.handler.EssenceBonus.tick();
             com.shokiteufel.shokimod.handler.EffectsTracker.tick(client);
             com.shokiteufel.shokimod.handler.SeaCreatureTracker.tick(client);
             com.shokiteufel.shokimod.handler.SlayerSpawnCost.tick(client);
