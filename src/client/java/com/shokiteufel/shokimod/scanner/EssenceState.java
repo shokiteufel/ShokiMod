@@ -57,10 +57,11 @@ public final class EssenceState {
      * An addition in the action bar: "+3 Fossil Essence".
      *
      * It is placed between health, defense and mana, so the whole line
-     * is searched and it is not anchored at the start.
+     * is searched and it is not anchored at the start. A large gain is shortened there
+     * ("+2.7k Crimson Essence" after a Kuudra chest): then the amount is only as exact as the bar writes it.
      */
     private static final Pattern BAR_GAIN = Pattern.compile(
-            "\\+(?<amount>[\\d,]+)\\s+(?<type>[A-Za-z]+(?: [A-Za-z]+)?)\\s+Essence\\b");
+            "\\+(?<amount>[\\d,]+(?:\\.\\d+)?[kKmM]?)\\s+(?<type>[A-Za-z]+(?: [A-Za-z]+)?)\\s+Essence\\b");
     /**
      * This long after the last look into the widget only the widget applies.
      *
@@ -160,7 +161,7 @@ public final class EssenceState {
         Matcher m = BAR_GAIN.matcher(text);
         while (m.find()) {
             try {
-                int amount = Integer.parseInt(m.group("amount").replace(",", ""));
+                int amount = barAmount(m.group("amount"));
                 if (amount > 0) gesehen.merge(m.group("type").trim(), amount, Integer::sum);
             } catch (NumberFormatException e) {
                 // A number that does not fit into an int is not Essence
@@ -178,6 +179,18 @@ public final class EssenceState {
 
         if (!zuwachs.isEmpty()) ShokiMod.LOGGER.info("[Essence] action bar +{}", zuwachs);
         return withoutBooked(zuwachs, System.currentTimeMillis());
+    }
+
+    /** "1,234" is 1234, "2.7k" is 2700, "1.2m" is 1200000 */
+    static int barAmount(String text) {
+        String t = text.replace(",", "").toLowerCase(Locale.ROOT);
+        double factor = 1;
+        if (t.endsWith("k")) factor = 1_000;
+        else if (t.endsWith("m")) factor = 1_000_000;
+        if (factor > 1) t = t.substring(0, t.length() - 1);
+        double value = Double.parseDouble(t) * factor;
+        if (value > Integer.MAX_VALUE) throw new NumberFormatException(text);
+        return (int) Math.round(value);
     }
 
     /** The last read amount, for troubleshooting */

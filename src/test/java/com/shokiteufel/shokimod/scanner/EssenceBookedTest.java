@@ -45,4 +45,13 @@ class EssenceBookedTest {
         EssenceState.booked("ESSENCE_CRIMSON", 2000);
         assertEquals(Map.of("ESSENCE_CRIMSON", 269), EssenceState.processTabList(List.of("Essence", " Crimson: 11,622")));
     }
+
+    @Test
+    void aShortenedGainInTheActionBarCountsWithWhatGoesBeyondTheChest() {
+        EssenceState.reset();
+        EssenceState.booked("ESSENCE_CRIMSON", 2000);
+        assertEquals(Map.of("ESSENCE_CRIMSON", 700), EssenceState.processActionBar("1,000/1,000 HP   +2.7k Crimson Essence   500/500 Mana"));
+        EssenceState.reset();
+        assertEquals(Map.of("ESSENCE_UNDEAD", 1234), EssenceState.processActionBar("+1,234 Undead Essence"));
+    }
 }

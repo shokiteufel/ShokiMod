@@ -37,6 +37,11 @@ public final class DungeonChestProfit {
     /** Buttons and filler material in the chest: not loot */
     private static final java.util.Set<String> NOT_LOOT = java.util.Set.of(
             "Open Reward Chest", "Reroll Chest", "Close", "Go Back", "Rewards", "Reward Chest");
+    /**
+     * Items the chest window shows without giving them: the Wheel of Fate lies in a Kuudra chest as the offer to reroll its shard, and the reward list in the
+     * chat does not name it. One that really arrives is seen by the inventory.
+     */
+    private static final java.util.Set<String> NOT_LOOT_IDS = java.util.Set.of("WHEEL_OF_FATE");
     private static final Pattern COINS = Pattern.compile("^([0-9][0-9,]*) Coins?$");
     private static final Pattern ESSENCE = Pattern.compile("^(?<type>[A-Za-z]+) Essence(?: x(?<amount>[0-9]+))?$");
     private static final Pattern KUUDRA_KEY = Pattern.compile("(?:(Hot|Burning|Fiery|Infernal) )?Kuudra Key");
@@ -120,7 +125,12 @@ public final class DungeonChestProfit {
             return;
         }
         String id = SkyBlockItems.idOf(stack);
-        if (id == null || id.equals("SKYBLOCK_MENU")) return;
+        if (id == null) {
+            // Shards lie in the chest without an identifier: named in the log, so a missing one can be traced
+            ShokiMod.LOGGER.info("[DungeonChest] slot without an identifier, not booked: \"{}\" x{}", name, stack.getCount());
+            return;
+        }
+        if (id.equals("SKYBLOCK_MENU") || NOT_LOOT_IDS.contains(id)) return;
         loot.merge(id, Math.max(1, stack.getCount()), Integer::sum);
     }
 
