@@ -151,6 +151,8 @@ public class NetworkHandler {
             com.shokiteufel.shokimod.handler.DrillRefuel.onChatMessage(unformattedMsg);
             // Mining > Nucleus runs > Run time: the heading of the loot bundle ends a run and starts the next
             NucleusRunTime.onChatMessage(unformattedMsg);
+            // Misc > Hotbar cooldowns: "This ability is on cooldown for 3s." sets a missing counter right
+            HotbarCooldown.onChatMessage(unformattedMsg);
             // Garden > Pest Timer: "GROSS! A Pest has appeared in Plot - 4!" starts the cooldown - only with the switch, only reads along
             com.shokiteufel.shokimod.handler.PestTimer.onChatMessage(unformattedMsg);
             // Chat (part 3): Sound Responses, Current Chat Display and the lists for Tab Complete read the line - each with its own switch, before hiding

@@ -8149,7 +8149,7 @@ public class ModConfig extends Config {
 
         /** Since 2.14.13 (requested by the user, idea SkyHanni "Item Ability Cooldown"): see {@code HotbarCooldown} */
         @Expose
-        @ConfigOption(name = "Hotbar cooldowns", desc = "Counts down an ability's cooldown on its hotbar slot after you use it, e.g. Gyrokinetic Wand. Under 2 s with one decimal.")
+        @ConfigOption(name = "Hotbar cooldowns", desc = "Counts down an ability's cooldown on its hotbar slot after you use it, e.g. Gyrokinetic Wand. Abilities without mana (Shadow Fury) start with their click. Under 2 s with one decimal.")
         @ConfigEditorBoolean
         public boolean hotbarCooldown = false;
     }

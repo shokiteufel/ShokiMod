@@ -29,9 +29,12 @@ import java.util.regex.Pattern;
  * description ("Ability: Cells Alignment  RIGHT CLICK" ... "Cooldown: 10s"). The two together are enough for every item, new ones included, and for two
  * abilities of one item (Gyrokinetic Wand: left and right), without anyone maintaining a list.
  *
- * Limits: abilities without a mana cost do not appear in the action bar and get no number; the time is that of the description (a
- * reduction from the Mage class in the dungeon or from equipment is not stated there and is not factored in); only items in the
- * hotbar get a number.
+ * An ability without a mana cost (Shadow Fury) never appears in the action bar. Its counter starts with the click the description names
+ * ("RIGHT CLICK", "SNEAK LEFT CLICK") while the item is held and no counter of it is running. The game does not say whether the ability
+ * really fired (no target nearby), so this start is a guess; "This ability is on cooldown for 3s." in chat sets a missing counter right.
+ *
+ * Limits: the time is that of the description (a reduction from the Mage class in the dungeon or from equipment is not stated there and
+ * is not factored in); only items in the hotbar get a number.
  *
  * The number: from two seconds on whole seconds (rounded up), below that with one decimal place ("1.3").
  */
@@ -46,12 +49,18 @@ public final class HotbarCooldown {
     private static final Pattern ABILITY_USE = Pattern.compile("-[\\d,]+ Mana \\((.+?)\\)");
     /** "Ability: Cells Alignment  RIGHT CLICK" - the name without the click indication after it (also "Item Ability:" in older descriptions) */
     private static final Pattern ABILITY_LINE = Pattern.compile(
-            "^(?:Item )?Ability: (.+?)(?:\\s+(?:SNEAK|RIGHT|LEFT|CLICK)(?:\\s+(?:SNEAK|RIGHT|LEFT|CLICK))*)?\\s*$");
+            "^(?:Item )?Ability: (.+?)(?:\\s+((?:SNEAK|RIGHT|LEFT|CLICK)(?:\\s+(?:SNEAK|RIGHT|LEFT|CLICK))*))?\\s*$");
+    /** "This ability is on cooldown for 3s." - what the game answers to a click that came too early */
+    private static final Pattern ON_COOLDOWN = Pattern.compile("^This ability is on cooldown for (\\d+(?:\\.\\d+)?)s\\.?$");
     private static final Pattern COOLDOWN_LINE = Pattern.compile("^Cooldown: (.+)$");
     private static final Pattern DURATION_PART = Pattern.compile("(\\d+(?:\\.\\d+)?)\\s*([hms])");
 
     /** An ability of an item as the description names it: name and cooldown (milliseconds, greater than zero) */
     public record Ability(String name, long cooldownMs) {
+    }
+
+    /** An ability with everything the description says about using it: whether it costs mana and which click casts it */
+    public record Use(String name, long cooldownMs, boolean mana, boolean right, boolean left, boolean sneak) {
     }
 
     /** A line of the display: the text and whether it is red */
@@ -94,6 +103,7 @@ public final class HotbarCooldown {
             clear();
             return;
         }
+        clicks(client);
         if (!anyRunning()) {
             if (!shown.isEmpty()) shown = List.of();
             return;
@@ -127,6 +137,38 @@ public final class HotbarCooldown {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null) return;
         start(client.player.getInventory(), name, System.currentTimeMillis());
+    }
+
+    /** An ability without a mana cost: the held item's counter starts with its click, as long as none of it is running */
+    private static void clicks(Minecraft client) {
+        if (client.gui.screen() != null || !GameState.Server.isSkyblock()) return;
+        boolean right = client.options.keyUse.isDown();
+        boolean left = client.options.keyAttack.isDown();
+        if (!right && !left) return;
+        ItemStack held = client.player.getInventory().getItem(client.player.getInventory().getSelectedSlot());
+        if (held.isEmpty()) return;
+        List<Use> cast = clickedFree(SkyBlockItems.loreOf(held), right, left, client.player.isShiftKeyDown());
+        if (cast.isEmpty()) return;
+        String key = itemKey(held);
+        long now = System.currentTimeMillis();
+        for (Use use : cast) {
+            if (!running(key, use.name(), now)) startTimer(key, use.name(), use.cooldownMs(), now);
+        }
+    }
+
+    /** Chat without color codes: "This ability is on cooldown for 3s." gives the held item its counter if it has one ability and none is running */
+    public static void onChatMessage(String plain) {
+        if (plain == null || !plain.startsWith("This ability is on cooldown") || !FeatureGate.hotbarCooldown()) return;
+        long rest = cooldownFromChat(plain);
+        Minecraft client = Minecraft.getInstance();
+        if (rest <= 0L || client.player == null) return;
+        ItemStack held = client.player.getInventory().getItem(client.player.getInventory().getSelectedSlot());
+        if (held.isEmpty()) return;
+        List<Ability> abilities = abilitiesOf(SkyBlockItems.loreOf(held));
+        if (abilities.size() != 1) return;   // with two abilities the line does not say which one
+        String key = itemKey(held);
+        long now = System.currentTimeMillis();
+        if (!running(key, abilities.get(0).name(), now)) startTimer(key, abilities.get(0).name(), rest, now);
     }
 
     /** Which item in the hotbar has the ability? The held one first, otherwise the first - and the counter starts with its time */
@@ -175,6 +217,15 @@ public final class HotbarCooldown {
         }
     }
 
+    /** Is this ability of this item still counting at {@code now}? */
+    static boolean running(String itemKey, String ability, long now) {
+        if (itemKey == null || ability == null) return false;
+        synchronized (TIMERS) {
+            Timer t = TIMERS.get(itemKey + '\u0000' + ability);
+            return t != null && t.endMs() > now;
+        }
+    }
+
     /** Is any counter running at all? The cheap look before the hotbar is examined */
     public static boolean anyRunning() {
         synchronized (TIMERS) {
@@ -205,23 +256,70 @@ public final class HotbarCooldown {
     /** The abilities of a description (lines without color codes), each with cooldown; one without "Cooldown:" is missing */
     static List<Ability> abilitiesOf(List<String> lore) {
         List<Ability> out = new ArrayList<>(2);
+        for (Use use : usesOf(lore)) out.add(new Ability(use.name(), use.cooldownMs()));
+        return out;
+    }
+
+    /** The abilities of a description with their click and whether a "Mana Cost:" line stands between name and cooldown */
+    static List<Use> usesOf(List<String> lore) {
+        List<Use> out = new ArrayList<>(2);
         String current = null;
+        String click = "";
+        boolean mana = false;
         for (String line : lore) {
             if (line == null) continue;
             String text = line.trim();
             Matcher a = ABILITY_LINE.matcher(text);
             if (a.matches()) {
                 current = a.group(1).trim();
+                click = a.group(2) == null ? "" : a.group(2);
+                mana = false;
+                continue;
+            }
+            if (current == null) continue;
+            if (text.startsWith("Mana Cost:")) {
+                mana = true;
                 continue;
             }
             Matcher c = COOLDOWN_LINE.matcher(text);
-            if (c.matches() && current != null) {
+            if (c.matches()) {
                 long ms = parseDuration(c.group(1));
-                if (ms > 0L) out.add(new Ability(current, ms));
+                if (ms > 0L) out.add(new Use(current, ms, mana, click.contains("RIGHT"), click.contains("LEFT"), click.contains("SNEAK")));
                 current = null;
             }
         }
         return out;
+    }
+
+    /**
+     * The abilities without a mana cost that these buttons cast. A sneak ability needs sneaking; while sneaking, the plain ability of the same
+     * button stays out if the item has a sneak one for it.
+     */
+    static List<Use> clickedFree(List<String> lore, boolean right, boolean left, boolean sneaking) {
+        if (lore.isEmpty() || (!right && !left)) return List.of();
+        List<Use> all = usesOf(lore);
+        List<Use> out = new ArrayList<>(1);
+        for (Use use : all) {
+            if (use.mana() || !((right && use.right()) || (left && use.left()))) continue;
+            if (use.sneak() && !sneaking) continue;
+            if (!use.sneak() && sneaking && hasSneakTwin(all, use)) continue;
+            out.add(use);
+        }
+        return out;
+    }
+
+    private static boolean hasSneakTwin(List<Use> all, Use plain) {
+        for (Use other : all) {
+            if (other.sneak() && ((plain.right() && other.right()) || (plain.left() && other.left()))) return true;
+        }
+        return false;
+    }
+
+    /** "This ability is on cooldown for 3s." -> 3000, anything else -> -1 */
+    static long cooldownFromChat(String plain) {
+        if (plain == null) return -1L;
+        Matcher m = ON_COOLDOWN.matcher(plain.trim());
+        return m.matches() ? Math.round(Double.parseDouble(m.group(1)) * 1000.0) : -1L;
     }
 
     /** The cooldown of the ability with this name in the description, or 0 if the item does not have it */

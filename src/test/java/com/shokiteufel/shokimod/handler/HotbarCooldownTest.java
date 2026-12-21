@@ -113,6 +113,60 @@ class HotbarCooldownTest {
         assertEquals(-1L, HotbarCooldown.parseDuration(null));
     }
 
+    // ------------------------------------------------------------------ abilities without mana
+
+    private static final List<String> SHADOW_FURY = List.of(
+            "Ability: Shadow Fury  RIGHT CLICK",
+            "Rapidly teleports you to up to 5 enemies.",
+            "Cooldown: 15s");
+
+    @Test
+    void anAbilityWithoutManaStartsWithItsClick() {
+        assertEquals(List.of(new HotbarCooldown.Use("Shadow Fury", 15_000L, false, true, false, false)),
+                HotbarCooldown.clickedFree(SHADOW_FURY, true, false, false));
+        assertTrue(HotbarCooldown.clickedFree(SHADOW_FURY, false, true, false).isEmpty(), "the other button");
+        assertTrue(HotbarCooldown.clickedFree(SHADOW_FURY, false, false, false).isEmpty());
+        assertEquals(1, HotbarCooldown.clickedFree(SHADOW_FURY, true, false, true).size(), "sneaking does not hinder a plain click");
+    }
+
+    @Test
+    void anAbilityWithManaWaitsForTheActionBar() {
+        assertTrue(HotbarCooldown.clickedFree(GYROKINETIC, true, true, false).isEmpty());
+    }
+
+    @Test
+    void sneakAbilitiesNeedSneakingAndTakeTheButtonFromThePlainOne() {
+        List<String> lore = List.of(
+                "Ability: Plain  RIGHT CLICK", "Cooldown: 5s",
+                "Ability: Hidden  SNEAK RIGHT CLICK", "Cooldown: 20s");
+        assertEquals("Plain", HotbarCooldown.clickedFree(lore, true, false, false).get(0).name());
+        assertEquals(1, HotbarCooldown.clickedFree(lore, true, false, false).size());
+        assertEquals("Hidden", HotbarCooldown.clickedFree(lore, true, false, true).get(0).name());
+        assertEquals(1, HotbarCooldown.clickedFree(lore, true, false, true).size());
+    }
+
+    @Test
+    void anAbilityWithoutAClickNeverStartsByClick() {
+        assertTrue(HotbarCooldown.clickedFree(List.of("Ability: Passive Thing", "Cooldown: 3s"), true, true, true).isEmpty());
+    }
+
+    @Test
+    void aRunningCounterIsKnown() {
+        assertFalse(HotbarCooldown.running("u:fury", "Shadow Fury", 0L));
+        HotbarCooldown.startTimer("u:fury", "Shadow Fury", 15_000L, 0L);
+        assertTrue(HotbarCooldown.running("u:fury", "Shadow Fury", 14_999L));
+        assertFalse(HotbarCooldown.running("u:fury", "Shadow Fury", 15_000L));
+        assertFalse(HotbarCooldown.running("u:other", "Shadow Fury", 1_000L));
+    }
+
+    @Test
+    void theChatLineGivesTheRemainingTime() {
+        assertEquals(3_000L, HotbarCooldown.cooldownFromChat("This ability is on cooldown for 3s."));
+        assertEquals(1_500L, HotbarCooldown.cooldownFromChat("This ability is on cooldown for 1.5s."));
+        assertEquals(-1L, HotbarCooldown.cooldownFromChat("This ability is ready."));
+        assertEquals(-1L, HotbarCooldown.cooldownFromChat(null));
+    }
+
     // ------------------------------------------------------------------ the number
 
     @Test
