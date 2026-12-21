@@ -931,6 +931,13 @@ public final class ProfitTracker {
         invalidateRows();
     }
 
+    private static final Pattern KUUDRA_ARMOR = Pattern.compile("^(?:AURORA|CRIMSON|TERROR|FERVOR|HOLLOW)_(?:HELMET|CHESTPLATE|LEGGINGS|BOOTS)$");
+
+    /** A piece of the armor a Kuudra chest gives, in its basic tier; the upgraded tiers (Hot to Infernal) are sold, not salvaged */
+    static boolean isKuudraArmor(String itemId) {
+        return itemId != null && KUUDRA_ARMOR.matcher(itemId).matches();
+    }
+
     /**
      * What one piece earns, or -1 if there is no number for it.
      *
@@ -955,6 +962,13 @@ public final class ProfitTracker {
         }
         // A Kuudra key is soulbound and in no price list: it costs what the emissary's shop showed
         if (KuudraKeyCost.isKey(itemId)) return KuudraKeyCost.price(itemId);
+
+        // Kuudra armor from a reward chest is salvaged, not sold: then it is worth its Crimson Essence. Without an Essence price the usual way applies
+        if (cfg().kuudraArmorSalvage && cfg().kuudraArmorSalvageEssence > 0 && isKuudraArmor(itemId)) {
+            long essence = (long) cfg().kuudraArmorSalvageEssence * Math.max(1, Math.abs(amount));
+            double perEssence = unitPrice("ESSENCE_CRIMSON", essence);
+            if (perEssence > 0) return perEssence * cfg().kuudraArmorSalvageEssence;
+        }
 
         // A used bait costs what a new one costs with instant buy (user 10.12.: "count baits at the insta-buy price"): instant sell is almost nothing for them
         // (Rare Bait 0.9 coins versus about 3,000 with instant buy), and what is used up has to be replaced. Without a price in the Bazaar the usual way applies

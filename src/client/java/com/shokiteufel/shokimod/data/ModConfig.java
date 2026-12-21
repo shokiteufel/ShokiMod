@@ -10602,6 +10602,18 @@ public class ModConfig extends Config {
         public boolean countChestKey = true;
 
         @Expose
+        @ConfigOption(name = "Kuudra armor at salvage value",
+                desc = "Aurora, Crimson, Terror, Fervor and Hollow armor counts with the Crimson Essence it salvages into instead of its auction price.")
+        @ConfigEditorBoolean
+        public boolean kuudraArmorSalvage = false;
+
+        @Expose
+        @ConfigOption(name = "Essence per armor piece",
+                desc = "How much Crimson Essence one piece salvages into. Salvage one piece and enter what you got.")
+        @ConfigEditorSlider(minValue = 0, maxValue = 500, minStep = 1)
+        public int kuudraArmorSalvageEssence = 218;
+
+        @Expose
         @ConfigOption(name = "Count bait as cost",
                 desc = "Bait you use up while fishing counts as a minus at its Insta Buy price; bait that falls back into the sack is taken off again.")
         @ConfigEditorBoolean
