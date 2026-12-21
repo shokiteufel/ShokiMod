@@ -38,10 +38,37 @@ public final class DungeonChestProfit {
     private static final java.util.Set<String> NOT_LOOT = java.util.Set.of(
             "Open Reward Chest", "Reroll Chest", "Close", "Go Back", "Rewards", "Reward Chest");
     /**
-     * Items the chest window shows without giving them: the Wheel of Fate lies in a Kuudra chest as the offer to reroll its shard, and the reward list in the
-     * chat does not name it. One that really arrives is seen by the inventory.
+     * Items the chest window also shows as a button: the Wheel of Fate lies below the loot of a Kuudra chest as the offer to reroll its shard, and the
+     * reward list in the chat does not name it. In the loot row it is a find like any other.
      */
-    private static final java.util.Set<String> NOT_LOOT_IDS = java.util.Set.of("WHEEL_OF_FATE");
+    private static final java.util.Set<String> OFFERED_IDS = java.util.Set.of("WHEEL_OF_FATE");
+    private static final Pattern SHARD_NAME = Pattern.compile("^(?<name>[A-Za-z' -]+?) Shard(?: x[0-9,]+)?$");
+    private static final Pattern AMOUNT_SUFFIX = Pattern.compile(" x(?<amount>[0-9][0-9,]*)$");
+
+    /** The loot of a reward chest lies in the second row of the window */
+    static boolean inLootRow(int slotIndex) {
+        return slotIndex >= 9 && slotIndex <= 17;
+    }
+
+    /** "Kraken Shard x2" is SHARD_KRAKEN, the way the Bazaar lists it; null if the name is not a shard */
+    static String shardIdOfName(String name) {
+        Matcher m = SHARD_NAME.matcher(name == null ? "" : name.trim());
+        if (!m.matches()) return null;
+        return "SHARD_" + m.group("name").trim().toUpperCase(Locale.ROOT).replace(' ', '_').replace("'", "");
+    }
+
+    /** The amount a name ends with (" x2"), otherwise the size of the stack */
+    static int amountOfName(String name, int stackCount) {
+        Matcher m = AMOUNT_SUFFIX.matcher(name == null ? "" : name.trim());
+        if (m.find()) {
+            try {
+                return Math.max(1, Integer.parseInt(m.group("amount").replace(",", "")));
+            } catch (NumberFormatException e) {
+                // Falls back to the stack
+            }
+        }
+        return Math.max(1, stackCount);
+    }
     private static final Pattern COINS = Pattern.compile("^([0-9][0-9,]*) Coins?$");
     private static final Pattern ESSENCE = Pattern.compile("^(?<type>[A-Za-z]+) Essence(?: x(?<amount>[0-9]+))?$");
     private static final Pattern KUUDRA_KEY = Pattern.compile("(?:(Hot|Burning|Fiery|Infernal) )?Kuudra Key");
@@ -74,7 +101,7 @@ public final class DungeonChestProfit {
             if (other.container instanceof Inventory) continue;
             ItemStack stack = other.getItem();
             if (stack == null || stack.isEmpty() || other == slot) continue;
-            collect(stack, loot);
+            collect(stack, other.index, loot);
         }
 
         long coins = 0L;
@@ -113,7 +140,7 @@ public final class DungeonChestProfit {
     }
 
     /** One line of loot: essence by name, everything else by the SkyBlock ID */
-    private static void collect(ItemStack stack, Map<String, Integer> loot) {
+    private static void collect(ItemStack stack, int slotIndex, Map<String, Integer> loot) {
         String name = stack.getHoverName().getString().trim();
         if (NOT_LOOT.contains(name)) return;
         if (isFiller(stack)) return;
@@ -126,11 +153,18 @@ public final class DungeonChestProfit {
         }
         String id = SkyBlockItems.idOf(stack);
         if (id == null) {
-            // Shards lie in the chest without an identifier: named in the log, so a missing one can be traced
+            // A shard lies in the chest without an identifier: it is known by its name ("Kraken Shard x2")
+            String shard = shardIdOfName(name);
+            if (shard != null) {
+                loot.merge(shard, amountOfName(name, stack.getCount()), Integer::sum);
+                return;
+            }
             ShokiMod.LOGGER.info("[DungeonChest] slot without an identifier, not booked: \"{}\" x{}", name, stack.getCount());
             return;
         }
-        if (id.equals("SKYBLOCK_MENU") || NOT_LOOT_IDS.contains(id)) return;
+        if (id.equals("SKYBLOCK_MENU")) return;
+        // Below the loot row the same item is a button, not a find
+        if (OFFERED_IDS.contains(id) && !inLootRow(slotIndex)) return;
         loot.merge(id, Math.max(1, stack.getCount()), Integer::sum);
     }
 
