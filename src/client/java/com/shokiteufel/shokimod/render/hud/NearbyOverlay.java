@@ -50,6 +50,7 @@ public final class NearbyOverlay {
     /** Has the ordinary path (the injection at the end of Screen.extractRenderState) drawn in this frame? The fallback ({@link #drawIfMissed}) asks for this. */
     private static boolean drawnThisFrame = false;
     private static boolean fallbackNoted = false;
+    private static boolean standInNoted = false;
 
     /** Called by the injection at the start of every frame of a window: nothing has been drawn yet in this frame */
     public static void frameStart() {
@@ -78,6 +79,17 @@ public final class NearbyOverlay {
     public static void drawIfMissed(GuiGraphicsExtractor graphics, net.minecraft.client.gui.screens.Screen screen) {
         if (fallbackAsked) return;
         fallbackAsked = true;
+        // A storage overview that is a window of its own (it keeps the container window inside): the ordinary path draws nothing over it, so Chest value comes here, above it
+        if (com.shokiteufel.shokimod.util.WrappedScreens.standsIn(screen)) {
+            if (!anyPanel()) return;
+            if (!standInNoted) {
+                standInNoted = true;
+                com.shokiteufel.shokimod.ShokiMod.LOGGER.info("[Hud] a window ({}) stands in for a container window: only Chest value in front of it", screen.getClass().getName());
+            }
+            graphics.nextStratum();
+            drawFront(graphics);
+            return;
+        }
         if (!(screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) || !anyPanel()) return;
         if (drawnThisFrame) {
             // The ordinary path ran: the overview no longer cancels it (it was switched off) - the panels lie as usual again

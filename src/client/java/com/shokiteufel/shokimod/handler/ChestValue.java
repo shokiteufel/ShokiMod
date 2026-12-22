@@ -157,8 +157,10 @@ public final class ChestValue {
     // ------------------------------------------------------------------ Tick
 
     private static void tick(Minecraft client) {
-        if (!FeatureGate.chestValue() || client.player == null || !GameState.Server.isSkyblock()
-                || !(client.gui.screen() instanceof AbstractContainerScreen<?> screen)) {
+        // Also the page behind a storage overview that is a window of its own
+        AbstractContainerScreen<?> screen = !FeatureGate.chestValue() || client.player == null || !GameState.Server.isSkyblock()
+                ? null : com.shokiteufel.shokimod.util.WrappedScreens.containerOf(client.gui.screen());
+        if (screen == null) {
             leave();
             return;
         }
