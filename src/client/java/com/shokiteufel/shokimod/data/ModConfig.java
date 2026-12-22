@@ -7127,6 +7127,11 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Enabled", desc = "Show the used Pet Candy on pets. A pet without candy gets no number.")
         @ConfigEditorBoolean
         public boolean enabled = false;
+
+        @Expose
+        @ConfigOption(name = "Only tooltip candy", desc = "Only number pets whose tooltip says \"Pet Candy Used\". The game leaves that line out on most max level pets.")
+        @ConfigEditorBoolean
+        public boolean onlyTooltip = false;
     }
 
     /**

@@ -6,6 +6,7 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
 import com.shokiteufel.shokimod.data.FeatureGate;
 import com.shokiteufel.shokimod.data.GameState;
+import com.shokiteufel.shokimod.data.ModConfig;
 import com.shokiteufel.shokimod.util.SkyBlockItems;
 import com.shokiteufel.shokimod.util.TextCache;
 
@@ -51,6 +52,8 @@ public final class PetCandyNumbers {
     private static final String[] TEXT = buildText();
     private static final ItemStack[] stackAt = new ItemStack[MAX_SLOTS];
     private static final int[] candyAt = new int[MAX_SLOTS];
+    /** The setting "Only tooltip candy" the remembered amounts were read with */
+    private static boolean readOnlyTooltip;
 
     private PetCandyNumbers() {
     }
@@ -91,11 +94,16 @@ public final class PetCandyNumbers {
         return candy >= 1 && candy <= MAX_TEXT ? TEXT[candy] : null;
     }
 
-    private static int read(ItemStack stack) {
+    /** Pure: the number for a pet from its data and its description; with {@code onlyTooltip} the description alone decides */
+    static int candyOf(String petInfo, List<String> lore, boolean onlyTooltip) {
+        int used = onlyTooltip ? -1 : candyOfInfo(petInfo);
+        return used >= 0 ? used : Math.max(0, candyOfLore(lore));
+    }
+
+    private static int read(ItemStack stack, boolean onlyTooltip) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        int used = data == null ? -1 : candyOfInfo(data.copyTag().getStringOr("petInfo", ""));
-        if (used >= 0) return used;
-        return Math.max(0, candyOfLore(SkyBlockItems.loreOf(stack)));
+        String info = data == null ? "" : data.copyTag().getStringOr("petInfo", "");
+        return candyOf(info, SkyBlockItems.loreOf(stack), onlyTooltip);
     }
 
     /** Called after the item in the slot has been drawn ({@code SlotBackgroundMixin}) */
@@ -107,9 +115,14 @@ public final class PetCandyNumbers {
         int index = slot.index;
         if (index < 0 || index >= MAX_SLOTS || !GameState.Server.isSkyblock()) return;
 
+        boolean onlyTooltip = ModConfig.INSTANCE.inventory.pets.petCandy.onlyTooltip;
+        if (onlyTooltip != readOnlyTooltip) {
+            readOnlyTooltip = onlyTooltip;
+            java.util.Arrays.fill(stackAt, null);
+        }
         if (stackAt[index] != stack) {
             stackAt[index] = stack;
-            candyAt[index] = read(stack);
+            candyAt[index] = read(stack, onlyTooltip);
         }
         String text = textOf(candyAt[index]);
         if (text == null) return;

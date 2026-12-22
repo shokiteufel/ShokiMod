@@ -25,6 +25,14 @@ class PetCandyNumbersTest {
     }
 
     @Test
+    void onlyTooltipIgnoresWhatTheDescriptionLeavesOut() {
+        String info = "{\"candyUsed\":5}";
+        assertEquals(5, PetCandyNumbers.candyOf(info, List.of("MAX LEVEL"), false));
+        assertEquals(0, PetCandyNumbers.candyOf(info, List.of("MAX LEVEL"), true));
+        assertEquals(5, PetCandyNumbers.candyOf(info, List.of("(5/10) Pet Candy Used"), true));
+    }
+
+    @Test
     void noCandyNoNumber() {
         assertNull(PetCandyNumbers.textOf(0));
         assertEquals("7", PetCandyNumbers.textOf(7));
