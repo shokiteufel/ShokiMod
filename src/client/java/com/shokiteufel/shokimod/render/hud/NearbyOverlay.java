@@ -51,6 +51,19 @@ public final class NearbyOverlay {
     private static boolean drawnThisFrame = false;
     private static boolean fallbackNoted = false;
     private static boolean standInNoted = false;
+    private static boolean fillNoted = false;
+
+    /** Pure: is a window with this edge and size as large as the screen (or larger)? An ordinary chest window is 176 wide and sits in the middle */
+    static boolean fillsScreen(int left, int top, int width, int height, int screenWidth, int screenHeight) {
+        return screenWidth > 0 && screenHeight > 0 && left <= 0 && top <= 0 && width >= screenWidth && height >= screenHeight;
+    }
+
+    /** Has a storage overview made this container window as large as the screen? */
+    public static boolean fillsScreen(net.minecraft.client.gui.screens.Screen screen) {
+        if (!(screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>)) return false;
+        com.shokiteufel.shokimod.mixin.AbstractContainerScreenAccessor window = (com.shokiteufel.shokimod.mixin.AbstractContainerScreenAccessor) screen;
+        return fillsScreen(window.shokimod$leftPos(), window.shokimod$topPos(), window.shokimod$imageWidth(), window.shokimod$imageHeight(), screen.width, screen.height);
+    }
 
     /** Called by the injection at the start of every frame of a window: nothing has been drawn yet in this frame */
     public static void frameStart() {
@@ -174,6 +187,21 @@ public final class NearbyOverlay {
         // because it is not a container window. So the panels fell through between the two
         // paths and disappeared as soon as someone wanted to type something
         if (offen != null && !panelsDrawnOver(offen)) {
+            return;
+        }
+        // A storage overview that makes the container window as large as the screen and draws itself in it (NoammAddons from 1.3.8 on): every panel would lie "on the
+        // window" then. Of the panels only Chest value belongs in front of an overview, in a layer of its own above its picture
+        if (fillsScreen(offen)) {
+            if (!fillNoted) {
+                fillNoted = true;
+                com.shokiteufel.shokimod.ShokiMod.LOGGER.info("[Hud] a container window ({}) fills the whole screen: a storage overview draws in it, only Chest value in front of it", offen.getClass().getName());
+            }
+            graphics.nextStratum();
+            SafariHud.renderFrontOverlay(graphics);
+            ShopValueHud.updateHover();
+            SackValueHud.updateHover();
+            HuntingBoxValueHud.updateHover();
+            drawNegativeTooltip(graphics);
             return;
         }
         // The same selection as during play - what is switched on and belongs here. With the chat open the injection at the start
