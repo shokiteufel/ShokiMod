@@ -120,7 +120,7 @@ class ModConfigSkyHanniReiterTest {
         ProcessedCategory pets = nach(e, "InventoryCategory.pets");
         assertNotNull(pets);
         // Since 2.12.7 also the pet features from HUD (Pet panel), Alerts (Pet maxed) and Logs (Pet log, a switch without a folder), since 2.12.8 Pet Drop Rarity from Chat (also a switch)
-        assertEquals(List.of("Pets", "Pet level number", "Pet exp tooltip", "Pet panel", "Pet maxed", "Pet log", "Pet Drop Rarity"), folderHeads(pets));
+        assertEquals(List.of("Pets", "Pet level number", "Pet candy number", "Pet exp tooltip", "Pet panel", "Pet maxed", "Pet log", "Pet Drop Rarity"), folderHeads(pets));
     }
 
     /** The header lines of a tab: the info text and the header of each folder (the entries in the folder have a folder number, the header itself has none) */

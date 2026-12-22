@@ -470,6 +470,11 @@ public final class FeatureGate {
         return ModConfig.INSTANCE.inventory.pets.petLevel.enabled;
     }
 
+    /** Inventory > Pet candy number: the used Pet Candy in the icon of a pet - only if it is on. Asked while drawing every slot, therefore only a field access */
+    public static boolean petCandy() {
+        return ModConfig.INSTANCE.inventory.pets.petCandy.enabled;
+    }
+
     /**
      * Inventory > Calendar real time: the line with the date below "Starts in:" in the calendar window - only if it is on. A feature of its own, not one of the 26.3 move: the 26.3 switch
      * is deliberately not asked here. Asked while building every description, therefore only a field access. Needs no location (the caller asks "in SkyBlock").

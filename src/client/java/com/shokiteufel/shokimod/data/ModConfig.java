@@ -331,6 +331,7 @@ public class ModConfig extends Config {
         if (c.inventory.calendarRealTime == null) c.inventory.calendarRealTime = new CalendarRealTimeCategory();
         // Pet level number: if the block is missing (old or hand-edited file), the default applies
         if (c.inventory.pets.petLevel == null) c.inventory.pets.petLevel = new PetLevelCategory();
+        if (c.inventory.pets.petCandy == null) c.inventory.pets.petCandy = new PetCandyCategory();
         // Pet exp tooltip: if the block is missing (old or hand-edited file), the default applies
         if (c.inventory.pets.petExpTooltip == null) c.inventory.pets.petExpTooltip = new PetExpTooltipCategory();
         // Pet panel and Pet maxed (here since 2.12.7): if the block is missing, the default applies
@@ -7061,6 +7062,11 @@ public class ModConfig extends Config {
         public PetLevelCategory petLevel = new PetLevelCategory();
 
         @Expose
+        @ConfigOption(name = "Pet candy number", desc = "A small number on every pet with the Pet Candy used on it, e.g. in the Auction House, the Pets menu or a trade.")
+        @Accordion
+        public PetCandyCategory petCandy = new PetCandyCategory();
+
+        @Expose
         @ConfigOption(name = "Pet exp tooltip", desc = "Hold Shift over a pet: its description shows how much experience it has towards level 100 (or 200). Idea from SkyHanni.")
         @Accordion
         public PetExpTooltipCategory petExpTooltip = new PetExpTooltipCategory();
@@ -7103,6 +7109,22 @@ public class ModConfig extends Config {
 
         @Expose
         @ConfigOption(name = "Enabled", desc = "Show the level on pets that are not on their highest level yet.")
+        @ConfigEditorBoolean
+        public boolean enabled = false;
+    }
+
+    /**
+     * Inventory > Pet candy number: the Pet Candy used on a pet as a small number in its icon (requested by the user, 22.12.: shown in the auction house, the pet menu and
+     * the trade window). Read from the pet's own data ({@link com.shokiteufel.shokimod.handler.PetCandyNumbers}). Off by default.
+     */
+    public static class PetCandyCategory {
+
+        @ConfigOption(name = "Pet candy number", desc = "Shows how many Pet Candy were used on a pet in the top left corner of its icon, in any window with slots, e.g. the Auction House, the Pets menu or a trade.")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Enabled", desc = "Show the used Pet Candy on pets. A pet without candy gets no number.")
         @ConfigEditorBoolean
         public boolean enabled = false;
     }

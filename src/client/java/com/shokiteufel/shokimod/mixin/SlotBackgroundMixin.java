@@ -69,6 +69,8 @@ public abstract class SlotBackgroundMixin {
         BookLevels.onSlotDrawn(graphics, slot);
         // Inventory > Pet level number: the level of a pet that is not yet maxed, at the bottom right of the slot
         PetLevelNumbers.onSlotDrawn(graphics, slot);
+        // Inventory > Pet candy number: the Pet Candy used on a pet, at the top left of the slot
+        com.shokiteufel.shokimod.handler.PetCandyNumbers.onSlotDrawn(graphics, slot);
         // Inventory > Auction duration: the button for the longest time on the empty slot next to "Custom Duration"
         AuctionDuration.onSlotDrawn(graphics, slot);
         // Inventory > Bazaar > Custom icons: "Buy" or "Sell" on the paper instead of the map
