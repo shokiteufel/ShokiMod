@@ -225,6 +225,16 @@ public final class PvFeed implements Consumer<JsonObject> {
         }
     }
 
+    /** The Kuudra pets of the profile: their Essence bonus is passive, so owning one counts */
+    static void kuudraPets(Received got, UUID self) {
+        JsonObject data = object(memberOf(got.profile(), self), "pets_data");
+        if (data == null || !(data.get("pets") instanceof com.google.gson.JsonArray pets)) return;
+        for (JsonElement each : pets) {
+            if (!(each instanceof JsonObject pet) || !pet.has("type") || !pet.has("tier") || !pet.has("exp")) continue;
+            if ("KUUDRA".equals(pet.get("type").getAsString())) EssenceBonus.petOwned(pet.get("tier").getAsString(), pet.get("exp").getAsDouble());
+        }
+    }
+
     /** What {@code /shoki fishingprofit} takes from the profile, or null if this account is not in it */
     static CalcExport.Viewer viewer(Received got, UUID self) {
         JsonObject member = memberOf(got.profile(), self);

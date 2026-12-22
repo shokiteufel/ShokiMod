@@ -60,6 +60,12 @@ public final class PetBook {
         return pets.size();
     }
 
+    /** All pets recorded from the menu */
+    public static java.util.List<Entry> entries() {
+        load();
+        return java.util.List.copyOf(pets.values());
+    }
+
     /**
      * Record a pet from the menu.
      *

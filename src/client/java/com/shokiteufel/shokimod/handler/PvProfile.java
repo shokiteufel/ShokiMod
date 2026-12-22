@@ -74,6 +74,7 @@ public final class PvProfile {
             bonusSeen = got.at();
             CalcExport.Viewer early = PvFeed.viewer(got, client.player.getUUID());
             if (early != null) EssenceBonus.shardsSeen(early.attributes);
+            PvFeed.kuudraPets(got, client.player.getUUID());
         }
         if (got.at() == feedSeen || !FishingProfit.inUse()) return;
         feedSeen = got.at();

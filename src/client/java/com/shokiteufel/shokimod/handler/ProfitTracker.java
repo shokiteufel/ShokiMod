@@ -417,7 +417,15 @@ public final class ProfitTracker {
         if (!enabled()) return;
         if (cfg().countChestLoot) {
             for (Map.Entry<String, Integer> entry : loot.entrySet()) {
-                adjust(entry.getKey(), entry.getValue());
+                // Armor that gets salvaged is not a find of its own: only its Essence is added
+                if (cfg().kuudraArmorSalvage && isKuudraArmor(entry.getKey()) && entry.getValue() > 0) {
+                    int essence = salvageEssence(cfg().kuudraArmorStars.getOrDefault(entry.getKey(), 0)) * entry.getValue();
+                    adjust("ESSENCE_CRIMSON", essence);
+                    cfg().kuudraSalvagePending += essence;
+                    ShokiMod.LOGGER.info("[Profit] {} booked as {} Crimson Essence (salvage)", entry.getKey(), essence);
+                } else {
+                    adjust(entry.getKey(), entry.getValue());
+                }
             }
             // The same loot reaches the inventory, the sacks and the Essence counter a moment later: it is counted here, not there again
             ItemChanges.chestBooked(loot);

@@ -178,7 +178,7 @@ public final class EssenceState {
         lastBarGain.keySet().retainAll(gesehen.keySet());
 
         if (!zuwachs.isEmpty()) ShokiMod.LOGGER.info("[Essence] action bar +{}", zuwachs);
-        return withoutBooked(zuwachs, System.currentTimeMillis());
+        return com.shokiteufel.shokimod.handler.EssenceBonus.withoutSalvaged(withoutBooked(zuwachs, System.currentTimeMillis()));
     }
 
     /** "1,234" is 1234, "2.7k" is 2700, "1.2m" is 1200000 */
@@ -219,7 +219,7 @@ public final class EssenceState {
             zuwachs.put(itemId(entry.getKey()), (int) delta);
         }
         if (!zuwachs.isEmpty()) ShokiMod.LOGGER.info("[Essence] gained {}", zuwachs);
-        return withoutBooked(zuwachs, System.currentTimeMillis());
+        return com.shokiteufel.shokimod.handler.EssenceBonus.withoutSalvaged(withoutBooked(zuwachs, System.currentTimeMillis()));
     }
 
     /** "Fossil" becomes ESSENCE_FOSSIL - that is how the Bazaar lists it */

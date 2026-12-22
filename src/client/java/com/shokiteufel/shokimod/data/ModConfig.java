@@ -10628,9 +10628,13 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean countChestKey = true;
 
+        /** Essence already booked for armor from chests that was not salvaged yet: salvaging it must not count a second time */
+        @Expose
+        public long kuudraSalvagePending = 0;
+
         @Expose
         @ConfigOption(name = "Kuudra armor at salvage value",
-                desc = "Aurora, Crimson, Terror, Fervor and Hollow armor from a chest counts with the Crimson Essence it salvages into (108 plus 63% of its stars) instead of its auction price.")
+                desc = "Aurora, Crimson, Terror, Fervor and Hollow armor from a chest is not listed as an item: the Crimson Essence it salvages into (108 plus 63% of its stars) is added instead.")
         @ConfigEditorBoolean
         public boolean kuudraArmorSalvage = false;
 
@@ -10640,7 +10644,7 @@ public class ModConfig extends Config {
 
         @Expose
         @ConfigOption(name = "Essence bonus on reward chests",
-                desc = "Adds your extra Essence to what a dungeon or Kuudra chest shows: the Essence shards known from /pv (open it once) and the Kuudra pet, once it was seen active.")
+                desc = "Adds your extra Essence to what a dungeon or Kuudra chest shows: the Essence shards known from /pv (open it once) and your best Kuudra pet (open the Pets menu or /pv once; it need not be equipped).")
         @ConfigEditorBoolean
         public boolean chestEssenceBonus = true;
 
@@ -10648,7 +10652,7 @@ public class ModConfig extends Config {
         @Expose
         public Map<String, Integer> essenceShards = new HashMap<>();
 
-        /** What the Kuudra pet adds to Crimson Essence in percent, from when it was last seen active; 0 as long as it never was */
+        /** What the best Kuudra pet ever seen adds to Crimson Essence in percent; owning it is enough. 0 as long as none was seen */
         @Expose
         public double kuudraPetEssencePercent = 0;
 

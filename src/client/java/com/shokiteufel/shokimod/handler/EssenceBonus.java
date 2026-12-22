@@ -3,7 +3,14 @@ package com.shokiteufel.shokimod.handler;
 import com.shokiteufel.shokimod.ShokiMod;
 import com.shokiteufel.shokimod.fishingprofit.Profile;
 import com.shokiteufel.shokimod.scanner.PetState;
+import com.shokiteufel.shokimod.util.PetBook;
+import com.shokiteufel.shokimod.util.PetLevels;
+import com.shokiteufel.shokimod.util.TextCodes;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+
+import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 
@@ -15,8 +22,8 @@ import java.util.Map;
  * gives Crimson Essence 0.2% per level (0.15% as RARE, nothing below). Pet and shards multiply, as the IQ mod reckons it; the wiki names the ranges but
  * not how they combine.
  *
- * The shards are known once a profile viewer has shown the own profile ({@link PvProfile}); the pet once it was seen active. Both are kept: a shard level
- * never goes down, and the pet is put on for the chest.
+ * The shards are known once a profile viewer has shown the own profile ({@link PvProfile}). The pet's bonus is passive - owning it is enough -, so the best
+ * Kuudra pet ever seen counts: from the Pets menu ({@link PetBook}), from a profile viewer, or as the active pet. Both are kept and only rise.
  */
 public final class EssenceBonus {
 
@@ -48,14 +55,56 @@ public final class EssenceBonus {
         if (changed) ShokiMod.LOGGER.info("[Essence] shards from /pv: {}", kept);
     }
 
-    /** Once a second: an active Kuudra pet is remembered with what it gives */
+    /** When a salvage window was last open */
+    private static long salvageSeenAt;
+    /** Essence from salvaging can show up this long after the window */
+    private static final long SALVAGE_MILLIS = 15_000L;
+
+    /** Every tick: is a salvage window open? Once a second: which Kuudra pets are known? */
     public static void tick() {
-        if (ticks++ % 20 != 0 || !PetState.known() || !"Kuudra".equalsIgnoreCase(PetState.name())) return;
-        double percent = petPercent(PetState.rarity(), PetState.level());
-        if (percent > 0 && percent != ProfitTracker.cfg().kuudraPetEssencePercent) {
-            ProfitTracker.cfg().kuudraPetEssencePercent = percent;
-            ShokiMod.LOGGER.info("[Essence] Kuudra pet seen: +{}% Crimson Essence", percent);
+        Screen screen = Minecraft.getInstance().gui.screen();
+        if (screen != null && TextCodes.strip(screen.getTitle().getString()).contains("Salvage")) salvageSeenAt = System.currentTimeMillis();
+        if (ticks++ % 20 != 0) return;
+        if (PetState.known() && "Kuudra".equalsIgnoreCase(PetState.name())) petSeen(petPercent(PetState.rarity(), PetState.level()));
+        for (PetBook.Entry pet : PetBook.entries()) {
+            if (pet.key().toUpperCase(Locale.ROOT).startsWith("KUUDRA")) petOwned(pet.tier(), pet.exp());
         }
+    }
+
+    /** An owned Kuudra pet with its experience; nothing happens while the level table is not there yet */
+    static void petOwned(String tier, double exp) {
+        if (tier == null || tier.isBlank()) return;
+        PetLevels.Table table = PetLevels.tableFor("KUUDRA", tier.toUpperCase(Locale.ROOT));
+        if (table != null) petSeen(petPercent(tier, levelOf(table, exp)));
+    }
+
+    /** Pure: the level this total experience has reached */
+    static int levelOf(PetLevels.Table table, double exp) {
+        int level = 1;
+        while (level < table.maxLevel() && table.totalTo(level + 1) <= exp) level++;
+        return level;
+    }
+
+    private static void petSeen(double percent) {
+        if (percent > ProfitTracker.cfg().kuudraPetEssencePercent) {
+            ProfitTracker.cfg().kuudraPetEssencePercent = percent;
+            ShokiMod.LOGGER.info("[Essence] Kuudra pet known: +{}% Crimson Essence", percent);
+        }
+    }
+
+    /** Takes out of a gain what was booked for salvaged armor already, if it comes from salvaging */
+    public static Map<String, Integer> withoutSalvaged(Map<String, Integer> gains) {
+        if (System.currentTimeMillis() - salvageSeenAt > SALVAGE_MILLIS) return gains;
+        Integer crimson = gains.get("ESSENCE_CRIMSON");
+        long pending = ProfitTracker.cfg().kuudraSalvagePending;
+        if (crimson == null || pending <= 0) return gains;
+        int taken = (int) Math.min(pending, crimson);
+        ProfitTracker.cfg().kuudraSalvagePending = pending - taken;
+        ShokiMod.LOGGER.info("[Essence] salvage: {} of {} Crimson Essence was booked with the chest already", taken, crimson);
+        Map<String, Integer> out = new LinkedHashMap<>(gains);
+        if (crimson > taken) out.put("ESSENCE_CRIMSON", crimson - taken);
+        else out.remove("ESSENCE_CRIMSON");
+        return out;
     }
 
     /** What the reward chest's amount grows by for this player; 0 if nothing is known or the option is off */

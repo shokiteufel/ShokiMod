@@ -23,6 +23,14 @@ class EssenceBonusTest {
     }
 
     @Test
+    void theLevelOfAnOwnedPetComesFromItsExperience() {
+        var table = new com.shokiteufel.shokimod.util.PetLevels.Table(java.util.List.of(100, 200, 300), 0, 4);
+        assertEquals(1, EssenceBonus.levelOf(table, 0));
+        assertEquals(2, EssenceBonus.levelOf(table, 150));
+        assertEquals(4, EssenceBonus.levelOf(table, 1e9));
+    }
+
+    @Test
     void petAndShardsMultiply() {
         assertEquals(712, EssenceBonus.extra(2000, 13, 20));
         assertEquals(400, EssenceBonus.extra(2000, 0, 20));
