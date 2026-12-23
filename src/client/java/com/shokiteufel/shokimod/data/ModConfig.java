@@ -10332,6 +10332,7 @@ public class ModConfig extends Config {
             }
         }
 
+        @com.google.gson.annotations.SerializedName(value = "hideCosmetics", alternate = "hidePumpkins")   // the name in 2.17.02
         @Expose
         @ConfigOption(name = "Hide cosmetic objects", desc = "Hides pumpkins, snowflakes, gifts, ornaments, candy, petals and orbs that cosmetics spawn around players, yours too.")
         @ConfigEditorBoolean
