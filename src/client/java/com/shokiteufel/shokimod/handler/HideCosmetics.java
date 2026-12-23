@@ -10,27 +10,28 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Hides the little pumpkins of the Halloween 2026 cosmetics that other players spawn around them.
+ * Hides the small objects that cosmetics spawn around players: pumpkins, snowflakes, gifts, ornaments, candy,
+ * petals, leaves, orbs and flames.
  *
- * <p>They are not particles but objects carrying one of the pack's models
- * {@code cosmetic/bundles/halloween26/pumpkin_1..3_tintable}. Only the drawing is left out.
+ * <p>They are not particles but objects carrying one of the pack's models under {@code item/cosmetic/}.
+ * Only the drawing is left out.
  */
-public final class HidePumpkins {
+public final class HideCosmetics {
 
-    private static final String MODEL = "cosmetic/bundles/halloween26/pumpkin_";
+    private static final String FOLDER = "hypixel_skyblock:item/cosmetic/";
 
-    private HidePumpkins() {
+    private HideCosmetics() {
     }
 
     /** Should this entity not be drawn? Called for every entity in every frame - the switch first */
     public static boolean hides(Entity entity) {
-        if (!ModConfig.INSTANCE.particles.hidePumpkins) return false;
+        if (!ModConfig.INSTANCE.particles.hideCosmetics) return false;
         String model = modelOf(entity);
-        return model != null && isPumpkin(model);
+        return model != null && isCosmetic(model);
     }
 
-    static boolean isPumpkin(String model) {
-        return model.startsWith("hypixel_skyblock:") && model.contains(MODEL);
+    static boolean isCosmetic(String model) {
+        return model.startsWith(FOLDER);
     }
 
     /** The item model an object shows, or null if it shows none */

@@ -309,7 +309,7 @@ public final class ParticleTracer {
         Map<String, Integer> found = new LinkedHashMap<>();
         double reach = radius(ModConfig.INSTANCE.logs);
         for (net.minecraft.world.entity.Entity entity : player.level().getEntities(player, player.getBoundingBox().inflate(reach))) {
-            String model = HidePumpkins.modelOf(entity);
+            String model = HideCosmetics.modelOf(entity);
             if (model != null) found.merge(entity.getClass().getSimpleName() + " " + model, 1, Integer::sum);
         }
         StringBuilder out = new StringBuilder();

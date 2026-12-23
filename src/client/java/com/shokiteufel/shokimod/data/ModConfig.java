@@ -10333,9 +10333,9 @@ public class ModConfig extends Config {
         }
 
         @Expose
-        @ConfigOption(name = "Hide cosmetic pumpkins", desc = "Hides the little Halloween pumpkins that other players' cosmetics spawn around them, yours too.")
+        @ConfigOption(name = "Hide cosmetic objects", desc = "Hides pumpkins, snowflakes, gifts, ornaments, candy, petals and orbs that cosmetics spawn around players, yours too.")
         @ConfigEditorBoolean
-        public boolean hidePumpkins = false;
+        public boolean hideCosmetics = false;
 
         @ConfigOption(name = "Particles", desc = "Hides particles per item. Show: untouched. Hide own: yours. Hide all: everyone's. Show always: even if Sodium Extra hides particles.")
         @ConfigEditorInfoText
