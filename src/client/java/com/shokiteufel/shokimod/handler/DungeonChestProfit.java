@@ -73,8 +73,12 @@ public final class DungeonChestProfit {
     private static final Pattern ESSENCE = Pattern.compile("^(?<type>[A-Za-z]+) Essence(?: x(?<amount>[0-9]+))?$");
     private static final Pattern KUUDRA_KEY = Pattern.compile("(?:(Hot|Burning|Fiery|Infernal) )?Kuudra Key");
 
-    /** Two clicks on the same button in quick succession are one */
+    /**
+     * Two clicks in quick succession on the same content are one, even in a re-sent window.
+     * The time alone says nothing: chest after chest can be opened within a second or two.
+     */
     private static long lastBookedAt = 0L;
+    private static String lastBooked = "";
     private static final long DEBOUNCE_MILLIS = 2_500L;
     /** The window whose chest is booked: a chest opens once, however often and however late its button is clicked again */
     private static java.lang.ref.WeakReference<Object> bookedMenu = new java.lang.ref.WeakReference<>(null);
@@ -90,10 +94,7 @@ public final class DungeonChestProfit {
         if (!clicked.getHoverName().getString().trim().equals(OPEN_BUTTON)) return;
         if (!ProfitTracker.enabled()) return;
 
-        long now = System.currentTimeMillis();
-        if (now - lastBookedAt < DEBOUNCE_MILLIS || bookedMenu.get() == screen.getMenu()) return;
-        lastBookedAt = now;
-        bookedMenu = new java.lang.ref.WeakReference<>(screen.getMenu());
+        if (bookedMenu.get() == screen.getMenu()) return;
 
         Map<String, Integer> loot = new LinkedHashMap<>();
         for (Slot other : screen.getMenu().slots) {
@@ -133,10 +134,21 @@ public final class DungeonChestProfit {
             }
         }
 
+        long now = System.currentTimeMillis();
+        String content = loot + "|" + coins + "|" + key;
+        if (isRepeat(lastBooked, lastBookedAt, content, now)) return;
+        lastBooked = content;
+        lastBookedAt = now;
+        bookedMenu = new java.lang.ref.WeakReference<>(screen.getMenu());
+
         ShokiMod.LOGGER.info("[DungeonChest] \"{}\" opened: loot={} cost={} coins key={}{}",
                 screen.getTitle().getString(), loot, coins, key,
                 costSeen ? "" : " (NO cost line found - lore: " + text + ")");
         ProfitTracker.chestOpened(loot, coins, key);
+    }
+
+    static boolean isRepeat(String lastContent, long lastAt, String content, long now) {
+        return now - lastAt < DEBOUNCE_MILLIS && content.equals(lastContent);
     }
 
     /** One line of loot: essence by name, everything else by the SkyBlock ID */

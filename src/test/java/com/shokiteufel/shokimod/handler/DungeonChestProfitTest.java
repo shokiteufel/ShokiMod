@@ -26,6 +26,13 @@ class DungeonChestProfitTest {
     }
 
     @Test
+    void chestsOpenedInQuickSuccessionAreAllCounted() {
+        assertTrue(DungeonChestProfit.isRepeat("a", 1_000L, "a", 2_000L));
+        assertFalse(DungeonChestProfit.isRepeat("a", 1_000L, "b", 2_000L));
+        assertFalse(DungeonChestProfit.isRepeat("a", 1_000L, "a", 4_000L));
+    }
+
+    @Test
     void onlyTheSecondRowIsLoot() {
         assertTrue(DungeonChestProfit.inLootRow(9));
         assertTrue(DungeonChestProfit.inLootRow(17));
