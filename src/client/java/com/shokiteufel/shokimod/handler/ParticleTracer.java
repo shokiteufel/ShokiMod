@@ -283,6 +283,8 @@ public final class ParticleTracer {
         String lastUse = lastUseAt == 0L ? "never" : String.format(Locale.ROOT, "%s %.1fs ago", lastUseItem, (now - lastUseAt) / 1000.0);
         String header = "held=" + idOf(player.getMainHandItem()) + " worn=" + worn(player) + " lastUse=" + lastUse;
         write("---- " + header);
+        String objects = objects(player);
+        if (!objects.isEmpty()) write("objects near you: " + objects);
         String hidden = ParticleHider.hiddenSummary();
         if (!hidden.isEmpty()) write("hidden by your settings so far: " + hidden);
         String forced = ParticleHider.forcedSummary();
@@ -300,6 +302,22 @@ public final class ParticleTracer {
             shown++;
         }
         if (sorted.size() > shown) write("... and " + (sorted.size() - shown) + " more kinds");
+    }
+
+    /** Item models of the objects around you, with how often each one occurs */
+    private static String objects(Player player) {
+        Map<String, Integer> found = new LinkedHashMap<>();
+        double reach = radius(ModConfig.INSTANCE.logs);
+        for (net.minecraft.world.entity.Entity entity : player.level().getEntities(player, player.getBoundingBox().inflate(reach))) {
+            String model = HidePumpkins.modelOf(entity);
+            if (model != null) found.merge(entity.getClass().getSimpleName() + " " + model, 1, Integer::sum);
+        }
+        StringBuilder out = new StringBuilder();
+        for (Map.Entry<String, Integer> e : found.entrySet()) {
+            if (!out.isEmpty()) out.append("; ");
+            out.append(e.getValue()).append("x ").append(e.getKey());
+        }
+        return out.toString();
     }
 
     /** The "Show" button: the table now, also into chat */
