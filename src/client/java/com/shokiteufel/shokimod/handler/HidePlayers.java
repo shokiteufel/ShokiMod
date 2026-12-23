@@ -98,7 +98,7 @@ public final class HidePlayers {
     public static boolean shouldRender(Entity entity) {
         // Fishing > Frozen Blaze > Hide fishing mobs: a picked sea creature and its name tag are not drawn (one comparison while nothing is hidden)
         if (HideFishingMobs.any() && HideFishingMobs.hides(entity)) return false;
-        // Particles > Hide cosmetic objects (one comparison while it is off)
+        // Particles > Hide cosmetic runes (one comparison while it is off)
         if (HideCosmetics.hides(entity)) return false;
         // Fishing > Hooks > Hide other players' fishing hooks: another player's hook is not drawn (after Feesh)
         if (entity instanceof net.minecraft.world.entity.projectile.FishingHook hook) return !HideOtherHooks.hides(hook);
