@@ -53,6 +53,8 @@ public abstract class SlotBackgroundMixin {
         HeartPerks.onSlot(graphics, slot);
         // /shoki fishingprofit: the slots to click on the way through a menu
         FishingProfitReader.onSlot(graphics, slot);
+        // /shoki dyecheck: the button to click
+        com.shokiteufel.shokimod.handler.DyeCheck.onSlot(graphics, slot);
     }
 
     /**
@@ -83,5 +85,6 @@ public abstract class SlotBackgroundMixin {
         ChocolateFactory.onSlotDrawn(graphics, slot);
         // /shoki fishingprofit: the frame around them
         FishingProfitReader.onSlotDrawn(graphics, slot);
+        com.shokiteufel.shokimod.handler.DyeCheck.onSlotDrawn(graphics, slot);
     }
 }

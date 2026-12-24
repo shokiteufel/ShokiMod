@@ -212,6 +212,7 @@ public class ShokiMod implements ClientModInitializer {
         com.shokiteufel.shokimod.scanner.DyeRotation.init();
         NestTracker.register();
         com.shokiteufel.shokimod.handler.FishingProfitReader.register();
+        com.shokiteufel.shokimod.handler.DyeCheck.register();
         ContestState.register();
         SessionManager.register();
 
@@ -419,6 +420,11 @@ public class ShokiMod implements ClientModInitializer {
                         // with the player's own stats
                         .then(ClientCommands.literal("fishingprofit").executes(context -> {
                             openFishingProfitNextTick = true;
+                            return 1;
+                        }))
+                        // /shoki dyecheck -> reads the Dye Guide and puts a code for Discord into the chat
+                        .then(ClientCommands.literal("dyecheck").executes(context -> {
+                            com.shokiteufel.shokimod.handler.DyeCheck.start();
                             return 1;
                         }))
                         // /shoki flipprofit -> what the Bazaar leaves between buy order and
