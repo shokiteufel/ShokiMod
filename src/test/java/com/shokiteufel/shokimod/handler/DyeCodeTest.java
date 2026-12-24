@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class DyeCodeTest {
 
@@ -20,7 +21,17 @@ class DyeCodeTest {
     }
 
     @Test
+    void onlyTheListedDyesCount() {
+        assertEquals("Pure Black", DyeCode.listed("Pure Black Dye"));
+        assertEquals("Bingo Blue", DyeCode.listed("Bingo Blue Dye"));
+        assertEquals("Brass", DyeCode.listed("Copper Dye"));
+        assertNull(DyeCode.listed("Aurora Dye"));
+        assertNull(DyeCode.listed("Bucket of Dye"));
+    }
+
+    @Test
     void theNumberOfDropsIsReadFromTheDescription() {
+        assertEquals(2, DyeCode.droppedIn(List.of("Global sales: 374", "You've bought: 2")));
         assertEquals(1, DyeCode.droppedIn(List.of("Global drops: 331", "You've dropped: 1")));
         assertEquals(0, DyeCode.droppedIn(List.of("You've dropped: 0")));
         assertEquals(-1, DyeCode.droppedIn(List.of("Global sales: 40,000")));

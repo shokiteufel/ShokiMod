@@ -8,6 +8,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -20,10 +21,26 @@ import java.util.regex.Pattern;
 public final class DyeCode {
 
     private static final String PREFIX = "SHOKIDYE1";
-    /** "You've dropped: 1" below every dye that can drop */
-    private static final Pattern DROPPED = Pattern.compile("You['\u2019]ve dropped:\\s*([0-9][0-9,]*)");
+    /** "You've dropped: 1" below a dye that can drop, "You've bought: 0" below Bingo Blue */
+    private static final Pattern DROPPED = Pattern.compile("You['\u2019]ve [a-z]+:\\s*([0-9][0-9,]*)");
+
+    /** The dyes that are listed: those of skyblockdyes.com plus Pure Yellow and Pure Blue */
+    private static final Set<String> LISTED = Set.of(
+            "Aquamarine", "Archfiend", "Bingo Blue", "Bone", "Brass", "Brick Red", "Byzantium", "Carmine", "Celadon", "Celeste",
+            "Chocolate", "Cyclamen", "Dark Purple", "Dung", "Emerald", "Flame", "Fossil", "Frostbitten", "Holly", "Iceberg",
+            "Jade", "Livid", "Mango", "Matcha", "Midnight", "Mocha", "Mythological", "Nadeshiko", "Necron", "Nyanza",
+            "Pearlescent", "Pelt", "Periwinkle", "Pure Black", "Pure Blue", "Pure White", "Pure Yellow", "Sangria", "Secret",
+            "Tentacle", "Treasure", "Wild Strawberry");
 
     private DyeCode() {
+    }
+
+    /** The name under which the item "... Dye" is listed, null if it is not on the list. Brass is the former Copper. */
+    static String listed(String itemName) {
+        if (!itemName.endsWith(" Dye")) return null;
+        String name = itemName.substring(0, itemName.length() - " Dye".length());
+        if (name.equals("Copper")) return "Brass";
+        return LISTED.contains(name) ? name : null;
     }
 
     /** How often the description says the dye was dropped, -1 if it says nothing */

@@ -44,6 +44,8 @@ public final class DyeCheck {
     private static long since, closedAt;
     private static final Map<String, Integer> drops = new LinkedHashMap<>();
     private static final Set<Integer> read = new HashSet<>();
+    /** Listed dyes already reported as having no count line */
+    private static final Set<String> silent = new HashSet<>();
     private static int pages, still, marked = -1;
     private static String last = "", hint = "";
 
@@ -76,6 +78,7 @@ public final class DyeCheck {
         closedAt = 0;
         drops.clear();
         read.clear();
+        silent.clear();
         pages = 0;
         still = 0;
         marked = -1;
@@ -129,8 +132,14 @@ public final class DyeCheck {
             String name = stack.getHoverName().getString().replaceAll("\u00a7.", "").trim();
             if (!name.endsWith(" Dye")) continue;
             dyes++;
+            String dye = DyeCode.listed(name);
+            if (dye == null) continue;
             int count = DyeCode.droppedIn(SkyBlockItems.loreOf(stack));
-            if (count > 0) found.put(name.substring(0, name.length() - " Dye".length()), count);
+            if (count > 0) found.put(dye, count);
+            // A listed dye without a count: its wording belongs into the log, not into a guess
+            else if (count < 0 && silent.add(dye)) {
+                ShokiMod.LOGGER.info("[DyeCheck] no count line for {}: {}", dye, String.join(" | ", SkyBlockItems.loreOf(stack)));
+            }
         }
 
         String state = here + ":" + dyes + found;
