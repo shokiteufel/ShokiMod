@@ -628,6 +628,7 @@ public final class PetState {
             // maximum level "MAX LEVEL". Neither is an item - until 1.19.4 they were taken for one
             double gefundeneXp = -1.0;
             double fortschrittHat = -1.0;
+            double[] fortschritt = null;
             String gefundenesItem = "";
             boolean abgeschlossen = false;
             for (int j = i + 2; j <= i + 4; j++) {
@@ -646,9 +647,9 @@ public final class PetState {
                     abgeschlossen = true;
                     break;
                 }
-                Matcher fort = TAB_PROGRESS.matcher(zeile);
-                if (fort.matches()) {
-                    fortschrittHat = parseAmount(fort.group("have"));
+                fortschritt = tabProgress(zeile);
+                if (fortschritt != null) {
+                    fortschrittHat = fortschritt[0];
                     abgeschlossen = true;
                     break;
                 }
@@ -725,6 +726,14 @@ public final class PetState {
             // the old value stays, and it is then that of the other pet
             boolean frischeXp = gefundeneXp > 0;
             if (frischeXp) overflowXp = gefundeneXp;
+            // Below maximum level the tab list carries the progress, and it moves with every catch - the pet menu only
+            // shows it when it is opened. A missing line leaves the last values
+            if (fortschritt != null) {
+                xpHave = fortschritt[0];
+                xpNeed = fortschritt[1];
+                percent = fortschritt[2];
+                atMax = false;
+            }
             // Only set the item, do not delete it - on a pet switch switchTo cleans up anyway, and the menu
             // sometimes knows better
             if (!gefundenesItem.isEmpty()) heldItem = gefundenesItem;
@@ -765,6 +774,16 @@ public final class PetState {
             from = "tab list";
             return;
         }
+    }
+
+    /** "669.6/730 XP (91.7%)" as {have, need, percent}; null if the line is not a progress */
+    static double[] tabProgress(String line) {
+        Matcher m = TAB_PROGRESS.matcher(line);
+        if (!m.matches()) return null;
+        double have = parseAmount(m.group("have")), need = parseAmount(m.group("need"));
+        if (have < 0 || need <= 0) return null;
+        double pct = m.group("pct") != null ? parseDouble(m.group("pct")) : have * 100.0 / need;
+        return new double[] {have, need, pct};
     }
 
     /**
