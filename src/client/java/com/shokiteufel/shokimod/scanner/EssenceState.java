@@ -85,7 +85,32 @@ public final class EssenceState {
     /** This long a booking waits for its gain; the tab list follows within seconds */
     static final long BOOKED_MILLIS = 60_000L;
 
+    /**
+     * Safari Essence counts only from the reward summary at the end of a round ({@link #safariSummary}), not from the gains of the
+     * single catches in the action bar or the tab list (user's request, 25.12.).
+     */
+    private static final String SAFARI = "ESSENCE_SAFARI";
+    private static final String SUMMARY_HEADING = "SAFARI REWARD SUMMARY";
+    private static final Pattern SUMMARY_ESSENCE = Pattern.compile("^\\+([\\d,]+) Safari Essence$");
+    /** The lines of the summary arrive together */
+    private static final long SUMMARY_MILLIS = 5_000L;
+    private static long summaryAt;
+
     private EssenceState() {
+    }
+
+    /** The Safari Essence of the reward summary, read line by line from the chat (without colour codes); empty for every other line */
+    public static Map<String, Integer> safariSummary(String line, long now) {
+        if (line == null) return Map.of();
+        String text = line.trim();
+        if (text.equals(SUMMARY_HEADING)) {
+            summaryAt = now;
+            return Map.of();
+        }
+        Matcher m = SUMMARY_ESSENCE.matcher(text);
+        if (summaryAt == 0L || now - summaryAt > SUMMARY_MILLIS || !m.matches()) return Map.of();
+        summaryAt = 0L;
+        return Map.of(SAFARI, barAmount(m.group(1)));
     }
 
     /** A reward chest has booked this much Essence: the next gain of the same type counts only with what goes beyond it (the bonus on top) */
@@ -176,6 +201,7 @@ public final class EssenceState {
         }
         // Forget types whose segment is gone again
         lastBarGain.keySet().retainAll(gesehen.keySet());
+        zuwachs.remove(SAFARI);
 
         if (!zuwachs.isEmpty()) ShokiMod.LOGGER.info("[Essence] action bar +{}", zuwachs);
         return com.shokiteufel.shokimod.handler.EssenceBonus.withoutSalvaged(withoutBooked(zuwachs, System.currentTimeMillis()));
@@ -218,6 +244,7 @@ public final class EssenceState {
             if (delta <= 0 || delta > Integer.MAX_VALUE) continue;
             zuwachs.put(itemId(entry.getKey()), (int) delta);
         }
+        zuwachs.remove(SAFARI);
         if (!zuwachs.isEmpty()) ShokiMod.LOGGER.info("[Essence] gained {}", zuwachs);
         return com.shokiteufel.shokimod.handler.EssenceBonus.withoutSalvaged(withoutBooked(zuwachs, System.currentTimeMillis()));
     }
