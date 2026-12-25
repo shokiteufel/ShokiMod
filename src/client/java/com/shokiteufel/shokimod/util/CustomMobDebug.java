@@ -107,6 +107,27 @@ public final class CustomMobDebug {
                 String.format("%06X", colorRGB & 0xFFFFFF));
     }
 
+    private static long lastPlates;
+
+    /** Name plates are drawn every frame: once per second all of one frame are written */
+    public static boolean platesDue() {
+        if (!enabled()) return false;
+        long now = System.currentTimeMillis();
+        if (now - lastPlates < THROTTLE_MS) return false;
+        lastPlates = now;
+        return true;
+    }
+
+    /** Where a name plate is drawn and what it hangs on: for names that float where no mob is */
+    public static void plate(String label, Entity entity, double anchor, double distance,
+                             double screenX, double screenY, boolean behind) {
+        LOGGER.info("[PLATE] \"{}\" on {} id={} invisible={} pos={} anchor={} distance={} screen={}/{} behind={}",
+                label.replace('\n', '|'), entity.getType().toShortString(), entity.getId(), entity.isInvisible(),
+                String.format("%.1f/%.1f/%.1f", entity.getX(), entity.getY(), entity.getZ()),
+                String.format("%.2f", anchor), String.format("%.1f", distance),
+                Math.round(screenX), Math.round(screenY), behind);
+    }
+
     /**
      * Mixin side. If this does not appear, isCurrentlyGlowing is not being called at all
      * = the outline rendering path may have been replaced by another mod.

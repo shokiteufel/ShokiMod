@@ -46,6 +46,8 @@ public class BossNameplateRenderer {
         float textScale = (float) (REFERENCE_GUI_SCALE / client.getWindow().getGuiScale())
                 * ModConfig.INSTANCE.mobVisuals.nameplateScale;
 
+        boolean logPlates = com.shokiteufel.shokimod.util.CustomMobDebug.platesDue();
+
         for (Map.Entry<Entity, String> entry : EntityHighlightManager.nameplateEntities.entrySet()) {
             Entity entity = entry.getKey();
             if (entity.isRemoved()) continue;
@@ -56,11 +58,16 @@ public class BossNameplateRenderer {
             if (cameraPos.distanceToSqr(center) < 1.0E-4) continue;
 
             Vec3 ndc = client.gameRenderer.projectPointToScreen(center);
-            // Targets behind the camera would show up mirrored on screen after projection, so do not draw them
-            if (ndc.z > NDC_BEHIND_CAMERA_Z) continue;
-
             float centerX = (float) (ndc.x * 0.5 + 0.5) * screenWidth;
             float centerY = (float) (0.5 - ndc.y * 0.5) * screenHeight;
+            boolean behind = ndc.z > NDC_BEHIND_CAMERA_Z;
+            if (logPlates) {
+                com.shokiteufel.shokimod.util.CustomMobDebug.plate(entry.getValue(), entity,
+                        EntityHighlightManager.renderAnchorHeight(entity), Math.sqrt(cameraPos.distanceToSqr(center)),
+                        centerX, centerY, behind);
+            }
+            // Targets behind the camera would show up mirrored on screen after projection, so do not draw them
+            if (behind) continue;
 
             String[] lines = splitLines(entry.getValue());
 
