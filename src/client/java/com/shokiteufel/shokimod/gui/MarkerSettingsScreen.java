@@ -23,7 +23,7 @@ import java.util.function.IntSupplier;
  */
 public class MarkerSettingsScreen extends Screen {
 
-    private static final int ROW_HEIGHT = 26;
+    private static final int ROW_HEIGHT = 22;
     private static final int ROW_WIDTH = 344;
     private static final int WIDGET_HEIGHT = 20;
     private static final int LIST_TOP = 48;
@@ -72,6 +72,12 @@ public class MarkerSettingsScreen extends Screen {
                 new Row("Bee nests", "Nests in the Forest biome; harvested ones stop showing",
                         () -> c.highlightNests, v -> c.highlightNests = v,
                         c::nestColorRGB, rgb -> c.nestColor = hex(rgb), null),
+                new Row("Hideonwall / floor", "Frame within 10 blocks, not through walls",
+                        () -> c.markHideon, v -> c.markHideon = v,
+                        c::hideonColorRGB, rgb -> c.hideonColor = hex(rgb), null),
+                new Row("Duplico", "Frame within 10 blocks, not through walls",
+                        () -> c.markDuplico, v -> c.markDuplico = v,
+                        c::duplicoColorRGB, rgb -> c.duplicoColor = hex(rgb), null),
                 // Line without a color: colour stays null, then no color field is built
                 new Row("Only in matching biome", "Show Safari markers only while you are in their biome",
                         () -> c.safariBiomeOnly, v -> c.safariBiomeOnly = v,

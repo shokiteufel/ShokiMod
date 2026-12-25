@@ -12660,6 +12660,24 @@ public class ModConfig extends Config {
         @Expose
         public String nestColor = "55FF55";
 
+        /** Frames around hidden critters: only close by and never through walls */
+        @Expose
+        public boolean markHideon = false;
+        @Expose
+        public String hideonColor = "5555FF";
+        @Expose
+        public boolean markDuplico = false;
+        @Expose
+        public String duplicoColor = "55FF55";
+
+        public int hideonColorRGB() {
+            return parseColor(hideonColor, 0x5555FF);
+        }
+
+        public int duplicoColorRGB() {
+            return parseColor(duplicoColor, 0x55FF55);
+        }
+
         public int shinyColorRGB() {
             return parseColor(shinyColor, 0xFFD700);
         }
