@@ -17,8 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The forge memory with the exact time from the window "The Forge" (28.11.2026): the end is fixed to the second, the tab list (rounded up, jumps while farming)
- * no longer changes it, and an empty slot in the window means: collected.
+ * The forge memory with the exact time from the window "The Forge" (28.11.2026): the end is fixed to the second, the tab list (rounded up)
+ * changes it only when it no longer fits (farming, new item), and an empty slot in the window means: collected.
  */
 class ForgeWindowTrackerTest {
 
@@ -84,11 +84,21 @@ class ForgeWindowTrackerTest {
     }
 
     @Test
-    void aShorterTimeInTheTabBecauseOfGhostFarmingChangesNothing() {
-        // Requested by the user (25.11.): do not factor in ghost kills
+    void aShorterTimeInTheTabBecauseOfGhostFarmingIsTakenOver() {
+        // Requested by the user (25.12.): with the widget active the box follows the tab
         fenster(T0, running(1, "Refined Diamond", R));
         tab(T0 + MIN, "1) Refined Diamond: 1h 30m");
-        assertEquals(R - MIN, ForgeTracker.rows(T0 + MIN).get(0).remainingMs());
+        assertEquals(90 * MIN, ForgeTracker.rows(T0 + MIN).get(0).remainingMs());
+        assertFalse(slot(1).exact);
+    }
+
+    @Test
+    void theRoundedTabTimeAroundTheExactEndKeepsIt() {
+        fenster(T0, running(1, "Refined Diamond", 30 * MIN + 24_000L));
+        // 29m 24s left, the tab rounds up to the minute
+        tab(T0 + MIN, "1) Refined Diamond: 30m");
+        assertEquals(29 * MIN + 24_000L, ForgeTracker.rows(T0 + MIN).get(0).remainingMs());
+        assertTrue(slot(1).exact);
     }
 
     @Test

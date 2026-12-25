@@ -5754,7 +5754,7 @@ public class ModConfig extends Config {
         @Expose
         public boolean announced = false;
         /**
-         * The end comes from the Forge window ("Time Remaining:", to the second) and not from the tab list (rounded up, jumps while farming). Then it stays
+         * The end comes from the Forge window ("Time Remaining:", to the second) and not from the tab list (rounded up). Then it stays
          * as it is: the tab list no longer changes it as long as it names the same item.
          */
         @Expose

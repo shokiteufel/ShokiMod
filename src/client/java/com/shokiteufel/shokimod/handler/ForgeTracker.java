@@ -320,6 +320,8 @@ public final class ForgeTracker {
     private static final long WINDOW_SAME_MS = 1_500L;
     /** If the tab names an item that takes longer than the exact end from the window by more than this, it is a new item - the window then no longer applies */
     private static final long EXACT_TOLERANCE_MS = 5 * 60_000L;
+    /** A tab time this far below the exact remainder is no longer the delay of the tab: the time has really been shortened */
+    private static final long EXACT_SHORTER_MS = 5_000L;
 
     /** What the window last said was the remaining time of a slot (-1: nothing): if it says the same on the next read, the description has not been rewritten */
     private static final long[] fensterRest = newMinusEins();
@@ -418,13 +420,14 @@ public final class ForgeTracker {
 
     /**
      * Has the window already pinned this item down to the second, and does what the tab says now match? Then the end stays. It does not match if the tab names a different
-     * item or a time that is more than five minutes above the exact remainder (a new item that did not go through the window). A SHORTER time in the tab
-     * (farming ghosts shortens the display) changes nothing - the user's request.
+     * item, a time that is more than five minutes above the exact remainder (a new item that did not go through the window) or one that lies below it: then
+     * the forge is running faster than real time (farming ghosts), and the widget is the current value.
      */
     private static boolean exactHolds(ForgeSlot slot, ForgeTab.Slot read, long now) {
         if (!slot.exact || !BUSY.equals(slot.state) || !ForgeWindowParser.sameItem(slot.item, read.item())) return false;
         long rest = slot.finishAt - now;
-        return ForgeTab.spanne(read.shownMs())[0] <= rest + EXACT_TOLERANCE_MS;
+        long[] range = ForgeTab.spanne(read.shownMs());
+        return range[0] <= rest + EXACT_TOLERANCE_MS && range[1] >= rest - EXACT_SHORTER_MS;
     }
 
     /**
