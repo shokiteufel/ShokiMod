@@ -1,25 +1,33 @@
 package com.shokiteufel.shokimod.handler;
 
 import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 
 import org.junit.jupiter.api.Test;
+
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class HideyhoSureTest {
 
-    private static Component option(String text, String command) {
-        return Component.literal(text).withStyle(style -> style.withClickEvent(new ClickEvent.RunCommand(command)));
+    private static Component option(String text, ClickEvent click) {
+        return Component.literal(text).withStyle(style -> style.withClickEvent(click));
+    }
+
+    private static ClickEvent answer(String key) {
+        return new ClickEvent.Custom(Identifier.parse("skyblock:dialogue_response"), Optional.of(StringTag.valueOf(key)));
     }
 
     @Test
-    void takesTheCommandOfSureAndNotOfNoThanks() {
+    void takesTheAnswerOfSureAndNotOfNoThanks() {
         Component line = Component.literal("Select an option: ")
-                .append(option("§a[Sure] ", "/selectnpcoption hideyho yes"))
-                .append(option("§c[No thanks...] ", "/selectnpcoption hideyho no"));
-        assertEquals("selectnpcoption hideyho yes", HideyhoSure.sureCommand(line));
+                .append(option("§a[Sure] ", answer("r_4_1")))
+                .append(option("§c[No thanks...] ", answer("r_4_2")));
+        assertEquals(answer("r_4_1"), HideyhoSure.sureClick(line));
     }
 
     @Test
@@ -31,6 +39,6 @@ class HideyhoSureTest {
 
     @Test
     void aLineWithoutSureHasNoCommand() {
-        assertNull(HideyhoSure.sureCommand(Component.literal("Select an option: ").append(option("[No thanks...]", "/x"))));
+        assertNull(HideyhoSure.sureClick(Component.literal("Select an option: ").append(option("[No thanks...]", answer("r_4_2")))));
     }
 }
