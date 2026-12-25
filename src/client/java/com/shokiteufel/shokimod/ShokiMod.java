@@ -181,6 +181,7 @@ public class ShokiMod implements ClientModInitializer {
         com.shokiteufel.shokimod.handler.DeployableReminder.register();
         com.shokiteufel.shokimod.handler.KuudraKeyCost.register();
         com.shokiteufel.shokimod.handler.JungleSkip.register();
+        com.shokiteufel.shokimod.handler.HideyhoSure.register();
         com.shokiteufel.shokimod.handler.FerocityCake.register();
         com.shokiteufel.shokimod.handler.SeaCreatureHp.register();
         com.shokiteufel.shokimod.handler.TrashBooks.register();

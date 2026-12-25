@@ -11389,6 +11389,11 @@ public class ModConfig extends Config {
             @ConfigEditorBoolean
             public boolean hideyhoFinder = false;
 
+            @Expose
+            @ConfigOption(name = "Hideyho Sure key", desc = "When Hideyho asks to play, this key answers [Sure] for you. None until you pick one; nothing is sent without the press.")
+            @ConfigEditorKeybind(defaultKey = -1)
+            public int hideyhoSureKey = -1;
+
             /** One-time: from 1.1.18 on the Shiny alarm is on for everyone, also in old files */
             @Expose
             public boolean defaultOnApplied = false;

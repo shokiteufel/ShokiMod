@@ -135,6 +135,7 @@ public class NetworkHandler {
             com.shokiteufel.shokimod.handler.VanguardGuildCall.onChatMessage(unformattedMsg);
             // Party invites: remember the pending one (accept key) and offer a word in guild chat for inviting
             PartyInvites.onChatMessage(message, unformattedMsg);
+            HideyhoSure.onChatMessage(message, unformattedMsg);
             // "!sprofit" in the party chat: the Session of the Profit Tracker goes into the party chat
             com.shokiteufel.shokimod.handler.ProfitPartyCommand.onChatMessage(unformattedMsg);
             // Fishing > Treasure: " GOOD CATCH! You caught ..." goes into the treasure tracker - only with the switch, only reads along
