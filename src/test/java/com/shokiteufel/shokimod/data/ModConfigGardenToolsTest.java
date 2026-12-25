@@ -80,7 +80,7 @@ class ModConfigGardenToolsTest {
         assertEquals(6000, w.coinsPerCopperPrice);
         assertEquals(150_000, w.coinsLossThreshold);
         assertEquals(180, w.transparency);
-        assertEquals(341, w.bypassKey, "Left Ctrl");
+        assertEquals(224, w.bypassKey, "Left Ctrl");
     }
 
     // ---- gates ----
@@ -440,7 +440,7 @@ class ModConfigGardenToolsTest {
             assertEquals(140, option(warning, reward).getAccordionId(), reward + " is in the accordion");
         }
         assertTrue(option(warning, "Bypass Key").getEditor().getClass().getSimpleName().contains("Keybind"), "a key selector");
-        assertEquals(341, option(warning, "Bypass Key").get());
+        assertEquals(224, option(warning, "Bypass Key").get());
         for (String slider : new String[] {"Coins per Brass", "Acceptable Coin Loss", "Transparency"}) {
             assertEquals("GuiOptionEditorSlider", option(warning, slider).getEditor().getClass().getSimpleName(), slider);
         }

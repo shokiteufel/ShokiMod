@@ -748,6 +748,11 @@ public class ModConfig extends Config {
         boolean changed = false;
 
         GardenRewardWarningCategory w = garden.rewardWarning;
+        // The old default 341 was Left Control before 26.3; the game now counts it as 224, so 341 matched no key at all
+        if (w.bypassKey == 341) {
+            w.bypassKey = 224;
+            changed = true;
+        }
         int perCopper = Math.max(1, Math.min(50_000, w.coinsPerCopperPrice));
         int loss = Math.max(1, Math.min(500_000, w.coinsLossThreshold));
         int transparency = Math.max(0, Math.min(255, w.transparency));
@@ -3737,8 +3742,8 @@ public class ModConfig extends Config {
 
         @Expose
         @ConfigOption(name = "Bypass Key", desc = "Hold this key to bypass the blocking: the locked button can be clicked. Left Control until you pick another.")
-        @ConfigEditorKeybind(defaultKey = 341)
-        public int bypassKey = 341;
+        @ConfigEditorKeybind(defaultKey = 224)
+        public int bypassKey = 224;
 
         @ConfigOption(name = "Items", desc = "Warn for these reward items. One switch for each reward a visitor can give.")
         @ConfigEditorAccordion(id = 140)
