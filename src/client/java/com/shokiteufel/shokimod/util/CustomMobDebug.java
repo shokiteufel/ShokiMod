@@ -1,6 +1,8 @@
 package com.shokiteufel.shokimod.util;
 
 import com.shokiteufel.shokimod.data.ModConfig;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -126,6 +128,27 @@ public final class CustomMobDebug {
                 String.format("%.1f/%.1f/%.1f", entity.getX(), entity.getY(), entity.getZ()),
                 String.format("%.2f", anchor), String.format("%.1f", distance),
                 Math.round(screenX), Math.round(screenY), behind);
+        LOGGER.info("[PLATE]   id={} block at={} below={}{}", entity.getId(),
+                entity.level().getBlockState(entity.blockPosition()).getBlock(),
+                entity.level().getBlockState(entity.blockPosition().below()).getBlock(), shown(entity));
+    }
+
+    /** What a display entity shows and how far from its position: its name can stand where nothing is drawn */
+    private static String shown(Entity entity) {
+        if (!(entity instanceof Display display)) return "";
+        StringBuilder out = new StringBuilder();
+        if (display instanceof Display.ItemDisplay item && item.itemRenderState() != null) {
+            var stack = item.itemRenderState().itemStack();
+            out.append(" item=").append(stack.getItem()).append(" model=").append(stack.get(DataComponents.ITEM_MODEL));
+        }
+        if (display instanceof Display.BlockDisplay block && block.blockRenderState() != null) {
+            out.append(" shows=").append(block.blockRenderState().blockState().getBlock());
+        }
+        if (display.renderState() != null) {
+            var transformation = display.renderState().transformation().get(1.0F);
+            out.append(" translation=").append(transformation.translation()).append(" scale=").append(transformation.scale());
+        }
+        return out.toString().replace('\n', ' ');
     }
 
     /**
