@@ -11389,11 +11389,6 @@ public class ModConfig extends Config {
             @ConfigEditorBoolean
             public boolean hideyhoFinder = false;
 
-            @Expose
-            @ConfigOption(name = "Hideyho Sure key", desc = "When Hideyho asks to play, this key answers [Sure] for you. None until you pick one; nothing is sent without the press.")
-            @ConfigEditorKeybind(defaultKey = -1)
-            public int hideyhoSureKey = -1;
-
             /** One-time: from 1.1.18 on the Shiny alarm is on for everyone, also in old files */
             @Expose
             public boolean defaultOnApplied = false;
@@ -12432,6 +12427,16 @@ public class ModConfig extends Config {
     }
 
     public static class SafariCategory {
+
+        @Expose
+        @ConfigOption(name = "Hideyho: answer Sure", desc = "When Hideyho asks to play, your key below answers [Sure]. Nothing is sent without the press.")
+        @ConfigEditorBoolean
+        public boolean hideyhoSure = false;
+
+        @Expose
+        @ConfigOption(name = "Hideyho Sure key", desc = "Left mouse button until you pick another. This window calls the left button \"Button 2\".")
+        @ConfigEditorKeybind(defaultKey = 1)
+        public int hideyhoSureKey = 1;
 
         @ConfigOption(name = "Marker Settings", desc = "Switch, name and colour side by side, one row per marker.")
         @ConfigEditorButton(buttonText = "Open")

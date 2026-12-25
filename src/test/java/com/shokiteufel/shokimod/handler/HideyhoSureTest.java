@@ -23,6 +23,13 @@ class HideyhoSureTest {
     }
 
     @Test
+    void theStoredButtonNumberIsTheMouseAndLettersStayKeys() {
+        assertEquals(ShortcutHandler.mouseCode(1), HideyhoSure.keyCode(1));
+        assertEquals(4, HideyhoSure.keyCode(4));
+        assertEquals(0, HideyhoSure.keyCode(-1));
+    }
+
+    @Test
     void aLineWithoutSureHasNoCommand() {
         assertNull(HideyhoSure.sureCommand(Component.literal("Select an option: ").append(option("[No thanks...]", "/x"))));
     }

@@ -33,8 +33,18 @@ public final class HideyhoSure {
         ClientTickEvents.END_CLIENT_TICK.register(HideyhoSure::tick);
     }
 
+    /**
+     * The chosen key as {@link ShortcutHandler} counts it; 0 if the function is off or no key is chosen. The settings window stores
+     * a mouse button as the bare button number (1 left, 2 middle, 3 right), which no keyboard key uses.
+     */
     private static int key() {
-        return ModConfig.INSTANCE.mobVisuals.safari.hideyhoSureKey;
+        var safari = ModConfig.INSTANCE.safari;
+        return safari.hideyhoSure ? keyCode(safari.hideyhoSureKey) : 0;
+    }
+
+    static int keyCode(int stored) {
+        if (stored <= 0) return 0;
+        return stored <= 3 ? ShortcutHandler.mouseCode(stored) : stored;
     }
 
     public static void onChatMessage(Component message, String plain) {
