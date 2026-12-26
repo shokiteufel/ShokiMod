@@ -57,6 +57,20 @@ class CalcTest {
         assertEquals(20793600, rows.get("Hub").worn().baitCost, 0.01); // calculator
     }
 
+    @Test
+    void theAmmoniteAddsDoubleHookInTheCrystalHollowsAndSeaCreatureChance() {
+        Calc.Settings s = busy();
+        s.seaCreatureChance = 60;
+        Calc.Spot hollows = Calc.SPOTS.stream().filter(spot -> spot.name().startsWith("Crystal Hollows")).findFirst().orElseThrow();
+        Calc.Spot hub = Calc.SPOTS.stream().filter(spot -> spot.name().equals("Hub")).findFirst().orElseThrow();
+        Calc calc = calc(s);
+        Calc.Rig dolphin = new Calc.Rig(Calc.NONE, Calc.NONE, Calc.DOLPHIN), ammonite = new Calc.Rig(Calc.NONE, Calc.NONE, Calc.AMMONITE);
+        double inHub = calc.run(hub, ammonite).total() / calc.run(hub, dolphin).total();
+        double inHollows = calc.run(hollows, ammonite).total() / calc.run(hollows, dolphin).total();
+        assertTrue(inHub > 1);
+        assertTrue(inHollows > inHub);
+    }
+
     private static void check(Calc.SpotRow row, double own, double shared, double dyes, double best, String gear) {
         assertEquals(own, row.worn().ownCoins, 0.01);
         assertEquals(shared, row.worn().sharedCoins, 0.01);

@@ -6,7 +6,7 @@ import java.util.List;
 public enum Input {
 
     HOOKS(Section.STATS, "Hooks per hour", "1000", "From the Sea Creature Tracker after 5 minutes of fishing. A double hook counts once."),
-    DOUBLE_HOOK(Section.STATS, "Double Hook Chance %", "0", "From /stats."),
+    DOUBLE_HOOK(Section.STATS, "Double Hook Chance %", "0", "From /stats, without what an Ammonite adds in the Crystal Hollows: that is added by itself."),
     SEA_CREATURE_CHANCE(Section.STATS, "Sea Creature Chance %", "100", "From /stats. Hooks per hour are sea creatures already, so this only tells how many of them another Beacon effect would cost: above 100% it makes no difference."),
     MAGIC_FIND(Section.STATS, "Magic Find (base)", "100", "From /stats, without the shards that counted there: those, Bestiary and Bobbin' Time are added for each creature."),
     TRACKING(Section.STATS, "Tracking (base)", "0", "From /stats, without the tracker shards: those are added for each creature."),

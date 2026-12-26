@@ -25,6 +25,13 @@ public final class Calc {
     /** Precursor Drone with the Contraband mod: every catch of a sea creature has a chance for a treasure on top */
     public static final String DRONE = "Drone (Contraband)";
     public static final String DOLPHIN = "Dolphin (Mythic)";
+    public static final String AMMONITE = "Ammonite (Legendary)";
+    /** What Expert Cave Fisher of a level 100 Ammonite with Heart of the Mountain 10 adds in the Crystal Hollows */
+    static final double AMMONITE_DOUBLE_HOOK = 5;
+    /** Sea Creature Chance of the pets at level 100, the Ammonite with Heart of the Mountain 10; only used where an Ammonite is compared */
+    private static final Map<String, Double> PET_SCC = Map.of(AMMONITE, 15.0, "Bat (Mythic)", 5.0, "Megalodon (Legendary)", 10.0,
+            "Hermit Crab (Mythic)", 2.0, "Baby Yeti (Legendary)", 5.0, "Baby Yeti (Mythic)", 5.0, DRONE, 7.5, DOLPHIN, 6.5,
+            "Seal (Legendary)", 5.0, "Reindeer (Legendary)", 5.0);
     /** Only items and treasure bite: no sea creatures, so no double hooks and no trophies either. It gives no Treasure Chance itself */
     public static final String TREASURE_HOOK = "Treasure Hook";
     private static final String HERMIT_CRAB = "Hermit Crab (Mythic)", SEAL = "Seal (Legendary)", REINDEER = "Reindeer (Legendary)";
@@ -32,7 +39,7 @@ public final class Calc {
     public static final List<String> HOOKS = List.of(NONE, "Common Hook", "Uncommon Hook", "Rare Hook", "Epic Hook", "Puddle Jumper Hook", "Spooky Hook", "Hotspot Hook", TREASURE_HOOK);
     public static final List<String> BAITS = List.of(NONE, "Common Bait", "Uncommon Bait", "Rare Bait", "Epic Bait", "Legendary Bait", "Mythic Bait", "Whale Bait",
             "Spooky Bait", "Shark Bait", "Hotspot Bait", "Carrot Bait", "Worm Bait", "Golden Bait", "Treasure Bait", "Blessed Bait");
-    public static final List<String> PETS = List.of(NONE, "Bat (Mythic)", "Megalodon (Legendary)", HERMIT_CRAB, "Baby Yeti (Legendary)", "Baby Yeti (Mythic)", DRONE, DOLPHIN, SEAL, REINDEER);
+    public static final List<String> PETS = List.of(NONE, "Bat (Mythic)", "Megalodon (Legendary)", HERMIT_CRAB, "Baby Yeti (Legendary)", "Baby Yeti (Mythic)", DRONE, DOLPHIN, SEAL, REINDEER, AMMONITE);
     public static final List<String> BAIT_ACCESSORIES = List.of(NONE, "Bait Talisman", "Bait Ring", "Bait Artifact");
     /** The Beacon effects that change something here */
     public static final List<String> BEACONS = List.of("Sea Creature Chance", "Magic Find", "Tracking");
@@ -381,18 +388,29 @@ public final class Calc {
 
     /** Sea Creature Chance with another Beacon effect; Bobbin' Time raises that part too */
     private double seaCreatureChance(Rig rig) {
-        return Math.max(0, s.seaCreatureChance + beaconChange(rig, "Sea Creature Chance") * (1 + s.bobbin / 100));
+        double change = beaconChange(rig, "Sea Creature Chance") + petChange(rig);
+        return Math.max(0, s.seaCreatureChance + change * (1 + s.bobbin / 100));
+    }
+
+    /**
+     * Sea Creature Chance won or lost by swapping to or from an Ammonite - it is the pet that is taken for exactly that. Between other
+     * pets the difference is not counted.
+     */
+    private double petChange(Rig rig) {
+        if (!rig.pet.equals(AMMONITE) && !s.rig.pet.equals(AMMONITE)) return 0;
+        return PET_SCC.getOrDefault(rig.pet, 0.0) - PET_SCC.getOrDefault(s.rig.pet, 0.0);
     }
 
     /** Catches of sea creatures per hour: less Sea Creature Chance than now means fewer of them, above 100 percent it changes nothing */
     private double catches(Rig rig) {
         double now = Math.min(100, s.seaCreatureChance);
-        return rig.beacon.isEmpty() || now <= 0 ? s.hooks : s.hooks * Math.min(100, seaCreatureChance(rig)) / now;
+        return rig.beacon.isEmpty() && petChange(rig) == 0 || now <= 0 ? s.hooks : s.hooks * Math.min(100, seaCreatureChance(rig)) / now;
     }
 
     /** Marina's Double Trouble: 0.1 percent for every whole point of Sea Creature Chance */
-    private double doubleHook(Rig rig) {
-        double change = rig.beacon.isEmpty() || !sources.doubleTrouble() ? 0 : 0.1 * (Math.floor(seaCreatureChance(rig) + 1e-6) - Math.floor(s.seaCreatureChance + 1e-6));
+    private double doubleHook(Spot spot, Rig rig) {
+        double change = rig.beacon.isEmpty() && petChange(rig) == 0 || !sources.doubleTrouble() ? 0 : 0.1 * (Math.floor(seaCreatureChance(rig) + 1e-6) - Math.floor(s.seaCreatureChance + 1e-6));
+        if (rig.pet.equals(AMMONITE) && spot.hollows()) change += AMMONITE_DOUBLE_HOOK;
         return Math.clamp(s.doubleHook + change, 0, 100);
     }
 
@@ -533,8 +551,8 @@ public final class Calc {
     // ------------------------------------------------------------------ an hour
 
     /** Creatures per hour: every catch is one, a double hook brings a second */
-    private double perHour(Rig rig) {
-        return catches(rig) * (1 + doubleHook(rig) / 100);
+    private double perHour(Spot spot, Rig rig) {
+        return catches(rig) * (1 + doubleHook(spot, rig) / 100);
     }
 
     public Result run(Spot spot, Rig rig) {
@@ -561,7 +579,7 @@ public final class Calc {
         addKills(result, chances, 1, false);
         // Every sea creature killed near placed Chumcap Buckets drops one Chum per bucket, up to four; Bucket Lover gives 5 percent per level for an extra one
         double buckets = Math.min(4, Math.max(Math.floor(s.buckets), s.ownBucket ? 1 : 0));
-        if (buckets > 0 && !spot.lava) result.add("CHUM", "Chum", perHour(rig) * buckets * (1 + 0.05 * level("Bucket Lover")), false);
+        if (buckets > 0 && !spot.lava) result.add("CHUM", "Chum", perHour(spot, rig) * buckets * (1 + 0.05 * level("Bucket Lover")), false);
         if (rig.pet.equals(DRONE)) addTreasure(result, spot, catches(rig) * CONTRABAND_CHANCE, 0, 0);
         if (s.mates > 0) {
             int from = GameData.RARITIES.indexOf(s.shareFrom);
@@ -580,7 +598,7 @@ public final class Calc {
         for (Map.Entry<Creature, Double> entry : chances.entrySet()) {
             Creature c = entry.getKey();
             // A Puddle Jumper never comes as a double hook
-            double kills = entry.getValue() * anglers * (c.name.equals("Puddle Jumper") ? catches(result.rig) : perHour(result.rig));
+            double kills = entry.getValue() * anglers * (c.name.equals("Puddle Jumper") ? catches(result.rig) : perHour(result.spot, result.rig));
             CreatureRow row = result.creatures.computeIfAbsent(c.name, name -> new CreatureRow(c));
             if (shared) {
                 row.shared += kills;

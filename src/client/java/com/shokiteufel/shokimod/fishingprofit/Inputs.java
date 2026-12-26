@@ -216,7 +216,10 @@ public final class Inputs {
     public static Map<Input, String> readings(Profile profile, Live live) {
         Map<Input, String> out = new EnumMap<>(Input.class);
         if (live.hooksPerHour > 0) out.put(Input.HOOKS, plain(Math.round(live.hooksPerHour)));
-        stat(out, Input.DOUBLE_HOOK, profile.stat("Double Hook Chance"), 0);
+        // In the Crystal Hollows the menu has the Ammonite's bonus in it; the calculation adds it itself
+        Gear swimming = profile.worn("pet");
+        boolean cave = swimming != null && plainPet(swimming.name).equals("Ammonite") && tagsOf(profile.statsArea).contains("hollows");
+        stat(out, Input.DOUBLE_HOOK, profile.stat("Double Hook Chance"), cave ? Calc.AMMONITE_DOUBLE_HOOK : 0);
         stat(out, Input.SEA_CREATURE_CHANCE, profile.stat("Sea Creature Chance"), 0);
         stat(out, Input.HUNTING_FORTUNE, profile.stat("Hunting Fortune"), 0);
         stat(out, Input.CHARM, profile.stat("Charm Chance"), 0);
