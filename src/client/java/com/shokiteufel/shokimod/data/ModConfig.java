@@ -12443,6 +12443,11 @@ public class ModConfig extends Config {
         public transient Runnable openMarkerSettings = () -> {
         };
 
+        @Expose
+        @ConfigOption(name = "Hide cold overlay", desc = "No frost around the screen edge while you are in the Safari. The cold itself stays.")
+        @ConfigEditorBoolean
+        public boolean hideColdOverlay = false;
+
         // ==========================================
         // Run log and the displays
         // ==========================================

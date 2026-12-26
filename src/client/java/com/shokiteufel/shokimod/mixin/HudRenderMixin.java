@@ -1,5 +1,8 @@
 package com.shokiteufel.shokimod.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.shokiteufel.shokimod.data.GameState;
+import com.shokiteufel.shokimod.data.ModConfig;
 import com.shokiteufel.shokimod.render.HudRenderer;
 import net.minecraft.client.DeltaTracker;
 // 26.2: extractRenderState(GuiGraphicsExtractor, DeltaTracker) has moved from Gui to Hud
@@ -51,5 +54,15 @@ public class HudRenderMixin {
             target = "Lnet/minecraft/client/gui/Hud;extractChat(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V"))
     private void beforeChat(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         HudRenderer.renderPanelsBeforeChat(graphics);
+    }
+
+    /**
+     * Safari > "Hide cold overlay": the frost around the screen edge is drawn from the player's frozen ticks, so the drawing is told
+     * there are none. Only what is drawn changes - the cold itself stays. Cold exists in the Safari only in the icy biome.
+     */
+    @ModifyExpressionValue(method = "extractCameraOverlays", require = 0, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/player/LocalPlayer;getTicksFrozen()I"))
+    private int hideSafariCold(int ticksFrozen) {
+        return ModConfig.INSTANCE.safari.hideColdOverlay && GameState.Server.isSafari() ? 0 : ticksFrozen;
     }
 }
