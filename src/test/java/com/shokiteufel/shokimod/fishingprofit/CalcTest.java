@@ -79,7 +79,7 @@ class CalcTest {
         Calc.Spot torrhus = Calc.SPOTS.stream().filter(spot -> spot.name().startsWith("Torrhus")).findFirst().orElseThrow();
         Calc.Spot hub = Calc.SPOTS.stream().filter(spot -> spot.name().equals("Hub")).findFirst().orElseThrow();
         Calc calc = calc(s);
-        Calc.Rig without = new Calc.Rig(Calc.NONE, Calc.NONE, Calc.NONE), wooden = new Calc.Rig(Calc.NONE, "Wooden Bait", Calc.NONE);
+        Calc.Rig without = new Calc.Rig("Treasure Hook", Calc.NONE, Calc.NONE), wooden = new Calc.Rig("Treasure Hook", "Wooden Bait", Calc.NONE);
         double stingray = calc.run(torrhus, without).items.get("SHARD_STINGRAY").own;
         assertTrue(calc.run(torrhus, wooden).items.get("SHARD_STINGRAY").own > 10 * stingray);
         // No rare shard in the Hub: nothing changes, and no bait is used up
