@@ -38,7 +38,10 @@ public final class Calc {
     static final String TREASURE_DYE = "DYE_TREASURE";
     public static final List<String> HOOKS = List.of(NONE, "Common Hook", "Uncommon Hook", "Rare Hook", "Epic Hook", "Puddle Jumper Hook", "Spooky Hook", "Hotspot Hook", TREASURE_HOOK);
     public static final List<String> BAITS = List.of(NONE, "Common Bait", "Uncommon Bait", "Rare Bait", "Epic Bait", "Legendary Bait", "Mythic Bait", "Whale Bait",
-            "Spooky Bait", "Shark Bait", "Hotspot Bait", "Carrot Bait", "Worm Bait", "Golden Bait", "Treasure Bait", "Blessed Bait");
+            "Spooky Bait", "Shark Bait", "Hotspot Bait", "Carrot Bait", "Worm Bait", "Golden Bait", "Treasure Bait", "Blessed Bait", "Wooden Bait");
+    /** The rare shards a good catch can be: what the Wooden Bait turns it into */
+    private static final List<String> RARE_SHARDS = List.of("SHARD_SILENTDEPTH", "SHARD_ABYSSAL_LANTERN", "SHARD_INFERNO_KOI", "SHARD_PIRANHA",
+            "SHARD_EEL", "SHARD_STINGRAY");
     public static final List<String> PETS = List.of(NONE, "Bat (Mythic)", "Megalodon (Legendary)", HERMIT_CRAB, "Baby Yeti (Legendary)", "Baby Yeti (Mythic)", DRONE, DOLPHIN, SEAL, REINDEER, AMMONITE);
     public static final List<String> BAIT_ACCESSORIES = List.of(NONE, "Bait Talisman", "Bait Ring", "Bait Artifact");
     /** The Beacon effects that change something here */
@@ -568,7 +571,7 @@ public final class Calc {
             row.drops.forEach((id, amount) -> row.coins += amount * price.applyAsDouble(id));
         }
         // A bait is used up by every catch; a double hook takes no second one
-        if (s.baitCost && !rig.bait.equals(NONE)) result.baitCost = s.hooks * (1 - baitSaved(rig, s.stingySinker && !spot.junk()) / 100) * cost.applyAsDouble(baitId(rig.bait));
+        if (s.baitCost && !rig.bait.equals(NONE) && !(rig.bait.equals("Wooden Bait") && !hasRareShard(spot))) result.baitCost = s.hooks * (1 - baitSaved(rig, s.stingySinker && !spot.junk()) / 100) * cost.applyAsDouble(baitId(rig.bait));
         return result;
     }
 
@@ -715,11 +718,9 @@ public final class Calc {
         for (int q = 0; q < QUALITIES.length; q++) {
             String quality = QUALITIES[q];
             List<Treasure> pool = new ArrayList<>(table.stream().filter(t -> t.quality.equals(quality)).toList());
-            if (q == 0 && !spot.junk()) {
-                // One shard each for three places
-                if (spot.hollows()) pool.add(extra("Silentdepth Shard", 0.5));
-                if (spot.dwarven()) pool.add(extra("Abyssal Lanternfish Shard", 0.5));
-                if (spot.pools.contains("Crimson Isle")) pool.add(extra("Inferno Koi Shard", 0.5));
+            if (q == 0) {
+                addPlaceShard(pool, spot);
+                if (result.rig.bait.equals("Wooden Bait")) pool = woodenPool(pool);
             }
             double catches = rolls * qualityShare[q];
             // The Treasure Dye takes the place of a catch of any quality
@@ -748,6 +749,35 @@ public final class Calc {
         }
     }
 
+    /** One shard each for three places */
+    private void addPlaceShard(List<Treasure> good, Spot spot) {
+        if (spot.junk()) return;
+        if (spot.hollows()) good.add(extra("Silentdepth Shard", 0.5));
+        if (spot.dwarven()) good.add(extra("Abyssal Lanternfish Shard", 0.5));
+        if (spot.pools.contains("Crimson Isle")) good.add(extra("Inferno Koi Shard", 0.5));
+    }
+
+    /**
+     * Wooden Bait: "Ensures your next GOOD CATCH hooks a Rare Fish Shard. Will not be consumed if no Rare Shards are available to catch."
+     * So a good catch is one of the rare shards of the place, and everything stays as it is where there is none. The Piranha is listed
+     * twice in the Moonglade Marsh; the wiki counts the rarer entry for this bait.
+     */
+    private static List<Treasure> woodenPool(List<Treasure> good) {
+        Map<String, Treasure> rare = new LinkedHashMap<>();
+        for (Treasure t : good) {
+            if (RARE_SHARDS.contains(t.id)) rare.merge(t.id, t, (a, b) -> a.weight <= b.weight ? a : b);
+        }
+        return rare.isEmpty() ? good : new ArrayList<>(rare.values());
+    }
+
+    private boolean hasRareShard(Spot spot) {
+        List<Treasure> table = data.treasure.get(treasurePool(spot));
+        if (table == null) return false;
+        List<Treasure> good = new ArrayList<>(table.stream().filter(t -> t.quality.equals("good")).toList());
+        addPlaceShard(good, spot);
+        return good.stream().anyMatch(t -> RARE_SHARDS.contains(t.id));
+    }
+
     /** Lucky Rod: treasure shards are 10 percent easier to find */
     private static double treasureWeight(Treasure t) {
         return t.weight * (t.id.startsWith("SHARD_") ? 1.1 : 1);
@@ -762,6 +792,7 @@ public final class Calc {
     /** False for gear that changes nothing at this spot right now, so the search can leave it out */
     private boolean canMatter(String gear, Spot spot) {
         boolean forTreasure = List.of(TREASURE_HOOK, "Golden Bait", "Treasure Bait", "Blessed Bait", SEAL, REINDEER).contains(gear);
+        if (gear.equals("Wooden Bait")) return s.treasure && hasRareShard(spot);
         if (s.treasure) {
             if (gear.equals(REINDEER)) return spot.pools.contains("Winter");
             return forTreasure || gear.equals(HERMIT_CRAB) || gear.equals(DOLPHIN) && s.baitCost || gear.equals(NONE);

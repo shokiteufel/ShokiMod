@@ -71,6 +71,21 @@ class CalcTest {
         assertTrue(inHollows > inHub);
     }
 
+    @Test
+    void theWoodenBaitTurnsGoodCatchesIntoTheRareShardOfThePlace() {
+        Calc.Settings s = busy();
+        s.treasure = true;
+        s.treasureChance = 20;
+        Calc.Spot torrhus = Calc.SPOTS.stream().filter(spot -> spot.name().startsWith("Torrhus")).findFirst().orElseThrow();
+        Calc.Spot hub = Calc.SPOTS.stream().filter(spot -> spot.name().equals("Hub")).findFirst().orElseThrow();
+        Calc calc = calc(s);
+        Calc.Rig without = new Calc.Rig(Calc.NONE, Calc.NONE, Calc.NONE), wooden = new Calc.Rig(Calc.NONE, "Wooden Bait", Calc.NONE);
+        double stingray = calc.run(torrhus, without).items.get("SHARD_STINGRAY").own;
+        assertTrue(calc.run(torrhus, wooden).items.get("SHARD_STINGRAY").own > 10 * stingray);
+        // No rare shard in the Hub: nothing changes, and no bait is used up
+        assertEquals(calc.run(hub, without).total(), calc.run(hub, wooden).total(), 1e-6);
+    }
+
     private static void check(Calc.SpotRow row, double own, double shared, double dyes, double best, String gear) {
         assertEquals(own, row.worn().ownCoins, 0.01);
         assertEquals(shared, row.worn().sharedCoins, 0.01);
