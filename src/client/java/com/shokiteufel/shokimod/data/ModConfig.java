@@ -78,6 +78,10 @@ public class ModConfig extends Config {
     @Expose
     public String lastSearch = null;
 
+    /** What was chosen in /shoki minioncalculator */
+    @Expose
+    public com.shokiteufel.shokimod.gui.MinionCalcScreen.Choices minionCalc = new com.shokiteufel.shokimod.gui.MinionCalcScreen.Choices();
+
     // ★Fix 3: changed the save location to config/shokimod/shokimod_config.properties
     private static File getConfigFile() {
         // Build the path to the "config/shokimod" folder

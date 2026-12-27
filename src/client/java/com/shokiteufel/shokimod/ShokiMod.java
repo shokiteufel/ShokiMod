@@ -52,6 +52,7 @@ public class ShokiMod implements ClientModInitializer {
     private static boolean openCorpseTrackerNextTick = false;
     private static boolean openPetProfitNextTick = false;
     private static boolean openShardProfitNextTick = false;
+    private static boolean openMinionCalcNextTick = false;
     private static boolean openCraftProfitNextTick = false;
     private static boolean openFlipProfitNextTick = false;
     private static boolean openFishingProfitNextTick = false;
@@ -246,6 +247,10 @@ public class ShokiMod implements ClientModInitializer {
                 openCraftProfitNextTick = false;
                 client.setScreenAndShow(new com.shokiteufel.shokimod.gui.CraftProfitScreen(null));
             }
+            if (openMinionCalcNextTick) {
+                openMinionCalcNextTick = false;
+                client.setScreenAndShow(new com.shokiteufel.shokimod.gui.MinionCalcScreen(null));
+            }
             if (openFishingProfitNextTick) {
                 openFishingProfitNextTick = false;
                 client.setScreenAndShow(new com.shokiteufel.shokimod.gui.FishingProfitScreen(""));
@@ -421,6 +426,12 @@ public class ShokiMod implements ClientModInitializer {
                         // with the player's own stats
                         .then(ClientCommands.literal("fishingprofit").executes(context -> {
                             openFishingProfitNextTick = true;
+                            return 1;
+                        }))
+                        // /shoki minioncalculator -> which minions bring the most and when they have paid for themselves
+                        .then(ClientCommands.literal("minioncalculator").executes(context -> {
+                            com.shokiteufel.shokimod.util.ItemValue.prefetch();
+                            openMinionCalcNextTick = true;
                             return 1;
                         }))
                         // /shoki dyecheck -> reads the Dye Guide and puts a code for Discord into the chat

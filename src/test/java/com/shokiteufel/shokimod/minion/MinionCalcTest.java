@@ -1,0 +1,59 @@
+package com.shokiteufel.shokimod.minion;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.function.ToDoubleFunction;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class MinionCalcTest {
+
+    private static final ToDoubleFunction<String> ONE = item -> 1;
+
+    private static MinionData.Minion minion(String id) {
+        return MinionData.get().minions.stream().filter(m -> m.id.equals(id)).findFirst().orElseThrow();
+    }
+
+    private static MinionCalc.Settings tier(int tier) {
+        return new MinionCalc.Settings(tier, MinionCalc.Fuel.NONE, false, 1);
+    }
+
+    @Test
+    void everyMinionHasItsNumbers() {
+        List<MinionData.Minion> all = MinionData.get().minions;
+        assertEquals(69, all.size());
+        for (MinionData.Minion m : all) {
+            assertTrue(m.maxTier() >= 11, m.id);
+            assertEquals(m.maxTier(), m.costs.size(), m.id);
+            assertFalse(m.drops.isEmpty(), m.id);
+        }
+    }
+
+    @Test
+    void aCobblestoneMinionHarvestsWithEverySecondAction() {
+        // Tier 11: 7 seconds, so 86400 / 14 cobblestone a day
+        assertEquals(86400 / 14.0, MinionCalc.row(minion("COBBLESTONE"), tier(11), ONE, ONE).perDay(), 1e-6);
+        MinionCalc.Settings fuelled = new MinionCalc.Settings(11, MinionCalc.Fuel.ENCHANTED_LAVA, false, 3);
+        assertEquals(86400 / 14.0 * 1.25 * 3, MinionCalc.row(minion("COBBLESTONE"), fuelled, ONE, ONE).perDay(), 1e-6);
+    }
+
+    @Test
+    void theCompactorSellsTheEnchantedItem() {
+        ToDoubleFunction<String> sell = item -> item.equals("ENCHANTED_COBBLESTONE") ? 1600 : 1;
+        MinionCalc.Row row = MinionCalc.row(minion("COBBLESTONE"), new MinionCalc.Settings(11, MinionCalc.Fuel.NONE, true, 1), sell, ONE);
+        assertEquals(86400 / 14.0 / 160 * 1600, row.perDay(), 1e-6);
+    }
+
+    @Test
+    void theCostAddsUpEveryTierAndTheDaysFollow() {
+        // Tiers 1 and 2: 80 and 160 cobblestone, the pickaxe is not counted
+        MinionCalc.Row row = MinionCalc.row(minion("COBBLESTONE"), tier(2), ONE, item -> 2);
+        assertEquals(480, row.cost(), 1e-6);
+        assertTrue(row.unpriced().isEmpty());
+        assertEquals(480 / row.perDay(), row.days(), 1e-9);
+        assertEquals(List.of("COBBLESTONE"), MinionCalc.row(minion("COBBLESTONE"), tier(2), ONE, item -> 0).unpriced());
+    }
+}
