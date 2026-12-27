@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The game values of the minions from {@code assets/shokimod/minions.json}, shipped with the mod: seconds between actions per tier, drops per
+ * The game values of the minions from {@code assets/shokimod/minions.json}, shipped with the mod (iron and gold ore count as ingots): seconds between actions per tier, drops per
  * harvest, what each tier costs and what a Super Compactor 3000 makes of a drop. Plain game numbers, checked against NotEnoughUpdates-REPO and
  * the community data of Herodirk's Minion Calculator.
  */
