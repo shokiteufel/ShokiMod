@@ -41,6 +41,27 @@ class MinionCalcTest {
     }
 
     @Test
+    void aTemporaryFuelIsTakenOffThePerDayProfit() {
+        double plain = 86400 / 14.0;
+        // Hyper Catalyst: four times the drops, lasts 6 hours, so four of them a day
+        MinionCalc.Row row = MinionCalc.row(minion("COBBLESTONE"), new MinionCalc.Settings(11, MinionCalc.Fuel.HYPER_CATALYST, false, 1),
+                ONE, item -> 1000);
+        assertEquals(4000, row.fuelDay(), 1e-6);
+        assertEquals(plain * 4 - 4000, row.perDay(), 1e-6);
+        assertEquals(plain * 3 - 4000, row.gain(), 1e-6);
+    }
+
+    @Test
+    void theBestFuelIsNoneWhenEveryFuelCostsMoreThanItBrings() {
+        MinionCalc.Settings best = new MinionCalc.Settings(11, MinionCalc.Fuel.BEST, false, 1);
+        // Only Hyper Catalyst has a price, and a very high one
+        MinionCalc.Row dear = MinionCalc.row(minion("COBBLESTONE"), best, ONE, item -> item.equals("HYPER_CATALYST") ? 1e9 : 0);
+        assertEquals(MinionCalc.Fuel.NONE, dear.fuel());
+        MinionCalc.Row cheap = MinionCalc.row(minion("COBBLESTONE"), best, ONE, item -> item.equals("HYPER_CATALYST") ? 1 : 0);
+        assertEquals(MinionCalc.Fuel.HYPER_CATALYST, cheap.fuel());
+    }
+
+    @Test
     void theCompactorSellsTheEnchantedItem() {
         ToDoubleFunction<String> sell = item -> item.equals("ENCHANTED_COBBLESTONE") ? 1600 : 1;
         MinionCalc.Row row = MinionCalc.row(minion("COBBLESTONE"), new MinionCalc.Settings(11, MinionCalc.Fuel.NONE, true, 1), sell, ONE);
