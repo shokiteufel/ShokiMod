@@ -11,7 +11,10 @@ import com.shokiteufel.shokimod.util.ItemValue;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -369,7 +372,10 @@ public class MinionCalcScreen extends Screen {
         graphics.pose().pushMatrix();
         graphics.pose().translate(x, y - 2);
         graphics.pose().scale(0.7f, 0.7f);
-        graphics.fakeItem(ItemIcons.stackFor(minion.icon), 0, 0);
+        ItemStack stack = minion.icon.startsWith("minecraft:")
+                ? new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(minion.icon)))
+                : ItemIcons.stackFor(minion.icon);
+        graphics.fakeItem(stack, 0, 0);
         graphics.pose().popMatrix();
     }
 

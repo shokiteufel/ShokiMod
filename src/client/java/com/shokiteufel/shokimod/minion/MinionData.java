@@ -28,7 +28,7 @@ public final class MinionData {
     public static final class Minion {
         public String id = "";
         public String name = "";
-        /** The item the minion is known by */
+        /** The item the minion is known by: a vanilla item ("minecraft:...") or a SkyBlock id */
         public String icon = "";
         /** How many items its own inventory holds, tier 1 first */
         public int[] storage = new int[0];
