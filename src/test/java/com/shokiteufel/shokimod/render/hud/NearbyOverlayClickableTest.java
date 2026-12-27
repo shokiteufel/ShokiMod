@@ -61,11 +61,19 @@ class NearbyOverlayClickableTest {
         assertFalse(NearbyOverlay.panelsDrawnOver((Class<?>) null), "no window: there is no click");
     }
 
-    // ---- Party panel (6.12.): a click on a name in your own inventory opens /pv
+    // ---- Party panel (6.12.): a click on a name opens its menu - in your own inventory and, since 2.17.19, in the Party Finder
 
     @Test
-    void thePartyPanelTakesClicksOnlyInTheOwnInventory() {
+    void thePartyPanelTakesClicksWhereItsMenuOpens() {
         assertTrue(NearbyOverlay.anyClickable(true, false, false, false, false, false, false, false, true), "own inventory: a click on a name");
-        assertFalse(NearbyOverlay.anyClickable(false, false, false, false, false, false, false, false, true), "in every foreign window a click belongs to the window");
+        assertTrue(NearbyOverlay.anyClickable(false, false, false, false, false, false, false, false, true), "the Party Finder: the caller says so");
+    }
+
+    @Test
+    void onlyThePartyFinderCountsByItsTitle() {
+        assertTrue(NearbyOverlay.partyFinderTitle("Party Finder"));
+        assertTrue(NearbyOverlay.partyFinderTitle("Catacombs Party Finder"));
+        assertFalse(NearbyOverlay.partyFinderTitle("Large Chest"));
+        assertFalse(NearbyOverlay.partyFinderTitle(null));
     }
 }
