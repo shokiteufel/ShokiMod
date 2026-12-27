@@ -375,6 +375,19 @@ public final class NearbyOverlay {
                 instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen;
     }
 
+    /** Is this the title of a Party Finder window (Catacombs or Kuudra)? */
+    static boolean partyFinderTitle(String title) {
+        return title != null && title.contains("Party Finder");
+    }
+
+    /** The party panel takes clicks in your own inventory and in the Party Finder, where one looks for more people */
+    private static boolean partyClickable() {
+        if (interactive()) return true;
+        net.minecraft.client.gui.screens.Screen screen = Minecraft.getInstance().gui.screen();
+        return screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>
+                && partyFinderTitle(screen.getTitle().getString()) && panelsDrawnOver(screen) && !behindOverlay(screen);
+    }
+
     /** Is there anything clickable at all with an open window? */
     public static boolean anyClickable() {
         boolean own = interactive();
@@ -389,7 +402,7 @@ public final class NearbyOverlay {
                 && panelsDrawnOver(Minecraft.getInstance().gui.screen())
                 // What lies behind the storage overview takes no clicks: they belong to the overview
                 && !behindOverlay(Minecraft.getInstance().gui.screen());
-        if (!own) return anyClickable(false, hunting, false, false, false, false, visitors, false, false);
+        if (!own) return anyClickable(false, hunting, false, false, false, false, visitors, false, SafariHud.Panel.PARTY_LIST.visible() && partyClickable());
         return anyClickable(true, hunting, shown(), SafariHud.Panel.PROFIT.visible(), SafariHud.Panel.SEATRACKER.visible(),
                 SafariHud.Panel.SKILL_XP.visible() || SafariHud.Panel.TREASURE.visible(), visitors, SafariHud.Panel.GARDEN_PLOTS.visible(), SafariHud.Panel.PARTY_LIST.visible());
     }
@@ -402,7 +415,7 @@ public final class NearbyOverlay {
      */
     static boolean anyClickable(boolean ownInventory, boolean hunting, boolean nearby, boolean profit, boolean seaTracker, boolean skillXpOrTreasure,
                                 boolean visitorList, boolean gardenPlots, boolean partyList) {
-        if (!ownInventory) return hunting || visitorList;
+        if (!ownInventory) return hunting || visitorList || partyList;
         return hunting || nearby || profit || seaTracker || skillXpOrTreasure || visitorList || gardenPlots || partyList;
     }
 
@@ -414,8 +427,8 @@ public final class NearbyOverlay {
     /** Like {@link #handleClick(double, double)}, with the pressed button: the party panel opens its menu with the right one, the rest does not ask for it */
     public static boolean handleClick(double mouseX, double mouseY, int button) {
         if (Minecraft.getInstance().gui.screen() instanceof HudEditorScreen) return false;
-        // The menu of the party panel lies above everything, also above the button of the box: it gets the click first (only in your own inventory, that is where it opens)
-        if (interactive() && PartyHud.handleMenuClick(mouseX, mouseY, button)) return true;
+        // The menu of the party panel lies above everything, also above the button of the box: it gets the click first (only where it can be opened)
+        if (partyClickable() && PartyHud.handleMenuClick(mouseX, mouseY, button)) return true;
         // First the button above the box: it lies above everything else, so it also
         // gets the click first
         if (HuntingBoxOverlay.handleClick(mouseX, mouseY)) return true;
@@ -426,6 +439,8 @@ public final class NearbyOverlay {
             if (!panelsDrawnOver(Minecraft.getInstance().gui.screen())) return false;
             // Behind the storage overview: a click belongs to the overview, not to the panel underneath
             if (behindOverlay(Minecraft.getInstance().gui.screen())) return false;
+            // Party Finder: the names of your party open their menu there as well
+            if (SafariHud.Panel.PARTY_LIST.visible() && partyClickable() && PartyHud.handleClick(mouseX, mouseY, button)) return true;
             // The button in the heading of Recipe cost (above the recipe window): switches Insta Buy and Buy Order; a click next to it stays with the window
             if (SafariHud.Panel.RECIPE_COST.visible() && RecipeCostHud.handleClick(mouseX, mouseY)) return true;
             // The button in the heading of Sack value (next to the window of a sack): switches Insta Sell and Sell Order; a click next to it stays with the window

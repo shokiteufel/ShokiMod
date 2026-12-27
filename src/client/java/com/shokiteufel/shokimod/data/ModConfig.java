@@ -5254,7 +5254,7 @@ public class ModConfig extends Config {
         public boolean autoList = true;
 
         @Expose
-        @ConfigOption(name = "Right-click menu", desc = "Right click a name in the party panel (inventory open): Kick, Transfer (leader only), Open PV, Trade, Add Friend. On yourself: Leave Party.")
+        @ConfigOption(name = "Right-click menu", desc = "Right click a name in the party panel (inventory or Party Finder open): Kick, Transfer (leader only), Open PV, Trade, Add Friend. On yourself: Leave Party.")
         @ConfigEditorBoolean
         public boolean rightClickMenu = true;
 
