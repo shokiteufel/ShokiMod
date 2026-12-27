@@ -69,6 +69,26 @@ public final class MinionCalc {
         }
     }
 
+    /** The chest beside a minion: how many slots it adds and what it takes to craft it, the smaller ones it is made from included */
+    public enum Chest {
+        NONE("none", 0, Map.of()),
+        SMALL("Small", 3, Map.of("LOG", 64.0)),
+        MEDIUM("Medium", 9, Map.of("LOG", 64.0, "ENCHANTED_OAK_LOG", 8.0)),
+        LARGE("Large", 15, Map.of("LOG", 64.0, "ENCHANTED_OAK_LOG", 264.0)),
+        XLARGE("X-Large", 21, Map.of("LOG", 64.0, "ENCHANTED_OAK_LOG", 264.0, "MINION_STORAGE_EXPANDER", 1.0)),
+        XXLARGE("XX-Large", 27, Map.of("LOG", 64.0, "ENCHANTED_OAK_LOG", 264.0, "MINION_STORAGE_EXPANDER", 2.0));
+
+        public final String label;
+        public final int slots;
+        public final Map<String, Double> materials;
+
+        Chest(String label, int slots, Map<String, Double> materials) {
+            this.label = label;
+            this.slots = slots;
+            this.materials = materials;
+        }
+    }
+
     /**
      * The upgrades of each minion and the boosts of the island.
      *
@@ -96,10 +116,13 @@ public final class MinionCalc {
         }
     }
 
-    /** @param bestByItems "best fuel" means the one with the most items, not the most coins */
-    public record Settings(int tier, Fuel fuel, boolean compactor, int count, Extras extras, boolean bestByItems) {
+    /**
+     * @param compactor   a Super Compactor 3000 is in, which takes the second upgrade slot
+     * @param bestByItems "best fuel" means the one with the most items, not the most coins
+     */
+    public record Settings(int tier, Fuel fuel, boolean compactor, int count, Extras extras, boolean bestByItems, Chest chest) {
         public Settings(int tier, Fuel fuel, boolean compactor, int count) {
-            this(tier, fuel, compactor, count, Extras.NONE, false);
+            this(tier, fuel, compactor, count, Extras.NONE, false, Chest.NONE);
         }
     }
 
@@ -115,9 +138,10 @@ public final class MinionCalc {
      * @param cost     what all of them cost up to the tier, as far as it has a price
      * @param unpriced what has no price; then the cost and the days are only the lower bound
      * @param days     until the minions have paid for themselves; infinite if they bring nothing
+     * @param fullDays until a minion and its chest are full when nothing is compacted
      */
     public record Row(MinionData.Minion minion, int tier, Fuel fuel, double perDay, double fuelDay, double gain, double cost,
-                      List<String> unpriced, double days, List<Sale> sales, Map<String, Double> materials, Map<String, Double> items) {
+                      List<String> unpriced, double days, List<Sale> sales, Map<String, Double> materials, Map<String, Double> items, double fullDays) {
 
         /** What counts for each collection in a day, the largest first */
         public Map<String, Double> collections() {
@@ -160,6 +184,11 @@ public final class MinionCalc {
         return item.startsWith("WOOD_") || item.equals("FISHING_ROD");
     }
 
+    /** How many of an item fit into one slot */
+    private static int stackSize(String item) {
+        return item.equals("ENDER_PEARL") || item.equals("SNOW_BALL") || item.equals("EGG") ? 16 : 64;
+    }
+
     public static double actionsPerHarvest(MinionData.Minion minion) {
         return minion.id.equals("FISHING") || minion.id.equals("SPONGE") ? 1 : 2;
     }
@@ -194,7 +223,9 @@ public final class MinionCalc {
                             ToDoubleFunction<String> buy, double withoutFuel) {
         int tier = Math.clamp(settings.tier(), 1, minion.maxTier());
         int count = Math.max(1, settings.count());
-        Extras extras = settings.extras();
+        Extras chosen = settings.extras();
+        Extras extras = !settings.compactor() ? chosen : new Extras(chosen.first(), Upgrade.NONE, chosen.beacon(), chosen.crystal(),
+                chosen.infusion(), chosen.freeWill(), chosen.postcard());
         double seconds = minion.speed[tier - 1] / (1 + (fuel.speed + extras.speed(minion)) / 100);
         double harvests = 86400 / (seconds * actionsPerHarvest(minion)) * count;
 
@@ -235,6 +266,8 @@ public final class MinionCalc {
         for (Upgrade upgrade : new Upgrade[] {extras.first(), extras.second()}) {
             if (upgrade.item != null) materials.merge(upgrade.item, (double) count, Double::sum);
         }
+        if (settings.compactor()) materials.merge("SUPER_COMPACTOR_3000", (double) count, Double::sum);
+        settings.chest().materials.forEach((item, amount) -> materials.merge(item, amount * count, Double::sum));
         if (extras.infusion()) materials.merge("MITHRIL_INFUSION", (double) count, Double::sum);
         if (extras.freeWill()) materials.merge("FREE_WILL", (double) count, Double::sum);
         double cost = 0;
@@ -255,7 +288,12 @@ public final class MinionCalc {
         }
         perDay -= fuelDay;
         double days = perDay > 0 ? cost / perDay : Double.POSITIVE_INFINITY;
-        return new Row(minion, tier, fuel, perDay, fuelDay, fuel == Fuel.NONE ? 0 : perDay - withoutFuel, cost, unpriced, days, sales, materials, items);
+        // The slots one minion fills in a day, against those it and its chest have
+        double slotsDay = 0;
+        for (Map.Entry<String, Double> entry : items.entrySet()) slotsDay += entry.getValue() / count / stackSize(entry.getKey());
+        double fullDays = (minion.storage[tier - 1] / 64.0 + settings.chest().slots) / slotsDay;
+        return new Row(minion, tier, fuel, perDay, fuelDay, fuel == Fuel.NONE ? 0 : perDay - withoutFuel, cost, unpriced, days, sales, materials,
+                items, fullDays);
     }
 
     /** All minions, the most profit first - or the fastest to pay for itself; those with a part without a price come after the complete ones */
@@ -267,10 +305,12 @@ public final class MinionCalc {
         return minions.stream().map(m -> row(m, settings, sell, buy)).sorted(order).toList();
     }
 
-    /** All minions for the collection view: the most items a day first - or the fastest to fill its collection */
+    /** All minions for the collection view: the most items a day first - or the fastest to pay for itself */
     public static List<Row> collectionRanking(List<MinionData.Minion> minions, Settings settings, ToDoubleFunction<String> sell,
-                                              ToDoubleFunction<String> buy, boolean byDaysToMax) {
-        Comparator<Row> order = byDaysToMax ? Comparator.comparingDouble(Row::daysToMax) : Comparator.comparingDouble(Row::mainAmount).reversed();
+                                              ToDoubleFunction<String> buy, boolean byPayback) {
+        Comparator<Row> order = byPayback
+                ? Comparator.<Row, Boolean>comparing(r -> !r.unpriced().isEmpty()).thenComparingDouble(Row::days)
+                : Comparator.comparingDouble(Row::mainAmount).reversed();
         return minions.stream().map(m -> row(m, settings, sell, buy)).sorted(order).toList();
     }
 }

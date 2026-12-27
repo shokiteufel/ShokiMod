@@ -28,6 +28,10 @@ public final class MinionData {
     public static final class Minion {
         public String id = "";
         public String name = "";
+        /** The item the minion is known by */
+        public String icon = "";
+        /** How many items its own inventory holds, tier 1 first */
+        public int[] storage = new int[0];
         /** Seconds between two actions, tier 1 first */
         public double[] speed = new double[0];
         /** Items per harvest, by Bazaar id */

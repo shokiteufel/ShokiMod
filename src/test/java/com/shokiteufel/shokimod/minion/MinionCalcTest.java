@@ -28,6 +28,8 @@ class MinionCalcTest {
         for (MinionData.Minion m : all) {
             assertTrue(m.maxTier() >= 11, m.id);
             assertEquals(m.maxTier(), m.costs.size(), m.id);
+            assertEquals(m.maxTier(), m.storage.length, m.id);
+            assertFalse(m.icon.isEmpty(), m.id);
             assertFalse(m.drops.isEmpty(), m.id);
         }
     }
@@ -65,7 +67,7 @@ class MinionCalcTest {
     void upgradesAndBoostsChangeWhatCountsForTheCollection() {
         double plain = 86400 / 14.0;
         MinionCalc.Extras spreading = new MinionCalc.Extras(MinionCalc.Upgrade.DIAMOND_SPREADING, MinionCalc.Upgrade.FLYCATCHER, 0, false, false, false, false);
-        MinionCalc.Row row = MinionCalc.row(minion("COBBLESTONE"), new MinionCalc.Settings(11, MinionCalc.Fuel.NONE, false, 1, spreading, true), ONE, ONE);
+        MinionCalc.Row row = MinionCalc.row(minion("COBBLESTONE"), new MinionCalc.Settings(11, MinionCalc.Fuel.NONE, false, 1, spreading, true, MinionCalc.Chest.NONE), ONE, ONE);
         assertEquals(plain * 1.2, row.collections().get("COBBLESTONE"), 1e-6);
         assertEquals(plain * 1.2 * 0.1, row.collections().get("DIAMOND"), 1e-6);
         assertEquals("COBBLESTONE", row.mainCollection());
@@ -81,6 +83,36 @@ class MinionCalcTest {
         ToDoubleFunction<String> sell = item -> item.equals("ENCHANTED_COBBLESTONE") ? 1600 : 1;
         MinionCalc.Row row = MinionCalc.row(minion("COBBLESTONE"), new MinionCalc.Settings(11, MinionCalc.Fuel.NONE, true, 1), sell, ONE);
         assertEquals(86400 / 14.0 / 160 * 1600, row.perDay(), 1e-6);
+    }
+
+    @Test
+    void theSuperCompactorTakesTheSecondSlotAndIsPaidFor() {
+        MinionCalc.Extras two = new MinionCalc.Extras(MinionCalc.Upgrade.EXPANDER, MinionCalc.Upgrade.FLYCATCHER, 0, false, false, false, false);
+        MinionCalc.Row row = MinionCalc.row(minion("COBBLESTONE"),
+                new MinionCalc.Settings(11, MinionCalc.Fuel.NONE, true, 2, two, false, MinionCalc.Chest.NONE), ONE, ONE);
+        assertEquals(86400 / 14.0 * 1.05 * 2, row.items().get("COBBLESTONE"), 1e-6);
+        assertEquals(2, row.materials().get("SUPER_COMPACTOR_3000"), 1e-9);
+        assertEquals(2, row.materials().get("MINION_EXPANDER"), 1e-9);
+        assertFalse(row.materials().containsKey("FLYCATCHER_UPGRADE"));
+    }
+
+    @Test
+    void aChestMakesTheMinionFillUpLater() {
+        // Tier 11 holds 15 stacks, a Small Storage three more; the count of minions does not change the time
+        double stacksDay = 86400 / 14.0 / 64;
+        assertEquals(15 / stacksDay, MinionCalc.row(minion("COBBLESTONE"), tier(11), ONE, ONE).fullDays(), 1e-9);
+        MinionCalc.Settings chest = new MinionCalc.Settings(11, MinionCalc.Fuel.NONE, false, 4, MinionCalc.Extras.NONE, false, MinionCalc.Chest.SMALL);
+        MinionCalc.Row row = MinionCalc.row(minion("COBBLESTONE"), chest, ONE, ONE);
+        assertEquals(18 / stacksDay, row.fullDays(), 1e-9);
+        assertEquals(4 * 64, row.materials().get("LOG"), 1e-9);
+    }
+
+    @Test
+    void costAndProfitGrowWithTheMinionsSoThePaybackStays() {
+        MinionCalc.Row one = MinionCalc.row(minion("COBBLESTONE"), tier(5), ONE, ONE);
+        MinionCalc.Row five = MinionCalc.row(minion("COBBLESTONE"), new MinionCalc.Settings(5, MinionCalc.Fuel.NONE, false, 5), ONE, ONE);
+        assertEquals(one.cost() * 5, five.cost(), 1e-6);
+        assertEquals(one.days(), five.days(), 1e-9);
     }
 
     @Test
