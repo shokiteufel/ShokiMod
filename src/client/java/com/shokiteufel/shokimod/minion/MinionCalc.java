@@ -49,7 +49,58 @@ public final class MinionCalc {
         }
     }
 
-    public record Settings(int tier, Fuel fuel, boolean compactor, int count) {
+    /** What goes into one of the two upgrade slots, as far as it changes what comes out */
+    public enum Upgrade {
+        NONE("none", null, 0),
+        DIAMOND_SPREADING("Diamond Spreading", "DIAMOND_SPREADING", 0),
+        EXPANDER("Minion Expander", "MINION_EXPANDER", 5),
+        FLYCATCHER("Flycatcher", "FLYCATCHER_UPGRADE", 20),
+        POTATO_SPREADING("Potato Spreading", "POTATO_SPREADING", 0),
+        SHEARS("Enchanted Shears", "ENCHANTED_SHEARS", 0),
+        FLINT_SHOVEL("Flint Shovel", "FLINT_SHOVEL", 0);
+
+        public final String label, item;
+        public final double speed;
+
+        Upgrade(String label, String item, double speed) {
+            this.label = label;
+            this.item = item;
+            this.speed = speed;
+        }
+    }
+
+    /**
+     * The upgrades of each minion and the boosts of the island.
+     *
+     * @param beacon level of the Beacon, 2 percent speed each
+     * @param crystal the minion crystal that fits the minion's kind is up
+     */
+    public record Extras(Upgrade first, Upgrade second, int beacon, boolean crystal, boolean infusion, boolean freeWill, boolean postcard) {
+        public static final Extras NONE = new Extras(Upgrade.NONE, Upgrade.NONE, 0, false, false, false, false);
+
+        boolean has(Upgrade upgrade) {
+            return first == upgrade || second == upgrade;
+        }
+
+        /** Speed in percent from all of them for this minion; it adds up with the fuel's */
+        public double speed(MinionData.Minion minion) {
+            double speed = first.speed + second.speed + 2 * beacon + (infusion ? 10 : 0) + (freeWill ? 10 : 0) + (postcard ? 5 : 0);
+            if (crystal) {
+                List<String> tags = minion.tags;
+                if (tags.contains("mining_minion")) speed += 10;
+                if (tags.contains("farming_crop_minion") || tags.contains("farm_animal_minion")) speed += 10;
+                if (tags.contains("foraging_minion")) speed += 10;
+                if (tags.contains("winter_minion")) speed += 5;
+            }
+            return speed;
+        }
+    }
+
+    /** @param bestByItems "best fuel" means the one with the most items, not the most coins */
+    public record Settings(int tier, Fuel fuel, boolean compactor, int count, Extras extras, boolean bestByItems) {
+        public Settings(int tier, Fuel fuel, boolean compactor, int count) {
+            this(tier, fuel, compactor, count, Extras.NONE, false);
+        }
     }
 
     /** One drop in a day: what is sold, how many, and what that brings */
@@ -66,7 +117,42 @@ public final class MinionCalc {
      * @param days     until the minions have paid for themselves; infinite if they bring nothing
      */
     public record Row(MinionData.Minion minion, int tier, Fuel fuel, double perDay, double fuelDay, double gain, double cost,
-                      List<String> unpriced, double days, List<Sale> sales, Map<String, Double> materials) {
+                      List<String> unpriced, double days, List<Sale> sales, Map<String, Double> materials, Map<String, Double> items) {
+
+        /** What counts for each collection in a day, the largest first */
+        public Map<String, Double> collections() {
+            Map<String, Double> sums = new LinkedHashMap<>();
+            items.forEach((item, amount) -> {
+                MinionData.Collection collection = MinionData.get().collections.get(item);
+                if (collection != null) sums.merge(collection.id, amount, Double::sum);
+            });
+            Map<String, Double> sorted = new LinkedHashMap<>();
+            sums.entrySet().stream().sorted(Map.Entry.<String, Double>comparingByValue().reversed())
+                    .forEach(e -> sorted.put(e.getKey(), e.getValue()));
+            return sorted;
+        }
+
+        /** The collection the minion brings most of, or null */
+        public String mainCollection() {
+            return collections().keySet().stream().findFirst().orElse(null);
+        }
+
+        /** How many a day of that one */
+        public double mainAmount() {
+            return collections().values().stream().findFirst().orElse(0.0);
+        }
+
+        /** Days until the minions alone have filled it */
+        public double daysToMax() {
+            String main = mainCollection();
+            if (main == null) return Double.POSITIVE_INFINITY;
+            double max = MinionData.get().collections.values().stream().filter(c -> c.id.equals(main)).findFirst().orElseThrow().max;
+            return max / mainAmount();
+        }
+
+        private double allItems() {
+            return items.values().stream().mapToDouble(Double::doubleValue).sum();
+        }
     }
 
     /** Starter tools and the like: what they cost is not worth a price */
@@ -88,7 +174,7 @@ public final class MinionCalc {
         if (settings.fuel() != Fuel.BEST) return with(minion, settings, settings.fuel(), sell, buy, none.perDay());
         Row best = none;
         for (Row row : fuels(minion, settings, sell, buy)) {
-            if (row.perDay() > best.perDay()) best = row;
+            if (settings.bestByItems() ? row.allItems() > best.allItems() : row.perDay() > best.perDay()) best = row;
         }
         return best;
     }
@@ -108,15 +194,30 @@ public final class MinionCalc {
                             ToDoubleFunction<String> buy, double withoutFuel) {
         int tier = Math.clamp(settings.tier(), 1, minion.maxTier());
         int count = Math.max(1, settings.count());
-        double seconds = minion.speed[tier - 1] / (1 + fuel.speed / 100);
+        Extras extras = settings.extras();
+        double seconds = minion.speed[tier - 1] / (1 + (fuel.speed + extras.speed(minion)) / 100);
         double harvests = 86400 / (seconds * actionsPerHarvest(minion)) * count;
+
+        // What the minion makes, piece by piece
+        Map<String, Double> items = new LinkedHashMap<>();
+        double made = 0;
+        for (Map.Entry<String, Double> drop : minion.drops.entrySet()) {
+            String item = drop.getKey().equals("GRAVEL") && extras.has(Upgrade.FLINT_SHOVEL) ? "FLINT" : drop.getKey();
+            double amount = harvests * drop.getValue() * fuel.drops;
+            items.merge(item, amount, Double::sum);
+            made += amount;
+        }
+        // A spreading upgrade adds its item for every item made
+        if (extras.has(Upgrade.DIAMOND_SPREADING)) items.merge("DIAMOND", made * 0.1, Double::sum);
+        if (extras.has(Upgrade.POTATO_SPREADING)) items.merge("POTATO_ITEM", made * 0.05, Double::sum);
+        if (extras.has(Upgrade.SHEARS) && minion.id.equals("SHEEP")) items.merge("WOOL", harvests * 2, Double::sum);
 
         double perDay = 0;
         List<Sale> sales = new ArrayList<>();
-        for (Map.Entry<String, Double> drop : minion.drops.entrySet()) {
-            String item = drop.getKey();
-            double amount = harvests * drop.getValue() * fuel.drops;
-            MinionData.Compact compact = settings.compactor() ? minion.compact.get(item) : null;
+        for (Map.Entry<String, Double> entry : items.entrySet()) {
+            String item = entry.getKey();
+            double amount = entry.getValue();
+            MinionData.Compact compact = settings.compactor() ? minion.compact.getOrDefault(item, MinionData.get().compact.get(item)) : null;
             if (compact != null && sell.applyAsDouble(compact.into) > 0) {
                 item = compact.into;
                 amount = amount / compact.per * compact.amount;
@@ -131,6 +232,11 @@ public final class MinionCalc {
             minion.costs.get(i).forEach((item, amount) -> materials.merge(item, amount * count, Double::sum));
         }
         if (fuel.item != null && !fuel.temporary()) materials.merge(fuel.item, (double) count, Double::sum);
+        for (Upgrade upgrade : new Upgrade[] {extras.first(), extras.second()}) {
+            if (upgrade.item != null) materials.merge(upgrade.item, (double) count, Double::sum);
+        }
+        if (extras.infusion()) materials.merge("MITHRIL_INFUSION", (double) count, Double::sum);
+        if (extras.freeWill()) materials.merge("FREE_WILL", (double) count, Double::sum);
         double cost = 0;
         List<String> unpriced = new ArrayList<>();
         for (Map.Entry<String, Double> part : materials.entrySet()) {
@@ -149,7 +255,7 @@ public final class MinionCalc {
         }
         perDay -= fuelDay;
         double days = perDay > 0 ? cost / perDay : Double.POSITIVE_INFINITY;
-        return new Row(minion, tier, fuel, perDay, fuelDay, fuel == Fuel.NONE ? 0 : perDay - withoutFuel, cost, unpriced, days, sales, materials);
+        return new Row(minion, tier, fuel, perDay, fuelDay, fuel == Fuel.NONE ? 0 : perDay - withoutFuel, cost, unpriced, days, sales, materials, items);
     }
 
     /** All minions, the most profit first - or the fastest to pay for itself; those with a part without a price come after the complete ones */
@@ -158,6 +264,13 @@ public final class MinionCalc {
         Comparator<Row> order = byPayback
                 ? Comparator.<Row, Boolean>comparing(r -> !r.unpriced().isEmpty()).thenComparingDouble(Row::days)
                 : Comparator.comparingDouble(Row::perDay).reversed();
+        return minions.stream().map(m -> row(m, settings, sell, buy)).sorted(order).toList();
+    }
+
+    /** All minions for the collection view: the most items a day first - or the fastest to fill its collection */
+    public static List<Row> collectionRanking(List<MinionData.Minion> minions, Settings settings, ToDoubleFunction<String> sell,
+                                              ToDoubleFunction<String> buy, boolean byDaysToMax) {
+        Comparator<Row> order = byDaysToMax ? Comparator.comparingDouble(Row::daysToMax) : Comparator.comparingDouble(Row::mainAmount).reversed();
         return minions.stream().map(m -> row(m, settings, sell, buy)).sorted(order).toList();
     }
 }

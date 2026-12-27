@@ -25,7 +25,7 @@ public class MinionCalcScreen extends Screen {
 
     private static final int ROW_HEIGHT = 13;
     private static final int LIST_WIDTH = 480;
-    private static final int LIST_TOP = 92;
+    private static final int LIST_TOP = 122;
     /** The Bazaar takes this part of every sale there (without the Bazaar Flipper upgrades) */
     private static final double BAZAAR_TAX = 0.0125;
 
@@ -45,6 +45,24 @@ public class MinionCalcScreen extends Screen {
         public int count = 1;
         @com.google.gson.annotations.Expose
         public boolean byPayback = false;
+        @com.google.gson.annotations.Expose
+        public boolean collection = false;
+        @com.google.gson.annotations.Expose
+        public boolean byDaysToMax = false;
+        @com.google.gson.annotations.Expose
+        public String upgrade1 = "NONE";
+        @com.google.gson.annotations.Expose
+        public String upgrade2 = "NONE";
+        @com.google.gson.annotations.Expose
+        public int beacon = 0;
+        @com.google.gson.annotations.Expose
+        public boolean crystal = false;
+        @com.google.gson.annotations.Expose
+        public boolean infusion = false;
+        @com.google.gson.annotations.Expose
+        public boolean freeWill = false;
+        @com.google.gson.annotations.Expose
+        public boolean postcard = false;
     }
 
     private final Screen parent;
@@ -76,6 +94,25 @@ public class MinionCalcScreen extends Screen {
         return MinionCalc.Fuel.NONE;
     }
 
+    private static MinionCalc.Upgrade upgrade(String name) {
+        for (MinionCalc.Upgrade upgrade : MinionCalc.Upgrade.values()) {
+            if (upgrade.name().equals(name)) return upgrade;
+        }
+        return MinionCalc.Upgrade.NONE;
+    }
+
+    private static String nextUpgrade(String name) {
+        MinionCalc.Upgrade[] all = MinionCalc.Upgrade.values();
+        return all[(upgrade(name).ordinal() + 1) % all.length].name();
+    }
+
+    private static MinionCalc.Settings settings(MinionCalc.Fuel fuel) {
+        Choices c = choices();
+        MinionCalc.Extras extras = new MinionCalc.Extras(upgrade(c.upgrade1), upgrade(c.upgrade2), Math.clamp(c.beacon, 0, 5),
+                c.crystal, c.infusion, c.freeWill, c.postcard);
+        return new MinionCalc.Settings(c.tier, fuel, c.compactor, c.count, extras, c.collection);
+    }
+
     private static double sellPrice(String item) {
         if (sellMode() == ItemValue.SellMode.NPC_SELL) return ItemNames.npcSellPrice(item);
         double price = ItemValue.unitPrice(List.of(item), sellMode());
@@ -93,8 +130,9 @@ public class MinionCalcScreen extends Screen {
 
     private void calculate() {
         Choices c = choices();
-        rows = MinionCalc.ranking(MinionData.get().minions, new MinionCalc.Settings(c.tier, fuel(), c.compactor, c.count),
-                MinionCalcScreen::sellPrice, MinionCalcScreen::buyPrice, c.byPayback);
+        rows = c.collection
+                ? MinionCalc.collectionRanking(MinionData.get().minions, settings(fuel()), MinionCalcScreen::sellPrice, MinionCalcScreen::buyPrice, c.byDaysToMax)
+                : MinionCalc.ranking(MinionData.get().minions, settings(fuel()), MinionCalcScreen::sellPrice, MinionCalcScreen::buyPrice, c.byPayback);
         calculatedAt = System.currentTimeMillis();
     }
 
@@ -113,26 +151,41 @@ public class MinionCalcScreen extends Screen {
         int left = width / 2 - LIST_WIDTH / 2;
         int third = LIST_WIDTH / 3;
 
-        button("Sell: " + sellMode(), left, 36, third - 4, () -> c.sell = switch (sellMode()) {
+        button("Sell: " + sellMode(), left, 32, third - 4, () -> c.sell = switch (sellMode()) {
             case SELL_ORDER -> "INSTANT_SELL";
             case INSTANT_SELL -> "NPC_SELL";
             default -> "SELL_ORDER";
         });
-        button("Materials: " + (c.buyOrder ? "Buy Order" : "Insta Buy"), left + third, 36, third - 4, () -> c.buyOrder = !c.buyOrder);
-        button("Compactor: " + (c.compactor ? "on" : "off"), left + 2 * third, 36, third - 4, () -> c.compactor = !c.compactor);
+        button("Materials: " + (c.buyOrder ? "Buy Order" : "Insta Buy"), left + third, 32, third - 4, () -> c.buyOrder = !c.buyOrder);
+        button("Compactor: " + (c.compactor ? "on" : "off"), left + 2 * third, 32, third - 4, () -> c.compactor = !c.compactor);
 
-        button("-", left, 58, 18, () -> c.tier = c.tier <= 1 ? 12 : c.tier - 1);
-        button("Tier " + c.tier, left + 20, 58, 60, () -> c.tier = c.tier >= 12 ? 1 : c.tier + 1);
-        button("+", left + 82, 58, 18, () -> c.tier = c.tier >= 12 ? 1 : c.tier + 1);
-        button("<", left + third, 58, 18, () -> c.fuel = step(-1));
-        button(fuel().label, left + third + 20, 58, third - 44, () -> c.fuel = step(1));
-        button(">", left + 2 * third - 22, 58, 18, () -> c.fuel = step(1));
-        button("-", left + 2 * third, 58, 18, () -> c.count = c.count <= 1 ? 30 : c.count - 1);
-        button("Minions: " + c.count, left + 2 * third + 20, 58, third - 42, () -> c.count = c.count >= 30 ? 1 : c.count + 5 - c.count % 5);
-        button("+", left + LIST_WIDTH - 20, 58, 18, () -> c.count = c.count >= 30 ? 1 : c.count + 1);
+        button("-", left, 50, 18, () -> c.tier = c.tier <= 1 ? 12 : c.tier - 1);
+        button("Tier " + c.tier, left + 20, 50, 60, () -> c.tier = c.tier >= 12 ? 1 : c.tier + 1);
+        button("+", left + 82, 50, 18, () -> c.tier = c.tier >= 12 ? 1 : c.tier + 1);
+        button("<", left + third, 50, 18, () -> c.fuel = step(-1));
+        button(fuel().label, left + third + 20, 50, third - 44, () -> c.fuel = step(1));
+        button(">", left + 2 * third - 22, 50, 18, () -> c.fuel = step(1));
+        button("-", left + 2 * third, 50, 18, () -> c.count = c.count <= 1 ? 30 : c.count - 1);
+        button("Minions: " + c.count, left + 2 * third + 20, 50, third - 42, () -> c.count = c.count >= 30 ? 1 : c.count + 5 - c.count % 5);
+        button("+", left + LIST_WIDTH - 20, 50, 18, () -> c.count = c.count >= 30 ? 1 : c.count + 1);
 
-        button("Best by: " + (c.byPayback ? "fastest payback" : "profit per day"), width / 2 - 156, height - 28, 200, () -> {
-            c.byPayback = !c.byPayback;
+        button("Upgrade 1: " + upgrade(c.upgrade1).label, left, 68, third - 4, () -> c.upgrade1 = nextUpgrade(c.upgrade1));
+        button("Upgrade 2: " + upgrade(c.upgrade2).label, left + third, 68, third - 4, () -> c.upgrade2 = nextUpgrade(c.upgrade2));
+        button("View: " + (c.collection ? "Collection" : "Coins"), left + 2 * third, 68, third - 4, () -> {
+            c.collection = !c.collection;
+            scroll = 0;
+        });
+        int fifth = LIST_WIDTH / 5;
+        button("Beacon: " + (c.beacon <= 0 ? "off" : c.beacon), left, 86, fifth - 4, () -> c.beacon = (c.beacon + 1) % 6);
+        button("Crystal: " + onOff(c.crystal), left + fifth, 86, fifth - 4, () -> c.crystal = !c.crystal);
+        button("Infusion: " + onOff(c.infusion), left + 2 * fifth, 86, fifth - 4, () -> c.infusion = !c.infusion);
+        button("Free Will: " + onOff(c.freeWill), left + 3 * fifth, 86, fifth - 4, () -> c.freeWill = !c.freeWill);
+        button("Postcard: " + onOff(c.postcard), left + 4 * fifth, 86, fifth - 4, () -> c.postcard = !c.postcard);
+
+        String by = c.collection ? (c.byDaysToMax ? "fastest to max" : "items per day") : (c.byPayback ? "fastest payback" : "profit per day");
+        button("Best by: " + by, width / 2 - 156, height - 28, 200, () -> {
+            if (c.collection) c.byDaysToMax = !c.byDaysToMax;
+            else c.byPayback = !c.byPayback;
             scroll = 0;
         });
         addRenderableWidget(Button.builder(Component.literal("Close"), b -> onClose()).bounds(width / 2 + 52, height - 28, 100, 20).build());
@@ -143,11 +196,15 @@ public class MinionCalcScreen extends Screen {
         return all[Math.floorMod(fuel().ordinal() + by, all.length)].name();
     }
 
+    private static String onOff(boolean on) {
+        return on ? "on" : "off";
+    }
+
     private void button(String label, int x, int y, int w, Runnable action) {
         addRenderableWidget(Button.builder(Component.literal(label), b -> {
             action.run();
             changed();
-        }).bounds(x, y, w, 20).build());
+        }).bounds(x, y, w, 16).build());
     }
 
     private int perPage() {
@@ -169,9 +226,15 @@ public class MinionCalcScreen extends Screen {
         int left = width / 2 - LIST_WIDTH / 2;
         scroll = Math.clamp(scroll, 0, Math.max(0, rows.size() - perPage()));
 
-        graphics.centeredText(font, "Minion calculator", width / 2, 10, 0xFFFFAA00);
-        graphics.centeredText(font, "24h a day, coins per day of all minions, Bazaar tax taken off. Scroll for more.", width / 2, 22, 0xFFAAAAAA);
+        boolean collection = choices().collection;
+        graphics.centeredText(font, "Minion calculator", width / 2, 8, 0xFFFFAA00);
+        graphics.centeredText(font, collection ? "Items per day of all minions that count for the collection. Scroll for more."
+                : "24h a day, coins per day of all minions, Bazaar tax taken off. Scroll for more.", width / 2, 20, 0xFFAAAAAA);
         boolean fuelled = fuel() != MinionCalc.Fuel.NONE;
+        if (collection) {
+            drawCollections(graphics, left, mouseX, mouseY, fuelled);
+            return;
+        }
         graphics.text(font, "Minion", left + 4, LIST_TOP - 11, 0xFF888888, false);
         graphics.text(font, "Profit/day", left + 150, LIST_TOP - 11, 0xFF888888, false);
         graphics.text(font, "Cost", left + 210, LIST_TOP - 11, 0xFF888888, false);
@@ -200,6 +263,55 @@ public class MinionCalcScreen extends Screen {
             }
         }
         if (hovered != null) drawTooltip(graphics, hovered, mouseX, mouseY);
+    }
+
+    private void drawCollections(GuiGraphicsExtractor graphics, int left, int mouseX, int mouseY, boolean fuelled) {
+        graphics.text(font, "Minion", left + 4, LIST_TOP - 11, 0xFF888888, false);
+        graphics.text(font, "Collection", left + 130, LIST_TOP - 11, 0xFF888888, false);
+        graphics.text(font, "Per day", left + 225, LIST_TOP - 11, 0xFF888888, false);
+        graphics.text(font, "30 days", left + 275, LIST_TOP - 11, 0xFF888888, false);
+        graphics.text(font, "Maxed in", left + 325, LIST_TOP - 11, 0xFF888888, false);
+        if (fuelled) graphics.text(font, "Fuel, cost/day", left + 385, LIST_TOP - 11, 0xFF888888, false);
+
+        MinionCalc.Row hovered = null;
+        for (int i = 0; i < perPage() && scroll + i < rows.size(); i++) {
+            MinionCalc.Row row = rows.get(scroll + i);
+            int y = LIST_TOP + i * ROW_HEIGHT;
+            boolean over = mouseX >= left && mouseX < left + LIST_WIDTH && mouseY >= y - 2 && mouseY < y + ROW_HEIGHT - 2;
+            if (over) hovered = row;
+            if (over || (i & 1) == 0) graphics.fill(left, y - 2, left + LIST_WIDTH, y + ROW_HEIGHT - 2, over ? 0x40FFFFFF : 0x30000000);
+            String main = row.mainCollection();
+            graphics.text(font, (scroll + i + 1) + ". " + row.minion().name, left + 4, y, 0xFFFFCC66, false);
+            graphics.text(font, main == null ? "no collection" : collectionName(main), left + 130, y, main == null ? 0xFF888888 : 0xFFFFFFFF, false);
+            if (main != null) {
+                graphics.text(font, ItemValue.format(row.mainAmount()), left + 225, y, 0xFF55FF55, false);
+                graphics.text(font, ItemValue.format(row.mainAmount() * 30), left + 275, y, 0xFF55FF55, false);
+                graphics.text(font, days(row.daysToMax()), left + 325, y, 0xFFFFFFFF, false);
+            }
+            if (fuelled && row.fuel() != MinionCalc.Fuel.NONE) {
+                String cost = row.fuelDay() > 0 ? " -" + ItemValue.format(row.fuelDay()) : "";
+                graphics.text(font, fuel() == MinionCalc.Fuel.BEST ? row.fuel().label : cost.trim(), left + 385, y, 0xFFFF7777, false);
+            }
+        }
+        if (hovered != null) drawCollectionTooltip(graphics, hovered, mouseX, mouseY);
+    }
+
+    private static String collectionName(String id) {
+        return id.equals("MUSHROOM_COLLECTION") ? "Mushroom" : ItemNames.shortName(id);
+    }
+
+    private void drawCollectionTooltip(GuiGraphicsExtractor graphics, MinionCalc.Row row, int mouseX, int mouseY) {
+        List<String> lines = new ArrayList<>();
+        lines.add("§6" + row.minion().name + " Minion, tier " + row.tier());
+        lines.add("§7Made in a day:");
+        row.items().forEach((item, amount) -> lines.add(" §f" + ItemValue.format(amount) + "x " + itemName(item)));
+        lines.add("§7Collection in a day / 30 days:");
+        row.collections().forEach((id, amount) -> lines.add(" §a" + ItemValue.format(amount) + " §7/ §a" + ItemValue.format(amount * 30) + " §f" + collectionName(id)));
+        if (row.fuel() != MinionCalc.Fuel.NONE) {
+            lines.add("§7Fuel: §f" + row.fuel().label + (row.fuelDay() > 0 ? " §c-" + ItemValue.format(row.fuelDay()) + " a day" : ""));
+        }
+        lines.add("§7Coins a day after fuel: §f" + signed(row.perDay()));
+        box(graphics, lines, mouseX, mouseY);
     }
 
     private static String signed(double coins) {
@@ -236,14 +348,17 @@ public class MinionCalcScreen extends Screen {
         if (!row.unpriced().isEmpty()) lines.add("§cRed: no price - the cost is higher than shown");
         if (row.fuelDay() > 0) lines.add("§7" + row.fuel().label + " used in a day: §c-" + ItemValue.format(row.fuelDay()));
         Choices c = choices();
-        List<MinionCalc.Row> fuels = MinionCalc.fuels(row.minion(), new MinionCalc.Settings(c.tier, MinionCalc.Fuel.NONE, c.compactor, c.count),
-                MinionCalcScreen::sellPrice, MinionCalcScreen::buyPrice);
+        List<MinionCalc.Row> fuels = MinionCalc.fuels(row.minion(), settings(MinionCalc.Fuel.NONE), MinionCalcScreen::sellPrice, MinionCalcScreen::buyPrice);
         lines.add("§7Fuel compared with none, per day:");
         for (MinionCalc.Row other : fuels) {
             lines.add((other.gain() > 0 ? " §a" : " §c") + signed(other.gain()) + " §f" + other.fuel().label
                     + (other.fuel().temporary() ? "" : " §8(once " + ItemValue.format(buyPrice(other.fuel().item) * c.count) + ")"));
         }
 
+        box(graphics, lines, mouseX, mouseY);
+    }
+
+    private void box(GuiGraphicsExtractor graphics, List<String> lines, int mouseX, int mouseY) {
         int w = 0;
         for (String line : lines) w = Math.max(w, font.width(line));
         int h = lines.size() * 10;

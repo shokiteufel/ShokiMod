@@ -62,6 +62,21 @@ class MinionCalcTest {
     }
 
     @Test
+    void upgradesAndBoostsChangeWhatCountsForTheCollection() {
+        double plain = 86400 / 14.0;
+        MinionCalc.Extras spreading = new MinionCalc.Extras(MinionCalc.Upgrade.DIAMOND_SPREADING, MinionCalc.Upgrade.FLYCATCHER, 0, false, false, false, false);
+        MinionCalc.Row row = MinionCalc.row(minion("COBBLESTONE"), new MinionCalc.Settings(11, MinionCalc.Fuel.NONE, false, 1, spreading, true), ONE, ONE);
+        assertEquals(plain * 1.2, row.collections().get("COBBLESTONE"), 1e-6);
+        assertEquals(plain * 1.2 * 0.1, row.collections().get("DIAMOND"), 1e-6);
+        assertEquals("COBBLESTONE", row.mainCollection());
+        assertEquals(50000 / (plain * 1.2), row.daysToMax(), 1e-9);
+        // The crystal only helps its own kind: 10 percent for a mining minion
+        MinionCalc.Extras crystal = new MinionCalc.Extras(MinionCalc.Upgrade.NONE, MinionCalc.Upgrade.NONE, 5, true, false, false, false);
+        assertEquals(20, crystal.speed(minion("COBBLESTONE")), 1e-9);
+        assertEquals(10, crystal.speed(minion("ZOMBIE")), 1e-9);
+    }
+
+    @Test
     void theCompactorSellsTheEnchantedItem() {
         ToDoubleFunction<String> sell = item -> item.equals("ENCHANTED_COBBLESTONE") ? 1600 : 1;
         MinionCalc.Row row = MinionCalc.row(minion("COBBLESTONE"), new MinionCalc.Settings(11, MinionCalc.Fuel.NONE, true, 1), sell, ONE);

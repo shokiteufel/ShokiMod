@@ -35,12 +35,23 @@ public final class MinionData {
         /** What the step to each tier costs, tier 1 first; "COIN" is plain coins */
         public List<Map<String, Double>> costs = List.of();
         public Map<String, Compact> compact = Map.of();
+        /** Kinds the island boosts ask for: mining_minion, farming_crop_minion, farm_animal_minion, foraging_minion, winter_minion */
+        public List<String> tags = List.of();
 
         public int maxTier() {
             return speed.length;
         }
     }
 
+    /** The collection an item counts for and what its last tier asks for */
+    public static final class Collection {
+        public String id = "";
+        public double max;
+    }
+
+    public Map<String, Collection> collections = Map.of();
+    /** What the compactor makes of the items only an upgrade brings */
+    public Map<String, Compact> compact = Map.of();
     public List<Minion> minions = List.of();
 
     private static MinionData loaded;
