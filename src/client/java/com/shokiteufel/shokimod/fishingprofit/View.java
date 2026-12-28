@@ -18,6 +18,10 @@ public final class View extends Surface {
         void read(Menu menu);
 
         void close();
+
+        /** Opens the Bazaar with a product and puts the wanted amount into the clipboard; the window comes back once the order stands */
+        default void buy(String product, int amount) {
+        }
     }
 
     /** A menu of the game that gets read while the player looks through it */
@@ -43,7 +47,7 @@ public final class View extends Surface {
     }
 
     enum Tab {
-        PROFIT("Profit"), STATS("Stats"), SHARDS("Shards & Bestiary"), BUILDER("Builder"), GUIDE("Guide"), PRICES("Prices");
+        STATS("Stats"), PROFIT("Profit"), SHARDS("Shards & Bestiary"), PRICES("Prices");
 
         final String label;
 
@@ -63,15 +67,12 @@ public final class View extends Surface {
     private String note = "";
 
     private boolean showBest;
-    private int section = -1;
-    private int stat = Stat.MF;
-    private boolean onlyStat;
     private String search = "";
 
     public View(FishingProfit state, Host host) {
         this.state = state;
         this.host = host;
-        tab = Tab.PROFIT;
+        tab = Tab.STATS;
         for (Tab each : Tab.values()) {
             if (each.name().equals(state.tab())) tab = each;
         }
@@ -132,8 +133,6 @@ public final class View extends Surface {
             case PROFIT -> profit(6, 24, width - 6, bottom);
             case STATS -> stats(6, 24, width - 6, bottom);
             case SHARDS -> shards(6, 24, width - 6, bottom);
-            case BUILDER -> builder(6, 24, width - 6, bottom);
-            case GUIDE -> guide(6, 24, width - 6, bottom);
             case PRICES -> prices(6, 24, width - 6, bottom);
         }
     }
@@ -322,6 +321,15 @@ public final class View extends Surface {
             Calc.Spot spot = row.worn().spot;
             if (visible(y)) {
                 line(index, x1, y, x2, spot.name().equals(picked));
+                if (!outcome.fishable(spot)) {
+                    left(spot.name(), x1 + 4, y + 2, name, MUTED);
+                    left("needs a " + (spot.lava() ? "lava" : "water") + " rod", yours - 40, y + 2, x2 - yours + 36, WARN);
+                    tip(x1, y, x2, y + ROW, List.of(spot.name(), "The rod of loadout " + (state.build().active + 1) + " cannot fish here", "Pick a " + (spot.lava() ? "lava" : "water") + " rod on the Stats page or take another loadout"));
+                    zone(x1, y, x2, y + ROW, () -> state.spot(spot.name()), null);
+                    y += ROW;
+                    index++;
+                    continue;
+                }
                 left(spot.name(), x1 + 4, y + 2, name, TEXT);
                 right(coins(row.worn().total()), yours, y + 2, GOLD);
                 dyes(all.yours.get(index), mine, dyes, y + 2);
@@ -514,7 +522,8 @@ public final class View extends Surface {
 
     private static final java.util.Set<Input> FROM_LOADOUT = java.util.EnumSet.of(Input.DOUBLE_HOOK, Input.SEA_CREATURE_CHANCE, Input.MAGIC_FIND,
             Input.TRACKING, Input.HUNTING_FORTUNE, Input.TREASURE_CHANCE, Input.TREASURE_PERCENT, Input.HOOK, Input.BAIT, Input.PET,
-            Input.SQUID_HAT, Input.SHARK_SCALE, Input.PUFFERFISH_MASK, Input.STINGY_SINKER, Input.BEACON, Input.BEACON_LEVEL);
+            Input.SQUID_HAT, Input.SHARK_SCALE, Input.PUFFERFISH_MASK, Input.STINGY_SINKER, Input.BEACON, Input.BEACON_LEVEL,
+            Input.HOOKS, Input.CHUMCAP);
 
     private int column(List<Input.Section> sections, int x1, int y, int x2) {
         for (Input.Section section : sections) {
@@ -644,7 +653,7 @@ public final class View extends Surface {
         int x = viewer(x1, y1);
         x = menu("Read gear", Menu.STATS, x, y1, null,
                 "Opens your stat menu and comes back: it shows what you wear.", "Its stats are not used; the loadout below counts");
-        x = menu("Sources", Menu.SOURCES, x, y1, null, "What Magic Find, Tracking and Hunting Fortune are made of,", "for the Builder page: Brain Food, Pet Score and so on",
+        x = menu("Sources", Menu.SOURCES, x, y1, null, "What Magic Find, Tracking and Hunting Fortune are made of,", "Brain Food, Pet Score and so on",
                 "Leave Group By Category and Flatten Stats Menu off");
         x = menu("Perks", Menu.PERKS, x, y1, null, "Carnival perk, Shark Sonar, Spooky Savant, Denture Collector,", "the Witches Stews and Drake Piper");
         x = menu("HotM", Menu.MOUNTAIN, x, y1, null, "Opens /hotm for Subterranean Fisher");
@@ -658,12 +667,7 @@ public final class View extends Surface {
         FishingProfit.Outcome shown = state.outcome();
         if (shown != null && !shown.rows().isEmpty()) here.place = Loadouts.placeOf(picked(shown).worn().spot);
         Sources worn = new Sources(here, p);
-        int lx = x1;
-        for (int i = 0; i < Loadouts.COUNT; i++) {
-            int index = i;
-            lx = button("Loadout " + (i + 1), lx, y1 + 16, build.active == i, () -> state.loadout(index));
-        }
-        int top = y1 + 32, middle = x1 + INVENTORY_WIDTH;
+        int top = y1 + 18, middle = x1 + INVENTORY_WIDTH;
         inventory(sources, build, x1, top, middle - 2, y2);
         // Wide enough: the general settings get a column of their own, otherwise they follow below the stats
         boolean wide = x2 - middle >= 440;
@@ -672,7 +676,8 @@ public final class View extends Surface {
         if (wide) {
             panel(split + 2, top, x2, y2);
             int y = begin("settings", split + 2, top + 1, x2, y2);
-            end("settings", settings(split + 8, y, x2 - 6));
+            y = settings(split + 8, y, x2 - 6);
+            end("settings", ticks(sources, split + 2, y, x2));
         }
     }
 
@@ -699,6 +704,7 @@ public final class View extends Surface {
         }
         Sources.Loadout loadout = build.loadout(build.active);
         part("Bait", loadout.bait, state.inputs.text(Input.BAIT), Calc.BAITS, x1 + 16 + 4 * SLOT, y1 + 17, value -> loadout.bait = value);
+        bucket(x1 + 16 + 5 * SLOT, y1 + 17);
         int y = y1 + 17 + 4 * SLOT + 4;
         c.text("Hooks/h", x1 + 6, y + 2, MUTED);
         field("loadout-hooks", loadout.hooks > 0 ? plain(loadout.hooks) : "auto " + plain(state.inputs.number(Input.HOOKS)), x1 + 52, y, x2 - x1 - 58,
@@ -734,6 +740,19 @@ public final class View extends Surface {
             c.text(text, x1 + 6, y, MUTED);
             y += 10;
         }
+    }
+
+    /** On or off: green behind the empty bucket, grey without */
+    private void bucket(int x, int y) {
+        boolean on = state.inputs.on(Input.CHUMCAP), over = hover(x, y, x + SLOT - 2, y + SLOT - 2);
+        c.fill(x, y, x + SLOT - 2, y + SLOT - 2, over ? MUTED : LINE);
+        c.fill(x + 1, y + 1, x + SLOT - 3, y + SLOT - 3, on ? DONE_HOVER : 0xFF4A4F57);
+        c.item("item:Empty Chumcap Bucket", x + 2, y + 2);
+        tip(x, y, x + SLOT - 2, y + SLOT - 2, List.of("Chumcap Bucket: " + (on ? "on" : "off"), "Click to switch it " + (on ? "off" : "on")));
+        zone(x, y, x + SLOT - 2, y + SLOT - 2, () -> {
+            set(Input.CHUMCAP, String.valueOf(!on));
+            built();
+        }, null);
     }
 
     /** Hook or bait of a loadout as a slot of its own; "as now" keeps what is on the rod and in the hotbar */
@@ -840,10 +859,18 @@ public final class View extends Surface {
         c.text("Stats of loadout " + (build.active + 1), x1 + 6, y, ACCENT);
         if (sheet.bobbinPercent > 0) right("(+Bobbin')", x2 - 6, y, MUTED);
         y += 13;
+        String hook = build.loadout(build.active).hook;
+        boolean treasure = state.inputs.on(Input.TREASURE) || (hook.isEmpty() ? sources.rodHook(state.inputs.text(Input.HOOK)) : hook).equals(Calc.TREASURE_HOOK);
         for (int i = 0; i < Stat.COUNT; i++) {
             int each = i;
             line(i, x1, y, x2, false);
             left(Stat.NAMES.get(i), x1 + 6, y + 2, x2 - x1 - 70, Stat.colour(i));
+            if (i == Stat.SCC && treasure) {
+                right("0", x2 - 6, y + 2, TEXT);
+                tip(x1, y, x2, y + ROW, List.of(Stat.NAMES.get(i) + ": 0", "Treasure Hook: only items and treasure, no sea creatures"));
+                y += ROW;
+                continue;
+            }
             // With Bobbin' Time: percent on the fishing stats, flat on Magic Find and Tracking against sea creatures
             boolean flat = i == Stat.MF || i == Stat.TRACK;
             double without = Stat.percent(i) ? sheet.value[i] / (1 + sheet.bobbinPercent / 100) : sheet.value[i];
@@ -907,14 +934,23 @@ public final class View extends Surface {
             built();
         }, null);
         y += ROW + 2;
-        if (withSettings) y = settings(x1 + 6, y, x2 - 6);
+        if (withSettings) y = ticks(sources, x1, settings(x1 + 6, y, x2 - 6), x2);
         end("sheet", y);
     }
 
     /** Coins an hour of every loadout at the picked spot; a click takes the loadout */
     private int earnings(Sources.Build build, int x1, int y, int x2) {
         FishingProfit.Outcome outcome = state.outcome();
-        if (outcome == null || outcome.rows().isEmpty()) return y;
+        if (outcome == null || outcome.rows().isEmpty()) {
+            for (int i = 0; i < Loadouts.COUNT; i++) {
+                int index = i;
+                line(i, x1, y, x2, build.active == i);
+                left("Loadout " + (i + 1), x1 + 6, y + 2, x2 - x1 - 12, build.active == i ? ACCENT : TEXT);
+                zone(x1, y, x2, y + ROW, () -> state.loadout(index), null);
+                y += ROW;
+            }
+            return y + 6;
+        }
         String island = Loadouts.placeOf(picked(outcome).worn().spot);
         List<String> spots = outcome.rows().stream().map(row -> row.worn().spot).filter(spot -> Loadouts.placeOf(spot).equals(island))
                 .map(Calc.Spot::name).toList();
@@ -927,7 +963,9 @@ public final class View extends Surface {
             double value = best.applyAsDouble(outcome.loadouts().get(i));
             line(i, x1, y, x2, build.active == i);
             left("Loadout " + (i + 1), x1 + 6, y + 2, x2 - x1 - 70, build.active == i ? ACCENT : TEXT);
-            right(coins(value) + "/h", x2 - 6, y + 2, value >= most ? GOOD : GOLD);
+            // No entry for any spot of the island: its rod is the wrong one for all of them
+            if (spots.stream().noneMatch(outcome.loadouts().get(i)::containsKey)) right("wrong rod", x2 - 6, y + 2, WARN);
+            else right(coins(value) + "/h", x2 - 6, y + 2, value >= most ? GOOD : GOLD);
             zone(x1, y, x2, y + ROW, () -> state.loadout(index), null);
             y += ROW;
         }
@@ -942,7 +980,7 @@ public final class View extends Surface {
         int x = viewer(x1, y1);
         x = menu("Shards", Menu.ATTRIBUTES, x, y1, null, "Opens the Attribute Menu (/am)", "Flip through every page once", "Only this menu shows which attributes are switched off");
         x = menu("Bestiary", Menu.BESTIARY, x, y1, null, "Opens your Bestiary", "The pages with sea creatures light up there");
-        x = menu("Bag", Menu.ACCESSORIES, x, y1, null, "Opens your Accessory Bag (/ab): for the bait accessory", "and the accessories of the Builder page", "Flip through every page once");
+        x = menu("Bag", Menu.ACCESSORIES, x, y1, null, "Opens your Accessory Bag (/ab): for the bait accessory", "and the other accessories", "Flip through every page once");
         String text = pages.complete() ? "All shards read " + ago(pages.time())
                 : pages.total() > 0 ? pages.read() + " of " + pages.total() + " pages read, the rest counts as maxed"
                 : p.attributes.isEmpty() ? "Nothing read yet, every shard counts as maxed" : "From your Hunting Box. Shards missing there count as maxed";
@@ -963,8 +1001,7 @@ public final class View extends Surface {
                 left(pair[1], x1 + 110, y + 2, middle - x1 - 190, MUTED);
                 for (int i = 0; i < 10; i++) c.fill(middle - 74 + i * 4, y + 3, middle - 71 + i * 4, y + 9, i < level ? ACCENT : LINE);
                 right(level < 0 ? "?" : String.valueOf(level), middle - 8, y + 2, level < 0 ? WARN : level >= 10 ? GOOD : TEXT);
-                if (level < 0) tip(x1, y, middle - 2, y + ROW, List.of("Not read yet, counts as level 10"));
-                else if (p.switchedOff.contains(Profile.lower(pair[0]))) tip(x1, y, middle - 2, y + ROW, List.of("Switched off in your Attribute Menu: counts as 0"));
+                shardTip(p, pair, level, x1, y, middle - 2);
             }
             y += ROW;
             index++;
@@ -990,6 +1027,27 @@ public final class View extends Surface {
         end("bestiary", y);
     }
 
+    /** What the shard gives now and at level 10; a click buys what is missing to get there */
+    private void shardTip(Profile p, String[] pair, int level, int x1, int y, int x2) {
+        boolean off = p.switchedOff.contains(Profile.lower(pair[0]));
+        Integer real = p.attributes.get(Profile.lower(pair[0]));
+        List<String> lines = new ArrayList<>(List.of(pair[0] + " (" + pair[1] + " Shard)"));
+        Sources sources = new Sources(state.build(), p);
+        if (real != null && real >= 10) {
+            lines.add(sources.shardText(pair[0], 10));
+        } else {
+            lines.add(real == null ? "Not read yet, counts as level 10" : "Now, level " + real + ": " + sources.shardText(pair[0], real));
+            lines.add("Level 10: " + sources.shardText(pair[0], 10));
+        }
+        if (off) lines.add("Switched off in your Attribute Menu: counts as 0");
+        int missing = p.shardsMissing(pair);
+        if (real != null && real < 10) {
+            lines.add(missing > 0 ? "Click: Bazaar, " + missing + " shards to level 10 into the clipboard" : "Your Hunting Box holds enough for level 10");
+        }
+        tip(x1, y, x2, y + ROW, lines);
+        if (missing > 0) zone(x1, y, x2, y + ROW, () -> host.buy(pair[1] + " Shard", missing), null);
+    }
+
     private List<GameData.Creature> sortedCreatures;
 
     private List<GameData.Creature> bestiary() {
@@ -999,146 +1057,8 @@ public final class View extends Surface {
 
     // ------------------------------------------------------------------ builder
 
-    private Sources.Total total;
-    private long totalTime;
-    private static final String FROM_GAME = "As in the game", EMPTY = "Empty";
-
     private void built() {
-        totalTime = 0;
         state.changed();
-    }
-
-    private void builder(int x1, int y1, int x2, int y2) {
-        Sources.Build build = state.build();
-        Profile p = state.profile();
-        build.take(state.inputs);
-        Sources sources = new Sources(build, p);
-        GameData.Creature creature = state.data.creature(build.creature);
-        long now = System.currentTimeMillis();
-        if (total == null || now - totalTime > 500) {
-            total = sources.sum(creature);
-            totalTime = now;
-        }
-        int middle = x1 + Math.max(150, (x2 - x1) * 36 / 100);
-        totals(sources, p, x1, y1, middle - 2, y2);
-
-        int x = middle + 2;
-        x = button("Gear & place", x, y1, section < 0, () -> section = -1);
-        for (int i = 0; i < Source.SECTIONS.size(); i++) {
-            int wanted = i;
-            x = button(Source.SECTIONS.get(i).replace(" sources", ""), x, y1, section == i, () -> {
-                section = wanted;
-                scrollToTop("sources");
-            });
-        }
-        if (section >= 0) button("only " + Stat.SHORT.get(stat), x, y1, onlyStat, List.of("Shows only what gives " + Stat.NAMES.get(stat), "Pick another stat on the left"), () -> onlyStat = !onlyStat, null);
-        panel(middle + 2, y1 + 18, x2, y2);
-        if (section < 0) wear(sources, build, middle + 6, y1 + 18, x2, y2);
-        else sourceList(sources, creature, middle + 2, y1 + 18, x2, y2);
-    }
-
-    private void totals(Sources sources, Profile p, int x1, int y1, int x2, int y2) {
-        boolean same = p.statsArea.isEmpty() || p.statsArea.equals(sources.place().name());
-        panel(x1, y1, x2, y1 + 15 + Stat.COUNT * ROW);
-        c.text("Stat", x1 + 4, y1 + 4, MUTED);
-        right("Sum", x2 - 46, y1 + 4, MUTED);
-        right("/stats", x2 - 6, y1 + 4, MUTED);
-        int y = y1 + 15;
-        for (int i = 0; i < Stat.COUNT; i++) {
-            int each = i;
-            double game = p.stat(Stat.NAMES.get(i)), gap = game - total.menu[i];
-            boolean known = !Double.isNaN(game) && same;
-            line(i, x1, y, x2, stat == i);
-            left(c.width(Stat.NAMES.get(i)) > x2 - x1 - 94 ? Stat.SHORT.get(i) : Stat.NAMES.get(i), x1 + 4, y + 2, x2 - x1 - 94, Stat.colour(i));
-            right(plain(total.value[i]), x2 - 46, y + 2, TEXT);
-            right(known ? plain(game) : "-", x2 - 6, y + 2, !known ? MUTED : Math.abs(gap) < 0.15 ? GOOD : WARN);
-            List<String> lines = new ArrayList<>(List.of(Stat.NAMES.get(i) + ": " + plain(total.value[i]),
-                    Double.isInfinite(total.cap[i]) ? "No limit" : "Limit here: " + plain(total.cap[i]) + ", added up: " + plain(total.raw[i])));
-            if (known && Math.abs(gap) >= 0.15) {
-                lines.add((gap > 0 ? "Your stat menu shows " + plain(gap) + " more:" : "Your stat menu shows " + plain(-gap) + " less:"));
-                lines.add(gap > 0 ? "something you have is not ticked on the right" : "something is ticked that you do not have");
-                List<Profile.Bonus> listed = p.bonuses(Stat.NAMES.get(i));
-                if (!listed.isEmpty()) lines.add("The game lists:");
-                for (Profile.Bonus bonus : listed.subList(0, Math.min(20, listed.size()))) {
-                    lines.add("+" + plain(bonus.value()) + " " + bonus.name() + (bonus.category().isEmpty() ? "" : " (" + bonus.category() + ")"));
-                }
-            } else if (!known) {
-                lines.add(Double.isNaN(game) ? "Read your stats on the Stats page to compare" : "Your stats were read in " + p.statsArea);
-            }
-            tip(x1, y, x2, y + ROW, lines);
-            zone(x1, y, x2, y + ROW, () -> {
-                stat = each;
-                scrollToTop("parts");
-                scrollToTop("sources");
-            }, null);
-            y += ROW;
-        }
-        y += 4;
-        panel(x1, y, x2, y2);
-        left("What " + Stat.NAMES.get(stat) + " is made of", x1 + 4, y + 4, x2 - x1 - 8, ACCENT);
-        int at = begin("parts", x1, y + 15, x2, y2);
-        List<Sources.Part> parts = new ArrayList<>(total.parts.stream().filter(part -> part.stat() == stat).toList());
-        parts.sort(Comparator.comparingDouble(part -> -part.value()));
-        double factor = Stat.percent(stat) ? total.percent / 100 : 0, raised = 0;
-        int index = 0;
-        for (Sources.Part part : parts) {
-            if (part.boosted()) raised += part.value() * factor;
-            at = partLine(index++, part.name(), part.value(), part.menu(), x1, at, x2);
-        }
-        if (raised > 0) at = partLine(index, "Bobbin' Time and pet: +" + plain(total.percent) + "%", raised, true, x1, at, x2);
-        end("parts", at);
-    }
-
-    private int partLine(int index, String name, double value, boolean menu, int x1, int y, int x2) {
-        line(index, x1, y, x2, false);
-        left(name, x1 + 4, y + 2, x2 - x1 - 50, menu ? TEXT : MUTED);
-        right((value < 0 ? "" : "+") + plain(value), x2 - 6, y + 2, Stat.colour(stat));
-        tip(x1, y, x2, y + ROW, menu ? List.of(name) : List.of(name, "Not part of the number in /stats"));
-        return y + ROW;
-    }
-
-    private void wear(Sources sources, Sources.Build build, int x1, int y1, int x2, int y2) {
-        int y = begin("wear", x1 - 4, y1 + 1, x2, y2) + 3, wide = x2 - 8, box = Math.min(150, (x2 - x1) * 55 / 100);
-        List<String> places = new ArrayList<>(Sources.places().stream().map(Sources.Place::name).toList());
-        y = pick("Place", sources.place().name(), places, !build.place.isEmpty(), x1, y, wide, box, v -> build.place = v, () -> build.place = "");
-        List<String> hotspots = new ArrayList<>(List.of("no hotspot"));
-        hotspots.addAll(Stat.NAMES.subList(0, Stat.MF));
-        y = pick("Hotspot", hotspots.get(Math.clamp(build.hotspot + 1, 0, Stat.MF)), hotspots, build.hotspot >= 0, x1, y, wide, box, v -> build.hotspot = hotspots.indexOf(v) - 1, () -> build.hotspot = -1);
-        y = pick("Fishing Festival", build.festival ? "yes" : "no", List.of("no", "yes"), build.festival, x1, y, wide, box, v -> build.festival = v.equals("yes"), () -> build.festival = false);
-        List<String> creatures = new ArrayList<>(List.of("none"));
-        creatures.addAll(state.data.creatures.stream().map(GameData.Creature::label).distinct().sorted().toList());
-        y = pick("On which creature", build.creature.isEmpty() ? "none" : build.creature, creatures, !build.creature.isEmpty(), x1, y, wide, box,
-                v -> build.creature = v.equals("none") ? "" : v, () -> build.creature = "");
-        // These are the same switches as on the setup page
-        y = pick(Input.BOBBIN_LEVEL, build.bobbin < 0 ? "As worn: " + Sources.BOBBIN.get(sources.bobbin()) : Sources.BOBBIN.get(build.bobbin), Input.BOBBIN_LEVEL.options, x1, y, wide, box);
-        y = pick(Input.MATES, state.inputs.mates() == 0 ? "solo" : "+" + state.inputs.mates(), List.of("0", "1", "2", "3", "4", "5"), x1, y, wide, box);
-        y = pick(Input.CHUMCAP, build.buckets == 0 ? "no" : "yes, " + build.buckets + (build.buckets == 1 ? " bucket" : " buckets"), List.of("no", "yes"), x1, y, wide, box);
-        y = pick(Input.BEACON, state.inputs.text(Input.BEACON), Input.BEACON.options, x1, y, wide, box);
-        if (build.beacon >= 0 && build.beacon < Stat.COUNT) y = pick(Input.BEACON_LEVEL, state.inputs.text(Input.BEACON_LEVEL), Input.BEACON_LEVEL.options, x1, y, wide, box);
-        y += 5;
-        for (int i = 0; i < Sources.SLOTS.size(); i++) {
-            String slot = Sources.SLOTS.get(i), chosen = sources.choice(slot), game = sources.gameName(slot);
-            List<String> options = new ArrayList<>(List.of(FROM_GAME, EMPTY));
-            options.addAll(Sources.itemsFor(slot));
-            String shown = chosen.isEmpty() ? game.isEmpty() ? EMPTY : game : chosen.equals("-") ? EMPTY : chosen;
-            y = pick(Sources.SLOT_NAMES.get(i), shown, options, !chosen.isEmpty(), x1, y, wide, box, v -> {
-                if (v.equals(FROM_GAME)) build.gear.remove(slot);
-                else build.gear.put(slot, v.equals(EMPTY) ? "-" : v);
-            }, () -> build.gear.remove(slot));
-            List<String> reforges = new ArrayList<>(List.of("none"));
-            reforges.addAll(Sources.reforgesFor(slot));
-            // The game's own piece already has its reforge in its numbers
-            if (chosen.isEmpty() || chosen.equals("-") || reforges.size() == 1) continue;
-            String reforge = build.reforge.getOrDefault(slot, "");
-            y = pick("  Reforge", reforge.isEmpty() ? "none" : reforge, reforges, !reforge.isEmpty(), x1, y, wide, box,
-                    v -> build.reforge.put(slot, v.equals("none") ? "" : v), () -> build.reforge.remove(slot));
-        }
-        y += 4;
-        for (String text : wrap("Picked pieces count as recombobulated, with all stars and their best gems, a rod with its highest enchants. Right-click takes a choice back.", x2 - x1 - 12)) {
-            c.text(text, x1, y, MUTED);
-            y += 10;
-        }
-        end("wear", y + 2);
     }
 
     private int pick(Input input, String shown, List<String> options, int x1, int y, int x2, int box) {
@@ -1159,41 +1079,26 @@ public final class View extends Surface {
         return y + ROW + 1;
     }
 
-    private void sourceList(Sources sources, GameData.Creature creature, int x1, int y1, int x2, int y2) {
-        int y = begin("sources", x1, y1 + 1, x2, y2), index = 0;
-        List<String> covered = sources.ownButRead();
-        if (!covered.isEmpty()) {
-            if (visible(y)) {
-                left("Use the game's values for " + covered.size() + " of your own ticks", x1 + 6, y + 2, x2 - x1 - 12, ACCENT);
-                tip(x1, y, x2, y + ROW, List.of("The game showed a value for these too, but your own tick counts", "Click: take your ticks back there"));
-                zone(x1, y, x2, y + ROW, () -> {
-                    covered.forEach(state.build().levels::remove);
-                    built();
-                }, null);
-            }
-            y += ROW;
-        }
-        for (Source source : Sources.all()) {
-            if (source.section != section || onlyStat && !gives(source, stat)) continue;
-            if (visible(y)) sourceLine(index, sources, source, creature, x1, y, x2);
+    // ------------------------------------------------------------------ what no menu shows
+
+    /** Cakes, potions, stews and the like: the player ticks them. @return where the column goes on */
+    private int ticks(Sources sources, int x1, int y, int x2) {
+        c.text("Not readable: tick yourself", x1 + 6, y + 5, ACCENT);
+        y += 17;
+        int index = 0;
+        for (Sources.Source source : Sources.all()) {
+            if (!source.attribute.isEmpty() || source.one.equals("beacon") || source.one.equals("bait") || source.name.equals(Sources.CHUMCAP)
+                    || source.name.equals("Glowing Mush Mixin") || sources.read(source) >= 0) continue;
+            if (visible(y)) sourceLine(index, sources, source, x1, y, x2);
             y += ROW;
             index++;
         }
-        if (index == 0) c.text("Nothing here gives " + Stat.NAMES.get(stat), x1 + 6, y + 4, MUTED);
-        end("sources", y);
+        return y + 4;
     }
 
-    private static boolean gives(Source source, int stat) {
-        for (Effect effect : source.effects) {
-            if (effect.stat() == stat) return true;
-        }
-        return false;
-    }
-
-    private void sourceLine(int index, Sources sources, Source source, GameData.Creature creature, int x1, int y, int x2) {
+    private void sourceLine(int index, Sources sources, Source source, int x1, int y, int x2) {
         int level = sources.level(source), read = sources.read(source);
-        boolean own = state.build().levels.containsKey(source.id) || source.name.equals(Sources.CHUMCAP) && state.inputs.origin(Input.CHUMCAP) == Inputs.Origin.OWN
-                || source.one.equals("beacon") && state.build().beacon >= 0;
+        boolean own = state.build().levels.containsKey(source.id);
         line(index, x1, y, x2, false);
         c.fill(x1 + 3, y + 3, x1 + 8, y + 8, own ? ACCENT : read >= 0 ? GOOD : MUTED);
         int right = x2 - 8;
@@ -1205,9 +1110,9 @@ public final class View extends Surface {
         List<String> lines = new ArrayList<>(List.of(source.nameAt(level) + (source.note.isEmpty() ? "" : " (" + source.note + ")")));
         int colour = MUTED;
         for (Effect effect : source.effects) {
-            double value = sources.value(source, effect, Math.max(1, level), creature);
+            double value = sources.value(source, effect, Math.max(1, level), null);
             if (value == 0) continue;
-            boolean counts = level > 0 && sources.holds(effect.only(), creature);
+            boolean counts = level > 0 && sources.holds(effect.only(), null);
             if (gives.isEmpty() || counts && colour == MUTED) colour = counts ? Stat.colour(effect.stat()) : MUTED;
             gives.append(gives.isEmpty() ? "" : ", ").append('+').append(plain(value)).append(' ').append(Stat.SHORT.get(effect.stat()));
             String only = Sources.words(effect.only());
@@ -1223,14 +1128,6 @@ public final class View extends Surface {
             state.build().levels.remove(source.id);
             built();
         };
-        if (source.name.equals(Sources.CHUMCAP)) {
-            zone(x1, y, x2, y + ROW, () -> set(Input.CHUMCAP, String.valueOf(level == 0)), () -> set(Input.CHUMCAP, "false"));
-            return;
-        }
-        if (source.one.equals("beacon")) {
-            zone(x1, y, x2, y + ROW, () -> beacon(source, level >= source.max ? 0 : level + 1), () -> beacon(source, level - 1));
-            return;
-        }
         zone(x1, y, x2, y + ROW, () -> {
             sources.set(source, level >= source.max ? 0 : source.max > 20 && level > 0 ? Math.min(source.max, level + 5) : source.max > 20 ? source.max : level + 1);
             built();
@@ -1238,83 +1135,6 @@ public final class View extends Surface {
             sources.set(source, Math.max(0, level - (source.max > 20 ? 5 : 1)));
             built();
         });
-    }
-
-    /** One step more or less of a Beacon effect; below the first one it is off, below that the game decides again */
-    private void beacon(Source source, int level) {
-        if (level < 0) {
-            state.inputs.clear(Input.BEACON);
-        } else {
-            state.inputs.set(Input.BEACON, level == 0 ? "None" : Stat.NAMES.get(source.effects[0].stat()));
-            if (level > 0) state.inputs.set(Input.BEACON_LEVEL, Inputs.BEACON_LEVELS.get(level - 1));
-        }
-        built();
-    }
-
-    // ------------------------------------------------------------------ guide
-
-    private List<Guide.Row> guide;
-    private FishingProfit.Outcome guideFrom;
-    private String guideSpot = "";
-
-    private void guide(int x1, int y1, int x2, int y2) {
-        FishingProfit.Outcome outcome = state.outcome();
-        if (outcome == null) {
-            c.text("Calculating...", x1 + 4, y1 + 4, MUTED);
-            return;
-        }
-        Calc.Spot spot = picked(outcome).worn().spot;
-        if (guide == null || guideFrom != outcome || !guideSpot.equals(spot.name())) {
-            guide = Guide.rows(outcome.calc(spot.name()), outcome.profile(), spot, outcome.settings().rig);
-            guideFrom = outcome;
-            guideSpot = spot.name();
-        }
-        choice(spot.name(), Calc.SPOTS.stream().map(Calc.Spot::name).toList(), x1, y1 + 1, 190, TEXT, name -> {
-            state.spot(name);
-            scrollToTop("guide");
-        }, null);
-        double sum = 0;
-        int unknown = 0;
-        for (Guide.Row row : guide) {
-            if (row.known()) sum += row.count() * outcome.prices().cost(row.id());
-            else unknown++;
-        }
-        left("Missing shards: " + (sum > 0 ? coins(sum) + " coins" : "none") + (unknown > 0 ? ", " + unknown + " not read yet" : ""), x1 + 198, y1 + 3, x2 - x1 - 198, sum > 0 || unknown > 0 ? GOLD : GOOD);
-
-        panel(x1, y1 + 16, x2, y2);
-        int cost = x2 - 8, width = x2 - x1, bonus = x1 + width * 45 / 100, where = x1 + width * 45 / 100 + 112;
-        boolean wide = width >= 470;
-        int y = begin("guide", x1, y1 + 17, x2, y2), index = 0;
-        for (Guide.Row row : guide) {
-            if (row.head()) {
-                y += 4;
-                c.text(row.source(), x1 + 4, y + 2, ACCENT);
-                left(row.applies(), x1 + 10 + c.width(row.source()), y + 2, width - c.width(row.source()) - 20, MUTED);
-                y += ROW + 1;
-                index = 0;
-                continue;
-            }
-            if (visible(y)) {
-                double coins = row.count() * outcome.prices().cost(row.id());
-                line(index, x1, y, x2, false);
-                int named = c.width(row.source());
-                left(row.source(), x1 + 4, y + 2, bonus - x1 - 8, TEXT);
-                if (x1 + 10 + named < bonus - 30) left(row.effect(), x1 + 10 + named, y + 2, bonus - x1 - named - 16, MUTED);
-                left(row.bonus(), bonus, y + 2, wide ? 108 : 100, GOOD);
-                String state = wide || row.id().isEmpty() ? row.amount() : row.amount().split(",")[0];
-                int room = row.id().isEmpty() ? cost : cost - 46;
-                if (wide) left(row.applies(), where, y + 2, room - c.width(state) - where - 8, MUTED);
-                right(fit(state, room - bonus - 104), room, y + 2, !row.known() ? MUTED : row.amount().endsWith("done") ? GOOD : TEXT);
-                if (!row.id().isEmpty() && row.count() > 0) right(coins > 0 ? coins(coins) : "?", cost, y + 2, row.known() ? GOLD : MUTED);
-                List<String> lines = new ArrayList<>(List.of(row.source() + ": " + row.effect(), row.bonus()));
-                if (!row.applies().isEmpty()) lines.add("Works on: " + row.applies());
-                if (!row.amount().isEmpty()) lines.add(row.amount());
-                tip(x1, y, x2, y + ROW, lines);
-            }
-            y += ROW;
-            index++;
-        }
-        end("guide", y);
     }
 
     // ------------------------------------------------------------------ prices

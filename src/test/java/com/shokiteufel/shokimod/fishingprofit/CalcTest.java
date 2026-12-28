@@ -238,14 +238,13 @@ class CalcTest {
     }
 
     @Test
-    void guideCountsOnlyWhatIsMissing() {
+    void shardsMissingToLevelTen() {
         Profile profile = new Profile();
+        String[] cinderbat = Profile.SHARDS.stream().filter(shard -> shard[1].equals("Cinderbat")).findFirst().orElseThrow();
+        assertEquals(0, profile.shardsMissing(cinderbat));
         profile.attributes.put("magic find", 9);
-        Calc calc = new Calc(DATA, profile, new Calc.Settings(), CalcTest::price, CalcTest::price);
-        List<Guide.Row> rows = Guide.rows(calc, profile, Calc.SPOTS.get(0), new Calc.Rig(Calc.NONE, Calc.NONE, Calc.NONE));
-        Guide.Row shard = rows.stream().filter(row -> row.source().equals("Cinderbat Shard")).findFirst().orElseThrow();
-        assertEquals(5, shard.count());
-        assertEquals("level 9, 5 to go", shard.amount());
-        assertTrue(rows.stream().anyMatch(row -> !row.known()));
+        assertEquals(5, profile.shardsMissing(cinderbat));
+        profile.attributes.put("magic find", 10);
+        assertEquals(0, profile.shardsMissing(cinderbat));
     }
 }

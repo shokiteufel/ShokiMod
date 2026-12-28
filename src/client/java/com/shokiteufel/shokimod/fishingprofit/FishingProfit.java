@@ -58,7 +58,12 @@ public final class FishingProfit {
 
     /** One finished calculation, together with what it was calculated from; "loadouts" holds what each of the five brings at every spot */
     public record Outcome(List<Calc.SpotRow> rows, PriceList prices, Map<String, Calc> calcs, Profile profile, Calc.Settings settings,
-                          List<Map<String, Double>> loadouts) {
+                          List<Map<String, Double>> loadouts, Boolean lavaRod) {
+        /** Can the rod of the loadout fish here at all? */
+        public boolean fishable(Calc.Spot spot) {
+            return lavaRod == null || lavaRod == spot.lava();
+        }
+
         /** The calculation of one spot, with what counts on its island */
         public Calc calc(String spot) {
             return calcs.getOrDefault(spot, calcs.values().iterator().next());
@@ -325,7 +330,10 @@ public final class FishingProfit {
         // Each island has its own shards and perks, so every loadout is put together once per island
         List<Calc.Spot> spots = Calc.spots(inputs.on(Input.TREASURE));
         List<Map<String, Calc.Settings>> setups = new java.util.ArrayList<>();
+        // A lava rod for lava, a water rod for water: a loadout earns nothing with the wrong one
+        List<Boolean> rods = new java.util.ArrayList<>();
         for (int i = 0; i < Loadouts.COUNT; i++) {
+            rods.add(new Sources(Loadouts.view(saved.build, i), now).lavaRod());
             Map<String, Calc.Settings> places = new java.util.LinkedHashMap<>();
             for (Calc.Spot spot : spots) {
                 String place = Loadouts.placeOf(spot);
@@ -355,10 +363,15 @@ public final class FishingProfit {
                         if (i == active) calcs.put(spot.name(), calc);
                     }
                     Calc.sort(own, settings.forDyes);
-                    loadouts.add(Loadouts.atSpots(own));
-                    if (i == active) rows = own;
+                    Boolean rod = rods.get(i);
+                    loadouts.add(Loadouts.atSpots(own.stream().filter(row -> rod == null || rod == row.worn().spot.lava()).toList()));
+                    if (i == active) {
+                        // The spots of the other kind go to the end
+                        if (rod != null) own.sort(java.util.Comparator.comparing(row -> rod != row.worn().spot.lava()));
+                        rows = own;
+                    }
                 }
-                outcome = new Outcome(rows, worth, calcs, now, settings, loadouts);
+                outcome = new Outcome(rows, worth, calcs, now, settings, loadouts, rods.get(active));
             } catch (RuntimeException e) {
                 LOGGER.warn("[ShokiMod] Fishing profit could not be calculated", e);
             }
@@ -406,6 +419,14 @@ public final class FishingProfit {
         saved.prices.values().removeIf(java.util.Objects::isNull);
         // Until then this perk was just on or off
         if (saved.version < 1) saved.build.levels.computeIfPresent("other:Subterranean Fisher", (id, level) -> level > 0 ? 40 : 0);
+        // The general hooks per hour have no field of their own any more: they move to the loadouts without one
+        String hooks = saved.own.remove(Input.HOOKS.name());
+        Double each = hooks == null ? null : Inputs.parse(hooks);
+        if (each != null) {
+            for (int i = 0; i < Loadouts.COUNT; i++) {
+                if (saved.build.loadout(i).hooks <= 0) saved.build.loadout(i).hooks = each;
+            }
+        }
         saved.version = 1;
         // Up to 2.16.1 buckets were counted one by one, and the Beacon was ticked in the builder
         boolean bucket = "true".equals(saved.own.remove("OWN_BUCKET"));

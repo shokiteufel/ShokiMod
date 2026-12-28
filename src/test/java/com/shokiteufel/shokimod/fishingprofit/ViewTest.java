@@ -105,6 +105,8 @@ class ViewTest {
             public void close() {
             }
         });
+        // Most tests are about the profit page, which is no longer the first one
+        view.open(View.Tab.PROFIT);
         state.refresh(1_000_000);
     }
 
@@ -319,6 +321,19 @@ class ViewTest {
         assertEquals(without, sheet(Stat.TPC), 0.01);
     }
 
+    @Test
+    void theRodDecidesBetweenLavaAndWater() {
+        state.profile().owned.put("Lava Stick", new Gear("rod", "Lava Stick", List.of("Lava Rod", "", "RARE FISHING ROD")));
+        state.profile().owned.put("Water Stick", new Gear("rod", "Water Stick", List.of("", "RARE FISHING ROD")));
+        Sources.Build build = new Sources.Build();
+        build.gear.put("rod", Sources.OWN + "Lava Stick");
+        assertEquals(true, new Sources(build, state.profile()).lavaRod());
+        build.gear.put("rod", Sources.OWN + "Water Stick");
+        assertEquals(false, new Sources(build, state.profile()).lavaRod());
+        build.gear.put("rod", "Hellfire Rod");
+        assertEquals(true, new Sources(build, state.profile()).lavaRod());
+    }
+
     private double sheet(int stat) {
         return new Sources(state.build(), state.profile()).sheet().value[stat];
     }
@@ -367,6 +382,8 @@ class ViewTest {
         assertEquals("1/2.5h", View.oneIn(0.4));
         assertEquals("1/12,345h", View.oneIn(1 / 12345.0));
         assertEquals("-", View.oneIn(0));
+        // Without a rod no spot is ruled out: the dyes of lava and water stand side by side
+        saved.build.gear.put("rod", "-");
         for (boolean forDyes : new boolean[] {false, true}) {
             saved.own.put("FOR_DYES", String.valueOf(forDyes));
             state.changed();
@@ -386,7 +403,7 @@ class ViewTest {
     void asksForCharactersOnlyWhileAFieldIsOpen() {
         view.open(View.Tab.STATS);
         assertFalse(view.typing());
-        click(state.inputs.text(Input.HOOKS), 0);
+        click("auto ", 0);
         assertTrue(view.typing());
         assertTrue(view.press(View.Key.ENTER));
         assertFalse(view.typing());
@@ -395,20 +412,19 @@ class ViewTest {
     @Test
     void typingANumberAndTakingItBack() {
         view.open(View.Tab.STATS);
-        String was = state.inputs.text(Input.HOOKS);
-        click(state.inputs.text(Input.HOOKS), 0);
+        click("auto ", 0);
         for (String key : "250".split("")) assertTrue(view.write(key));
         assertTrue(view.press(View.Key.ENTER));
-        assertEquals("250", saved.own.get("HOOKS"));
+        assertEquals(250, saved.build.loadout(saved.build.active).hooks);
         click("250", 1);
-        assertEquals(was, state.inputs.text(Input.HOOKS));
+        assertEquals(0, saved.build.loadout(saved.build.active).hooks);
     }
 
     @Test
     void escapeClosesAFieldBeforeTheWindow() {
         view.open(View.Tab.STATS);
         assertFalse(view.press(View.Key.ESCAPE));
-        click(state.inputs.text(Input.HOOKS), 0);
+        click("auto ", 0);
         assertTrue(view.press(View.Key.ESCAPE));
         assertFalse(view.press(View.Key.ESCAPE));
         assertTrue(saved.own.isEmpty());
@@ -421,7 +437,7 @@ class ViewTest {
         click("II", 0);
         assertEquals("II", state.inputs.text(Input.BEACON_LEVEL));
         // The list is gone, the page reacts again
-        click("Chumcap Buckets", 0);
+        click("item:Empty Chumcap Bucket", 0);
         assertTrue(state.inputs.on(Input.CHUMCAP));
     }
 
@@ -436,12 +452,11 @@ class ViewTest {
     }
 
     @Test
-    void ticksInTheBuilder() {
-        view.open(View.Tab.BUILDER);
-        click("Other", 0);
-        click("Fish Affinity", 0);
-        assertEquals(1, saved.build.levels.get("other:Fish Affinity Heirloom"));
-        click("Fish Affinity", 1);
-        assertEquals(0, saved.build.levels.get("other:Fish Affinity Heirloom"));
+    void ticksForWhatNoMenuShows() {
+        view.open(View.Tab.STATS);
+        // The list stands below the general settings: a tall window shows all of it
+        Word potion = look(680, 1600).words.stream().filter(w -> w.text.startsWith("God Potion")).findFirst().orElseThrow();
+        assertTrue(view.mouse(potion.x + 1, potion.y + 1, false));
+        assertEquals(1, saved.build.levels.get("use:God Potion"));
     }
 }

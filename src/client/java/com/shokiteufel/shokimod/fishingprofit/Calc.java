@@ -50,6 +50,8 @@ public final class Calc {
 
     private static final double CONTRABAND_CHANCE = 0.10;
     private static final List<String> NEVER_SHARED = List.of("Puddle Jumper", "Reindrake");
+    /** On the Crimson Isle only these are worth sharing, however much health the others have */
+    private static final List<String> CRIMSON_SHARED = List.of("Thunder", "Lord Jawbus", "Ragnarok", "Plhlegblast");
     private static final List<String> FORTUNE_TYPES = List.of("Magmatic", "Frozen", "Animal", "Arthropod", "Subterranean", "Undead", "Aquatic",
             "Critter", "Woodland", "Arcane", "Elusive", "Cubic", "Airborne", "Construct", "Mythological");
 
@@ -613,9 +615,11 @@ public final class Calc {
         if (rig.pet.equals(DRONE)) addTreasure(result, spot, catches(rig) * CONTRABAND_CHANCE, 0, 0);
         if (s.mates > 0) {
             Map<Creature, Double> shared = new LinkedHashMap<>();
+            boolean crimson = spot.lava && spot.pools.contains("Crimson Isle");
             chances.forEach((c, p) -> {
                 // The weak die before loot share counts, and the others keep some creatures to themselves
-                if ((c.health > LOOT_SHARE_HEALTH || c.shielded) && !NEVER_SHARED.contains(c.name)) shared.put(c, p);
+                if ((c.health > LOOT_SHARE_HEALTH || c.shielded) && !NEVER_SHARED.contains(c.name)
+                        && (!crimson || CRIMSON_SHARED.contains(c.name))) shared.put(c, p);
             });
             addKills(result, shared, s.mates, true);
         }

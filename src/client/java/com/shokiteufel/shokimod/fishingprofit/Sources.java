@@ -381,6 +381,17 @@ public final class Sources {
         return Calc.HOOKS.contains(rod.hook) ? rod.hook : Calc.NONE;
     }
 
+    private static final java.util.Set<String> LAVA_RODS = java.util.Set.of("Hellfire Rod", "Inferno Rod", "Magma Rod", "Topaz Rod");
+
+    /** Does the rod of this setup fish in lava (true) or in water (false)? Null without a rod: then nothing is ruled out */
+    Boolean lavaRod() {
+        String name = nameIn("rod");
+        if (name.isEmpty()) return null;
+        Gear rod = piece("rod");
+        if (rod != null) return rod.lore.stream().anyMatch(line -> line.trim().equals("Lava Rod"));
+        return LAVA_RODS.contains(name);
+    }
+
     /** What is chosen for a slot: the name of a wiki item, "" = the game's piece, "-" = nothing, "own:..." = a remembered item */
     public String choice(String slot) {
         return build.gear.getOrDefault(slot, "");
@@ -522,6 +533,31 @@ public final class Sources {
         if (source.attribute.isEmpty()) return value;
         if (effect.stat() == Stat.TRACK) return value * echo("Echo of Tracking");
         return source.attribute.equals("Hunter's Karma") ? value * echo("Echo of Hunter") : value;
+    }
+
+    /** Per level, for the shards whose use is not a number of the stat menu */
+    private static final Map<String, Object[]> SHARD_TEXTS = Map.of(
+            "Fisherman", new Object[] {"chance to keep the bait", 1.0}, "Bucket Lover", new Object[] {"chance for an extra Chum per bucket", 5.0},
+            "Great Treasure", new Object[] {"great treasures", 1.0}, "Outstanding Fisher", new Object[] {"outstanding treasures", 1.0},
+            "Buckle Fisher", new Object[] {"great junk", 1.0}, "Boot Fisher", new Object[] {"outstanding junk", 1.0},
+            "Flexible Fisher", new Object[] {"Flexbone", 2.5}, "Echo of Tracking", new Object[] {"stronger tracker shards", 2.0},
+            "Echo of Echoes", new Object[] {"stronger echo shards", 5.0}, "Echo of Hunter", new Object[] {"stronger Hunter's Karma", 2.0});
+
+    /** What an attribute gives at a level, in words */
+    String shardText(String attribute, int level) {
+        Object[] text = SHARD_TEXTS.get(attribute);
+        if (text != null) return "+" + Inputs.plain((double) text[1] * level) + "% " + text[0];
+        StringBuilder gives = new StringBuilder();
+        for (Source source : all()) {
+            if (!source.attribute.equals(attribute)) continue;
+            for (Effect e : source.effects) {
+                double each = level <= 0 ? 0 : value(source, e, level, null);
+                String only = words(e.only());
+                gives.append(gives.isEmpty() ? "" : ", ").append('+').append(Inputs.plain(each)).append(' ').append(Stat.NAMES.get(e.stat()))
+                        .append(only.isEmpty() ? "" : " (" + only + ")");
+            }
+        }
+        return gives.toString();
     }
 
     private int tier(Creature c) {

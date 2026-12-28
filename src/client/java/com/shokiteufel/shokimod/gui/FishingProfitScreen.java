@@ -54,6 +54,11 @@ public class FishingProfitScreen extends Screen {
             public void close() {
                 onClose();
             }
+
+            @Override
+            public void buy(String product, int amount) {
+                FishingProfitReader.buy(FishingProfitScreen.this, product, amount);
+            }
         });
         view.note(note);
     }

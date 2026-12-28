@@ -269,6 +269,22 @@ public final class Profile {
         return shard.length > 3 ? shard[3] : lower(shard[0]).replace("'", "").replace(' ', '_');
     }
 
+    /** Shards in the Hunting Box, and what the Attribute Menu says is still needed for the next level */
+    private final Map<String, Integer> boxed = new HashMap<>(), nextLevel = new HashMap<>();
+    private static final Pattern BOXED = Pattern.compile("^Owned: ([\\d,]+) Shards?\\b.*");
+    private static final Pattern NEXT_LEVEL = Pattern.compile("Syphon ([\\d,]+) (?:more )?(?:shards? )?to\\b");
+
+    /** Shards still to buy for level 10: 0 if the level is not known, or if enough lie in the Hunting Box */
+    public int shardsMissing(String[] shard) {
+        String name = lower(shard[0]);
+        Integer level = attributes.get(name);
+        if (level == null || level >= 10) return 0;
+        int[] steps = SYPHON.get(shard[2]);
+        int needed = 0;
+        for (int i = Math.max(0, level); i < steps.length; i++) needed += i == level && nextLevel.containsKey(name) ? nextLevel.get(name) : steps[i];
+        return Math.max(0, needed - boxed.getOrDefault(name, 0));
+    }
+
     /** The level that a number of shards is enough for */
     public static int syphoned(String rarity, int shards) {
         int level = 0, needed = 0;
@@ -468,6 +484,11 @@ public final class Profile {
             level = Math.max(0, levelIn(slot));
         }
         attributes.put(known, level);
+        for (String line : slot.lore) {
+            Matcher owned = BOXED.matcher(line.trim()), next = NEXT_LEVEL.matcher(line);
+            if (owned.matches()) boxed.put(known, (int) number(owned.group(1)));
+            if (next.find()) nextLevel.put(known, (int) number(next.group(1)));
+        }
         if (attributeMenu) {
             boolean off = false;
             for (String line : slot.lore) off |= SWITCHED_OFF.matcher(line.trim()).matches();

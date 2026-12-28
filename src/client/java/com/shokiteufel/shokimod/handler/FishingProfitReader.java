@@ -21,6 +21,7 @@ import com.shokiteufel.shokimod.util.ItemValue;
 import com.shokiteufel.shokimod.util.SkyBlockItems;
 import com.shokiteufel.shokimod.util.SkyBlockYear;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -72,6 +73,10 @@ public final class FishingProfitReader {
 
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(FishingProfitReader::tick);
+        ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
+            if (shop != null && !overlay && message.getString().replaceAll("§.", "").startsWith("[Bazaar] Buy Order Setup!")) ordered = true;
+            return true;
+        });
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
             if (menu != null && screen instanceof AbstractContainerScreen<?>) ScreenEvents.afterExtract(screen).register(FishingProfitReader::drawHint);
         });
@@ -97,6 +102,46 @@ public final class FishingProfitReader {
         from = again ? since : 0L;
         client.setScreenAndShow(null);
         client.player.connection.sendCommand(wanted.command);
+    }
+
+    /** A buy order the player is about to set: the window to come back to, since when, and whether it stands */
+    private static Screen shop;
+    private static long shopSince, shopGone;
+    private static boolean ordered;
+    /** Typing the amount and the price takes a while, but not this long */
+    private static final long SHOPPING_MILLIS = 3 * 60_000L, LEFT_MILLIS = 3_000L;
+
+    /** Searches the Bazaar for a product; the amount goes into the clipboard, to be pasted into the order */
+    public static void buy(Screen back, String product, int amount) {
+        Minecraft client = Minecraft.getInstance();
+        if (client.player == null || !GameState.Server.isSkyblock()) return;
+        client.keyboardHandler.setClipboard(String.valueOf(amount));
+        shop = back;
+        shopSince = System.currentTimeMillis();
+        shopGone = 0;
+        ordered = false;
+        client.setScreenAndShow(null);
+        client.player.connection.sendCommand("bz " + product);
+    }
+
+    private static void shopping(Minecraft client) {
+        if (shop == null) return;
+        long now = System.currentTimeMillis();
+        if (client.player == null || now - shopSince > SHOPPING_MILLIS) {
+            shop = null;
+        } else if (ordered) {
+            Screen back = shop;
+            shop = null;
+            client.player.closeContainer();
+            client.setScreenAndShow(back);
+        } else if (client.gui.screen() != null) {
+            shopGone = 0;
+        } else if (shopGone == 0) {
+            shopGone = now;
+        } else if (now - shopGone > LEFT_MILLIS) {
+            // Closed without an order
+            shop = null;
+        }
     }
 
     private static int ownTicks;
@@ -140,6 +185,7 @@ public final class FishingProfitReader {
     private static void tick(Minecraft client) {
         readTax(client);
         remember(client);
+        shopping(client);
         PvProfile.tick(client);
         if (menu == null) return;
         if (client.player == null) {
