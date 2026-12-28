@@ -51,9 +51,16 @@ abstract class Surface {
     private record Area(String key, int x1, int y1, int x2, int y2) {
     }
 
+    /** A line of a choice list with a picture and a note on the right */
+    record Pick(String icon, String label, String note, boolean chosen, Runnable take) {
+    }
+
+    private static final int PICK_ROW = 18;
+
     /** A list of choices over everything else */
     private static final class Popup {
         int x, y;
+        List<Pick> picks;
         List<String> options;
         String chosen;
         Consumer<String> pick;
@@ -302,10 +309,50 @@ abstract class Surface {
         }, right);
     }
 
+    /** Opens a list with pictures at this place */
+    protected final void picker(int x, int y, List<Pick> picks) {
+        popup = new Popup();
+        popup.x = x;
+        popup.y = y;
+        popup.picks = picks;
+        scrolled.put("popup", 0);
+    }
+
+    private void drawPicks(Popup open, int width, int height) {
+        int wide = 80;
+        for (Pick pick : open.picks) wide = Math.max(wide, c.width(pick.label()) + c.width(pick.note()) + 40);
+        int full = open.picks.size() * PICK_ROW + 4, tall = Math.min(full, Math.max(80, height - 20));
+        int x = Math.clamp(open.x, 2, Math.max(2, width - wide - 4));
+        int y = open.y + tall > height - 4 ? Math.max(4, height - 4 - tall) : open.y;
+        c.fill(x - 1, y - 1, x + wide + 1, y + tall + 1, ACCENT);
+        c.fill(x, y, x + wide, y + tall, PANEL);
+        int at = begin("popup", x, y + 2, x + wide, y + tall - 2);
+        for (Pick pick : open.picks) {
+            // Lines outside the list are not drawn: their pictures would cost for nothing
+            if (at + PICK_ROW > y && at < y + tall) {
+                if (hover(x, at, x + wide, at + PICK_ROW)) c.fill(x, at, x + wide, at + PICK_ROW, HOVER);
+                else if (pick.chosen()) c.fill(x, at, x + wide, at + PICK_ROW, PICKED);
+                if (!pick.icon().isEmpty()) c.item(pick.icon(), x + 3, at + 1);
+                c.text(pick.label(), x + 23, at + 5, pick.chosen() ? ACCENT : TEXT);
+                c.text(pick.note(), x + wide - 6 - c.width(pick.note()), at + 5, MUTED);
+                zone(x, Math.max(at, y), x + wide, Math.min(at + PICK_ROW, y + tall), () -> {
+                    popup = null;
+                    pick.take().run();
+                }, null);
+            }
+            at += PICK_ROW;
+        }
+        end("popup", at);
+    }
+
     private void drawPopup(int width, int height) {
         Popup open = popup;
         zones.clear();
         areas.clear();
+        if (open.picks != null) {
+            drawPicks(open, width, height);
+            return;
+        }
         int wide = 60;
         for (String option : open.options) wide = Math.max(wide, c.width(option) + 18);
         int full = open.options.size() * ROW + 4, tall = Math.min(full, Math.max(60, height - 40));

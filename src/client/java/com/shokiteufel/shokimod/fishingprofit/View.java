@@ -658,62 +658,128 @@ public final class View extends Surface {
         x = menu("HotM", Menu.MOUNTAIN, x, y1, null, "Opens /hotm for Subterranean Fisher");
         x = menu("HotF", Menu.FOREST, x, y1, null, "Opens /hotf for Hunter's Luck and Forest Fisher");
         x = menu("Bag", Menu.ACCESSORIES, x, y1, null, "Opens your Accessory Bag (/ab)", "Flip through every page once");
-        if (p.stats.isEmpty()) {
-            left("Hold your fishing rod while you do it", x + 4, y1 + 3, x2 - x, MUTED);
-            return;
-        }
         boolean rod = p.statsHeld.contains("Rod") || p.worn("rod") != null && p.worn("rod").name.equals(p.statsHeld);
-        left("Read " + ago(p.statsTime) + (p.statsArea.isEmpty() ? "" : " in " + p.statsArea) + (rod ? "" : ", without your rod in hand: its stats are missing"),
+        if (p.stats.isEmpty()) left("Hold your fishing rod while you do it", x + 4, y1 + 3, x2 - x, MUTED);
+        else left("Read " + ago(p.statsTime) + (p.statsArea.isEmpty() ? "" : " in " + p.statsArea) + (rod ? "" : ", without your rod in hand: its stats are missing"),
                 x + 4, y1 + 3, x2 - x - 4, rod ? MUTED : WARN);
-        int middle = x1 + (x2 - x1) * 55 / 100, top = y1 + 18;
-
-        panel(x1, top, middle - 2, y2);
-        int y = begin("gear", x1, top + 1, middle - 2, y2) + 2;
-        if (p.gear.isEmpty()) c.text("No gear was shown", x1 + 4, y + 2, MUTED);
-        int index = 0;
-        for (String kind : Gear.KINDS) {
-            Gear piece = p.worn(kind);
-            if (piece == null) continue;
-            line(index++, x1, y, middle - 2, false);
-            c.text(Sources.capital(kind.toUpperCase(Locale.ROOT)), x1 + 4, y + 2, MUTED);
-            left(piece.name, x1 + 66, y + 2, middle - x1 - 72, RARITY.getOrDefault(piece.rarity, TEXT));
-            List<String> lore = new ArrayList<>();
-            lore.add(piece.name);
-            lore.addAll(piece.lore);
-            tip(x1, y, middle - 2, y + ROW, lore);
-            y += ROW;
-            y = part(piece.hook, piece.hookText, x1, y, middle);
-            y = part(piece.line, piece.lineText, x1, y, middle);
-            y = part(piece.sinker, piece.sinkerText, x1, y, middle);
-            y = part(piece.held, "", x1, y, middle);
-        }
-        end("gear", y);
-
-        panel(middle + 2, top, x2, y2);
-        y = begin("groups", middle + 2, top + 1, x2, y2);
-        List<Profile.StatGroup> groups = new ArrayList<>(p.groups.values());
-        groups.sort(Comparator.comparingInt(g -> g.title().equals("Fishing") ? 0 : g.title().equals("Hunting") ? 1 : 2));
-        for (Profile.StatGroup group : groups) {
-            c.text(group.title(), middle + 6, y + 5, ACCENT);
-            y += 16;
-            for (int i = 0; i < group.names().size(); i++) {
-                if (visible(y)) {
-                    int known = Stat.NAMES.indexOf(group.names().get(i));
-                    line(i, middle + 2, y, x2, false);
-                    left(group.names().get(i), middle + 6, y + 2, x2 - middle - 70, known >= 0 ? Stat.colour(known) : MUTED);
-                    right(group.values().get(i), x2 - 6, y + 2, TEXT);
-                }
-                y += ROW;
-            }
-        }
-        end("groups", y + 2);
+        Sources.Build build = state.build();
+        build.take(state.inputs);
+        Sources sources = new Sources(build, p);
+        int top = y1 + 18, middle = x1 + INVENTORY_WIDTH;
+        inventory(sources, build, x1, top, middle - 2, y2);
+        sheet(sources, build, middle + 2, top, x2, y2);
     }
 
-    private int part(String name, String does, int x1, int y, int middle) {
-        if (name.isEmpty()) return y;
-        left(name + (does.isEmpty() ? "" : ": " + does), x1 + 74, y + 2, middle - x1 - 80, MUTED);
-        tip(x1, y, middle - 2, y + ROW, wrap(name + (does.isEmpty() ? "" : ": " + does), 230));
-        return y + ROW;
+    private static final int SLOT = 22, INVENTORY_WIDTH = 4 * SLOT + 26;
+    /** The columns of the inventory: equipment, armor, rod with its parts, pet with what it holds */
+    private static final List<List<String>> COLUMNS = List.of(List.of("necklace", "cloak", "belt", "gloves"),
+            List.of("helmet", "chestplate", "leggings", "boots"), List.of("rod", "line", "sinker"), List.of("pet", "petitem"));
+
+    private void inventory(Sources sources, Sources.Build build, int x1, int y1, int x2, int y2) {
+        panel(x1, y1, x2, y2);
+        c.text("Your gear", x1 + 6, y1 + 4, ACCENT);
+        for (int column = 0; column < COLUMNS.size(); column++) {
+            for (int row = 0; row < COLUMNS.get(column).size(); row++) {
+                slot(sources, build, COLUMNS.get(column).get(row), x1 + 10 + column * SLOT + (column >= 2 ? 6 : 0), y1 + 17 + row * SLOT);
+            }
+        }
+        int y = y1 + 17 + 4 * SLOT + 4;
+        for (String text : wrap("Click a slot to pick a piece. Right-click: back to what you wear in the game. A blue frame marks your own picks.", x2 - x1 - 12)) {
+            if (y + 10 > y2) break;
+            c.text(text, x1 + 6, y, MUTED);
+            y += 10;
+        }
+    }
+
+    private void slot(Sources sources, Sources.Build build, String slot, int x, int y) {
+        String name = sources.nameIn(slot), chosen = sources.choice(slot);
+        boolean over = hover(x, y, x + SLOT - 2, y + SLOT - 2);
+        c.fill(x, y, x + SLOT - 2, y + SLOT - 2, over ? MUTED : chosen.isEmpty() ? LINE : ACCENT);
+        c.fill(x + 1, y + 1, x + SLOT - 3, y + SLOT - 3, FIELD);
+        c.item(name.isEmpty() ? "minecraft:light_gray_stained_glass_pane" : icon(slot, name), x + 2, y + 2);
+        String title = Sources.SLOT_NAMES.get(Sources.SLOTS.indexOf(slot));
+        List<String> lines = new ArrayList<>(List.of(title + ": " + (name.isEmpty() ? "empty" : name)));
+        Gear piece = chosen.isEmpty() ? state.profile().worn(slot) : null;
+        if (piece != null) lines.addAll(piece.lore);
+        else if (!Sources.brief(slot, name).isEmpty()) lines.add(Sources.brief(slot, name));
+        tip(x, y, x + SLOT - 2, y + SLOT - 2, lines);
+        zone(x, y, x + SLOT - 2, y + SLOT - 2, () -> picker(x, y + SLOT - 1, picks(sources, build, slot)), () -> {
+            build.gear.remove(slot);
+            build.reforge.remove(slot);
+            built();
+        });
+    }
+
+    /** What can go into a slot; for a picked piece its reforges follow */
+    private List<Surface.Pick> picks(Sources sources, Sources.Build build, String slot) {
+        List<Surface.Pick> picks = new ArrayList<>();
+        String chosen = sources.choice(slot), game = sources.gameName(slot);
+        picks.add(new Surface.Pick(game.isEmpty() ? "" : icon(slot, game), game.isEmpty() ? "As in the game: empty" : "As worn: " + game, "", chosen.isEmpty(), () -> {
+            build.gear.remove(slot);
+            built();
+        }));
+        picks.add(new Surface.Pick("minecraft:barrier", "Nothing", "", chosen.equals("-"), () -> {
+            build.gear.put(slot, "-");
+            built();
+        }));
+        for (String item : Sources.itemsFor(slot)) {
+            picks.add(new Surface.Pick(icon(slot, item), item, Sources.brief(slot, item), chosen.equals(item), () -> {
+                build.gear.put(slot, item);
+                built();
+            }));
+        }
+        if (chosen.isEmpty() || chosen.equals("-")) return picks;
+        String reforged = build.reforge.getOrDefault(slot, "");
+        for (String reforge : Sources.reforgesFor(slot)) {
+            picks.add(new Surface.Pick("minecraft:anvil", "Reforge: " + reforge, "", reforge.equals(reforged), () -> {
+                build.reforge.put(slot, reforge.equals(reforged) ? "" : reforge);
+                built();
+            }));
+        }
+        return picks;
+    }
+
+    /** "item:Safari Belt" or "pet:Hermit Crab (Mythic)": the game's side turns the name into its picture */
+    private static String icon(String slot, String name) {
+        if (slot.equals("line")) return "minecraft:string";
+        return (slot.equals("pet") ? "pet:" : "item:") + name;
+    }
+
+    /** The stats that come out: base, Fishing level, gear and the shards that count everywhere */
+    private void sheet(Sources sources, Sources.Build build, int x1, int y1, int x2, int y2) {
+        Sources.Total sheet = sources.sheet();
+        panel(x1, y1, x2, y2);
+        c.text("Your stats with this gear", x1 + 6, y1 + 4, ACCENT);
+        int y = y1 + 17;
+        for (int i = 0; i < Stat.COUNT; i++) {
+            int each = i;
+            line(i, x1, y, x2, false);
+            left(Stat.NAMES.get(i), x1 + 6, y + 2, x2 - x1 - 70, Stat.colour(i));
+            right(plain(sheet.value[i]), x2 - 6, y + 2, TEXT);
+            List<String> lines = new ArrayList<>(List.of(Stat.NAMES.get(i) + ": " + plain(sheet.value[i])));
+            sheet.parts.stream().filter(part -> part.stat() == each).sorted(Comparator.comparingDouble(part -> -part.value()))
+                    .forEach(part -> lines.add("+" + plain(part.value()) + " " + part.name()));
+            tip(x1, y, x2, y + ROW, lines);
+            y += ROW;
+        }
+        y += 6;
+        List<String> levels = new ArrayList<>(List.of("auto"));
+        for (int level = 50; level >= 1; level--) levels.add(String.valueOf(level));
+        left("Fishing level", x1 + 6, y + 2, x2 - x1 - 80, MUTED);
+        choice(build.fishingLevel > 0 ? String.valueOf(build.fishingLevel) : "auto: " + sources.fishingLevel(), levels, x2 - 72, y, 66,
+                build.fishingLevel > 0 ? ACCENT : TEXT, value -> {
+                    build.fishingLevel = value.equals("auto") ? 0 : Integer.parseInt(value);
+                    built();
+                }, () -> {
+                    build.fishingLevel = 0;
+                    built();
+                });
+        y += ROW + 6;
+        for (String text : wrap("Base, Fishing level, gear and the shards that work everywhere. No place, weather or buffs: those are on the Builder page. Point at a stat to see its parts.", x2 - x1 - 12)) {
+            if (y + 10 > y2) break;
+            c.text(text, x1 + 6, y, MUTED);
+            y += 10;
+        }
     }
 
     // ------------------------------------------------------------------ shards and Bestiary

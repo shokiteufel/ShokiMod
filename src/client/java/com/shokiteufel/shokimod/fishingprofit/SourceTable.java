@@ -337,6 +337,8 @@ final class SourceTable {
             piece("cloak", "Tropical Cloak", 2, 0, 0, e(Stat.FS, 2), e(Stat.SCC, 0.5), e(Stat.TPC, 1)),
             piece("cloak", "Angler Cloak", 0, 0, 0, e(Stat.FS, 1), e(Stat.SCC, 0.5)),
             piece("belt", "Safari Belt", 4, 0, 0, e(Stat.HF, 30)),
+            // No fishing stat: it raises explosion damage by 25%
+            piece("belt", "Implosion Belt", 3, 0, 0),
             piece("belt", "Gillsplash Belt", 4, 10, 0, e(Stat.FS, 14)),
             piece("belt", "Finwave Belt", 3, 10, 0, e(Stat.FS, 10)),
             piece("belt", "Ichthyic Belt", 2, 10, 0, e(Stat.FS, 6)),

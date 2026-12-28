@@ -6,6 +6,7 @@ import com.shokiteufel.shokimod.fishingprofit.View;
 import com.shokiteufel.shokimod.handler.FishingProfitReader;
 import com.shokiteufel.shokimod.handler.MouseButtons;
 import com.shokiteufel.shokimod.util.ItemIcons;
+import com.shokiteufel.shokimod.util.ItemNames;
 import com.shokiteufel.shokimod.util.ModSound;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -137,6 +138,34 @@ public class FishingProfitScreen extends Screen {
         return false;
     }
 
+    /** The picture for a piece the view only knows by name; null as long as the item list or the head is not there yet */
+    private static ItemStack named(String icon) {
+        if (icon.startsWith("pet:")) {
+            String full = icon.substring(4);
+            int bracket = full.indexOf(" (");
+            String pet = (bracket < 0 ? full : full.substring(0, bracket)).toUpperCase(java.util.Locale.ROOT).replace(' ', '_');
+            String rarity = bracket < 0 ? "" : full.substring(bracket + 2).toUpperCase(java.util.Locale.ROOT);
+            int tier = rarity.startsWith("MYTHIC") ? 5 : rarity.startsWith("LEGENDARY") ? 4 : rarity.startsWith("EPIC") ? 3 : 4;
+            String id = pet + ";" + tier;
+            ItemStack head = ItemIcons.stackFor(id);
+            return ItemIcons.isSettled(id) ? head : null;
+        }
+        // A piece from the game carries reforge and stars around its name
+        String name = icon.substring(5).replaceAll("[^\\p{L}\\p{N}' -]", "").trim();
+        while (!name.isEmpty()) {
+            for (String candidate : List.of(name, name + " Helmet")) {
+                List<String> ids = ItemNames.idsFor(candidate);
+                if (!ids.isEmpty()) {
+                    ItemStack stack = ItemIcons.stackFor(ids.get(0));
+                    return ItemIcons.isSettled(ids.get(0)) ? stack : null;
+                }
+            }
+            int space = name.indexOf(' ');
+            name = space < 0 ? "" : name.substring(space + 1);
+        }
+        return null;
+    }
+
     /** Draws at the place of the window; the view itself starts at 0, 0 */
     private record GameCanvas(GuiGraphicsExtractor graphics, Font font, Map<String, ItemStack> icons, int x, int y) implements View.Painter {
         @Override
@@ -157,6 +186,11 @@ public class FishingProfitScreen extends Screen {
         @Override
         public void item(String icon, int atX, int atY, int size) {
             ItemStack stack = icons.get(icon);
+            if (stack == null && (icon.startsWith("item:") || icon.startsWith("pet:"))) {
+                stack = named(icon);
+                if (stack != null) icons.put(icon, stack);
+                else stack = new ItemStack(net.minecraft.world.item.Items.PAPER);
+            }
             if (stack == null) {
                 boolean own = icon.startsWith("minecraft:");
                 stack = own ? new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(icon))) : ItemIcons.stackFor(icon);

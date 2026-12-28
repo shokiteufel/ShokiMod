@@ -172,6 +172,27 @@ class ViewTest {
     }
 
     @Test
+    void aSlotOfTheInventoryOpensAListAndTheStatsFollow() {
+        view.open(View.Tab.STATS);
+        double plain = sheet(Stat.SCC);
+        Word belt = look(680, 440).words.stream().filter(w -> w.text.startsWith("minecraft:light_gray") || w.text.startsWith("item:")).findFirst().orElseThrow();
+        assertTrue(view.mouse(belt.x + 1, belt.y + 1, false));
+        click("Magma Lord Necklace", 0);
+        assertEquals("Magma Lord Necklace", state.build().gear.get("necklace"));
+        assertTrue(sheet(Stat.SCC) > plain);
+        assertTrue(look(680, 440).words.stream().anyMatch(w -> w.text.equals("item:Magma Lord Necklace")));
+        int level = new Sources(state.build(), state.profile()).fishingLevel();
+        state.build().fishingLevel = level - 10;
+        double lower = sheet(Stat.FS);
+        state.build().fishingLevel = level;
+        assertEquals(10, sheet(Stat.FS) - lower, 1e-9);
+    }
+
+    private double sheet(int stat) {
+        return new Sources(state.build(), state.profile()).sheet().value[stat];
+    }
+
+    @Test
     void whatIsMissingForTheBestGear() {
         for (boolean forDyes : new boolean[] {false, true}) {
             saved.own.put("FOR_DYES", String.valueOf(forDyes));

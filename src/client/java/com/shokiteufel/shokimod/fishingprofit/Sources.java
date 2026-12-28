@@ -76,6 +76,8 @@ public final class Sources {
         /** Slot to name of a wiki item, "-" = empty; missing = the piece from the game */
         public Map<String, String> gear = new HashMap<>();
         public Map<String, String> reforge = new HashMap<>();
+        /** 0 = as the game lists it, otherwise 50 */
+        public int fishingLevel;
         /** Empty: where the stats were read */
         public String place = "";
         /** "", "mild" or "extreme" */
@@ -481,6 +483,48 @@ public final class Sources {
             if (piece != null) level = Math.max(level, piece.enchant("Bobbin' Time"));
         }
         return Math.clamp(level - 2, 0, 3);
+    }
+
+    /** The Fishing level counted on the stat sheet: the player's choice, else what the game's bonus list says, else the highest */
+    public int fishingLevel() {
+        if (build.fishingLevel > 0) return Math.min(50, build.fishingLevel);
+        for (Profile.Bonus bonus : profile.bonuses("Fishing Speed")) {
+            if (bonus.name().startsWith("Fishing") && (bonus.name().contains("Skill") || bonus.name().contains("Level"))) return (int) Math.min(50, bonus.value());
+        }
+        return 50;
+    }
+
+    /**
+     * The stat sheet of the inventory view: base, Fishing level (+1 Fishing Speed each), the gear and the shards that count everywhere.
+     * Nothing that depends on a place, a creature, the weather or a buff.
+     */
+    public Total sheet() {
+        Total total = new Total();
+        Predicate<String> holds = only -> holds(only, null);
+        total.add("Base", Stat.SCC, place().tags().contains("home") ? 5 : 20, true, false);
+        total.add("Fishing level " + fishingLevel(), Stat.FS, fishingLevel(), true, false);
+        addGear(total, holds);
+        for (Source source : all()) {
+            int level = level(source);
+            if (source.section != Source.SHARD || level == 0 || !java.util.Arrays.stream(source.effects).allMatch(e -> e.only().isEmpty())) continue;
+            for (Effect e : source.effects) {
+                total.add(source.nameAt(level) + " (" + source.note + ")", e.stat(), value(source, e, level, null), true, false);
+            }
+        }
+        for (Part part : total.parts) total.value[part.stat()] += part.value();
+        return total;
+    }
+
+    /** What a wiki piece brings as it is, short: "FS 14, SCC 1"; a * marks what only counts under a condition */
+    public static String brief(String slot, String name) {
+        Item item = find(slot, name);
+        if (item == null) return "";
+        StringBuilder text = new StringBuilder();
+        for (Effect e : item.effects()) {
+            String value = e.values()[0] == Math.rint(e.values()[0]) ? String.valueOf((long) e.values()[0]) : String.valueOf(e.values()[0]);
+            text.append(text.isEmpty() ? "" : ", ").append(Stat.SHORT.get(e.stat())).append(' ').append(value).append(e.only().isEmpty() ? "" : "*");
+        }
+        return text.toString();
     }
 
     public Total sum(Creature creature) {
