@@ -192,7 +192,6 @@ final class SourceTable {
             // Consumables: fishing stats
             one("mush", use("Glowing Mush Mixin", "mixin for the God Potion", e(Stat.FS, 30))),
             one("mush", use("Mushed Glowy Tonic", "not together with the mixin", e(Stat.FS, 30))),
-            use("Magic 8 Ball", "only on \"As I see it, yes.\"", e(Stat.FS, 25)),
             use(Sources.CHUMCAP, "one per player, 4 at most", e(Stat.FS, 4, 8, 12, 16)),
             use("Umberella", "placed", e(Stat.TPC, 5)),
             use("Sea Emperor Century Cake", "cake", e(Stat.SCC, 1)),

@@ -892,7 +892,7 @@ public final class View extends Surface {
             built();
         }, null);
         y += ROW + 2;
-        left("Count Builder ticks (buffs, perks)", x1 + 6, y + 2, x2 - x1 - 40, MUTED);
+        left("Temporary buffs (mayor perks)", x1 + 6, y + 2, x2 - x1 - 40, MUTED);
         boolean ticked = build.countTicks, over = hover(x2 - 32, y, x2 - 6, y + ROW - 1);
         c.fill(x2 - 32, y, x2 - 6, y + ROW - 1, ticked ? ACCENT_DARK : over ? HOVER : FIELD);
         c.text(ticked ? "yes" : "no", x2 - 19 - c.width(ticked ? "yes" : "no") / 2, y + 2, ticked ? 0xFFFFFFFF : MUTED);

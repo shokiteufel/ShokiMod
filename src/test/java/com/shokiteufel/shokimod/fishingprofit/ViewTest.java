@@ -260,6 +260,18 @@ class ViewTest {
         }
     }
 
+    @Test
+    void onlyMayorPerksWaitForTheSwitch() {
+        state.build().levels.put("use:God Potion", 1);
+        state.build().levels.put("other:Mayor Diana", 1);
+        state.build().levels.put("other:Community Shop", 5);
+        List<String> off = new Sources(state.build(), state.profile()).sheet().parts.stream().map(Sources.Part::name).toList();
+        assertTrue(off.stream().anyMatch(name -> name.startsWith("Community Shop")), off.toString());
+        assertFalse(off.stream().anyMatch(name -> name.startsWith("Mayor Diana")), off.toString());
+        state.build().countTicks = true;
+        assertTrue(new Sources(state.build(), state.profile()).sheet().parts.stream().anyMatch(part -> part.name().startsWith("Mayor Diana")));
+    }
+
     private double sheet(int stat) {
         return new Sources(state.build(), state.profile()).sheet().value[stat];
     }

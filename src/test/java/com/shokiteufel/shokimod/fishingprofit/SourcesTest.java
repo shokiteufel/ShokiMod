@@ -44,6 +44,7 @@ class SourcesTest {
     void fishingSpeedStopsAtTheLimitOfThePlace() {
         Sources.Build build = new Sources.Build();
         build.place = "Hub";
+        build.gear.put("rod", "Rod of the Sea");
         Sources sources = new Sources(build, new Profile());
         sources.set(source("Glowing Mush Mixin"), 1);
         for (Sources.Source source : Sources.all()) {
