@@ -909,7 +909,6 @@ public final class View extends Surface {
 
     /** "item:Safari Belt" or "pet:Hermit Crab (Mythic)": the game's side turns the name into its picture */
     private static String icon(String slot, String name) {
-        if (slot.equals("line")) return "minecraft:string";
         return (slot.equals("pet") ? "pet:" : "item:") + name;
     }
 

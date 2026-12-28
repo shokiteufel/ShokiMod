@@ -235,8 +235,14 @@ public final class ItemIcons {
      */
     private static Identifier packModel(String itemId) {
         refreshIndex();
-        return modelIndex.get(itemId.toLowerCase(Locale.ROOT));
+        String name = itemId.toLowerCase(Locale.ROOT);
+        Identifier model = modelIndex.get(name);
+        // Some items only have a picture per rarity (safari_belt_epic): then the best one there is
+        for (int i = 0; model == null && i < RARITY_MODELS.size(); i++) model = modelIndex.get(name + RARITY_MODELS.get(i));
+        return model;
     }
+
+    private static final java.util.List<String> RARITY_MODELS = java.util.List.of("_mythic", "_legendary", "_epic", "_rare", "_uncommon", "_common");
 
     private static synchronized void refreshIndex() {
         long now = System.currentTimeMillis();
