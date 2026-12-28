@@ -164,7 +164,8 @@ public final class View extends Surface {
         String sell = state.inputs.text(Input.SELL);
         x = option("minecraft:filled_map", PriceList.MODES.get(0), "Calculate with sell orders on the Bazaar", Input.SELL, PriceList.MODES.get(0), sell.equals(PriceList.MODES.get(0)), x, y1);
         x = option("minecraft:hopper", PriceList.MODES.get(1), "Calculate with selling instantly on the Bazaar", Input.SELL, PriceList.MODES.get(1), sell.equals(PriceList.MODES.get(1)), x, y1);
-        option("minecraft:emerald", PriceList.MODES.get(2), "Calculate with what a shopkeeper pays", Input.SELL, PriceList.MODES.get(2), sell.equals(PriceList.MODES.get(2)), x, y1);
+        x = option("minecraft:emerald", PriceList.MODES.get(2), "Calculate with what a shopkeeper pays", Input.SELL, PriceList.MODES.get(2), sell.equals(PriceList.MODES.get(2)), x, y1);
+        gear(divider(x, y1), y1, x2);
 
         FishingProfit.Outcome outcome = state.outcome();
         int top = y1 + ICON + 4;
@@ -177,6 +178,19 @@ public final class View extends Surface {
         int middle = top + Math.min(16 + outcome.rows().size() * ROW, Math.max(74, (y2 - top) * 52 / 100));
         spots(outcome, x1, top, x2, middle);
         details(outcome, x1, middle + 4, x2, y2);
+    }
+
+    /** Which loadout the page is calculated with */
+    private void gear(int x, int y, int x2) {
+        Sources.Build build = state.build();
+        List<String> names = new ArrayList<>();
+        for (int i = 0; i < Loadouts.COUNT; i++) {
+            String rod = new Sources(Loadouts.view(build, i), state.profile()).nameIn("rod");
+            names.add("Loadout " + (i + 1) + (rod.isEmpty() ? "" : ": " + rod));
+        }
+        int top = y + (ICON - ROW) / 2 + 1, width = Math.min(170, x2 - x - 30);
+        c.text("Gear:", x, top + 2, MUTED);
+        choice(names.get(build.active), names, x + 28, top, width, TEXT, name -> state.loadout(names.indexOf(name)), null);
     }
 
     private int toggle(String icon, String name, Input input, int x, int y) {

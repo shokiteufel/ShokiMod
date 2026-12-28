@@ -334,6 +334,14 @@ class ViewTest {
         assertEquals(true, new Sources(build, state.profile()).lavaRod());
     }
 
+    @Test
+    void theProfitPagePicksItsLoadout() {
+        view.open(View.Tab.PROFIT);
+        click("Loadout 1", 0);
+        click("Loadout 2", 0);
+        assertEquals(1, saved.build.active);
+    }
+
     private double sheet(int stat) {
         return new Sources(state.build(), state.profile()).sheet().value[stat];
     }
