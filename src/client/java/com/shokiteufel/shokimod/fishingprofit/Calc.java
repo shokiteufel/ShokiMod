@@ -714,6 +714,10 @@ public final class Calc {
         List<Treasure> table = data.treasure.get(treasurePool(spot));
         if (table == null) return;
         double great = great(spot, moreGreat), outstanding = outstanding(spot, moreOutstanding);
+        // Hunting Fortune multiplies the shards of a treasure catch (the user's logs: Silentdepth comes as x2 or x3, not alone). On Galatea
+        // they come one at a time, only the Shinyfish Shard does not
+        double fortune = 1 + s.huntingFortune / 100;
+        double placeFortune = treasurePool(spot).equals("Moonglade Marsh") ? 1 : fortune;
         double[] qualityShare = {1 - great - outstanding, great, outstanding};
         for (int q = 0; q < QUALITIES.length; q++) {
             String quality = QUALITIES[q];
@@ -727,7 +731,7 @@ public final class Calc {
             result.add(data.extras.get("Treasure Dye"), "Treasure Dye", catches * QUALITY_DYE[q], false);
             catches *= 1 - QUALITY_DYE[q];
             result.add(data.extras.get("Wet Book"), "Wet Book", catches * EXTRA_SHARE, false);
-            if (!spot.junk()) result.add(data.extras.get("Shinyfish Shard"), "Shinyfish Shard", catches * EXTRA_SHARE, false);
+            if (!spot.junk()) result.add(data.extras.get("Shinyfish Shard"), "Shinyfish Shard", catches * EXTRA_SHARE * fortune, false);
             catches *= 1 - EXTRA_SHARE * (spot.junk() ? 1 : 2);
             if (q == 1 && spot.dwarven()) {
                 // Abandoned Quarry: every tenth great catch is a Speckled Teacup
@@ -744,7 +748,8 @@ public final class Calc {
             for (Treasure t : pool) sum += treasureWeight(t);
             for (Treasure t : pool) {
                 // Cheapstake: 10 percent more coins
-                result.add(t.id, t.item, catches * treasureWeight(t) / sum * t.count * (t.id.equals("COINS") ? 1.1 : 1), false);
+                double each = t.id.equals("COINS") ? 1.1 : t.id.startsWith("SHARD_") ? placeFortune : 1;
+                result.add(t.id, t.item, catches * treasureWeight(t) / sum * t.count * each, false);
             }
         }
     }
