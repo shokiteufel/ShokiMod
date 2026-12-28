@@ -908,18 +908,30 @@ public final class Calc {
     /** Every spot under the events switched on, best first */
     public List<SpotRow> compare() {
         List<SpotRow> list = new ArrayList<>();
-        List<Spot> spots = new ArrayList<>(SPOTS);
-        if (s.treasure) spots.addAll(List.of(JUNK, TOMB));
-        for (Spot spot : spots) {
-            Result worn = run(spot, s.treasure ? new Rig(TREASURE_HOOK, s.rig.bait, s.rig.pet) : s.rig), best = best(spot);
-            Map<String, Result> beacons = new LinkedHashMap<>();
-            if (!s.treasure && !s.beacon.isEmpty()) {
-                for (String effect : BEACONS) beacons.put(effect, run(spot, worn.rig.withBeacon(effect.equals(s.beacon) ? "" : effect)));
-            }
-            list.add(new SpotRow(worn, best, missing(spot, worn, best), beacons));
-        }
-        list.sort(Comparator.comparingDouble((SpotRow row) -> s.forDyes ? row.best.dyes() : row.best.total()).reversed());
+        for (Spot spot : spots(s.treasure)) list.add(row(spot));
+        sort(list, s.forDyes);
         return list;
+    }
+
+    /** Where one can fish; the two extra places only matter when fishing for treasure */
+    static List<Spot> spots(boolean treasure) {
+        List<Spot> spots = new ArrayList<>(SPOTS);
+        if (treasure) spots.addAll(List.of(JUNK, TOMB));
+        return spots;
+    }
+
+    static void sort(List<SpotRow> rows, boolean forDyes) {
+        rows.sort(Comparator.comparingDouble((SpotRow row) -> forDyes ? row.best.dyes() : row.best.total()).reversed());
+    }
+
+    /** One spot: what the gear worn brings there, the best gear and the Beacon effects */
+    SpotRow row(Spot spot) {
+        Result worn = run(spot, s.treasure ? new Rig(TREASURE_HOOK, s.rig.bait, s.rig.pet) : s.rig), best = best(spot);
+        Map<String, Result> beacons = new LinkedHashMap<>();
+        if (!s.treasure && !s.beacon.isEmpty()) {
+            for (String effect : BEACONS) beacons.put(effect, run(spot, worn.rig.withBeacon(effect.equals(s.beacon) ? "" : effect)));
+        }
+        return new SpotRow(worn, best, missing(spot, worn, best), beacons);
     }
 
     private List<Step> missing(Spot spot, Result worn, Result best) {

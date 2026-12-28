@@ -93,6 +93,8 @@ public final class Sources {
         /** The other loadouts; the active one lives in gear and reforge above */
         public List<Loadout> loadouts = new ArrayList<>();
         public int active;
+        /** The Glowing Mush Mixin in the God Potion, on its own */
+        public boolean mixin;
         /** Also count the accessories and buffs ticked on the Builder page */
         public boolean countTicks;
 
@@ -570,10 +572,13 @@ public final class Sources {
             boolean shard = source.section == Source.SHARD;
             // Shards that only count somewhere stay out. Accessories of the bag always count, other ticks only with the switch;
             // Beacon and bait are picked elsewhere
-            boolean accessory = !shard && source.note.startsWith("accessory");
-            if (shard ? !shards || !java.util.Arrays.stream(source.effects).allMatch(e -> e.only().isEmpty())
-                    : !accessory && !build.countTicks || source.one.equals("beacon") || source.one.equals("bait") || source.name.equals(CHUMCAP)) continue;
-            int level = level(source);
+            boolean accessory = !shard && source.note.startsWith("accessory"), tree = !shard && source.note.startsWith("Heart of the"), mush = source.name.equals("Glowing Mush Mixin");
+            // Shards, accessories and the HotM and HotF perks count wherever their condition holds; other ticks only with the switch
+            if (shard ? !shards || java.util.Arrays.stream(source.effects).noneMatch(e -> holds.test(e.only()))
+                    : mush ? !build.mixin
+                    : build.mixin && source.one.equals("mush") ? true
+                    : !accessory && !tree && !build.countTicks || source.one.equals("beacon") || source.one.equals("bait") || source.name.equals(CHUMCAP)) continue;
+            int level = mush ? source.max : level(source);
             if (level == 0) continue;
             String name = source.nameAt(level) + (accessory ? " (Accessory)" : source.attribute.isEmpty() ? "" : " (" + source.note + ")");
             for (Effect e : source.effects) {

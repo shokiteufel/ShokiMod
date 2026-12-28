@@ -572,7 +572,7 @@ public final class View extends Surface {
     /** The Beacon effect behind a result, in words; empty where it changes nothing */
     private static String beaconOf(FishingProfit.Outcome outcome, Calc.Result result) {
         if (result.treasure()) return "";
-        String effect = outcome.calc().beacon(result.rig);
+        String effect = outcome.calc(result.spot.name()).beacon(result.rig);
         return effect.isEmpty() ? "Beacon: none, pick it on the Stats page" : "Beacon: " + effect;
     }
 
@@ -654,7 +654,10 @@ public final class View extends Surface {
         Sources.Build build = state.build();
         build.take(state.inputs);
         Sources sources = new Sources(build, p);
-        Sources worn = new Sources(Loadouts.full(build, build.active, state.inputs), p);
+        Sources.Build here = Loadouts.full(build, build.active, state.inputs);
+        FishingProfit.Outcome shown = state.outcome();
+        if (shown != null && !shown.rows().isEmpty()) here.place = Loadouts.placeOf(picked(shown).worn().spot);
+        Sources worn = new Sources(here, p);
         int lx = x1;
         for (int i = 0; i < Loadouts.COUNT; i++) {
             int index = i;
@@ -712,6 +715,14 @@ public final class View extends Surface {
                 });
         tip(x1, y, x2, y + ROW, List.of("Catches per hour with this loadout", "A faster rod or bait catches more: measure it and type it in", "Right-click: the general value"));
         y += ROW + 4;
+        // The map: its shards and perks show in the stats, and the loadouts are compared there
+        FishingProfit.Outcome outcome = state.outcome();
+        if (outcome != null && !outcome.rows().isEmpty()) {
+            c.text("Map", x1 + 6, y + 2, MUTED);
+            choice(picked(outcome).worn().spot.name(), outcome.rows().stream().map(row -> row.worn().spot.name()).sorted().toList(),
+                    x1 + 30, y, x2 - x1 - 36, TEXT, state::spot, null);
+            y += ROW + 4;
+        }
         for (String text : wrap("Click a slot to pick. Right-click: back to what you wear.", x2 - x1 - 12)) {
             if (y + 10 > y2) break;
             c.text(text, x1 + 6, y, MUTED);
@@ -871,6 +882,15 @@ public final class View extends Surface {
                     build.fishingLevel = 0;
                     built();
                 });
+        y += ROW + 2;
+        left("Glowing Mush Mixin (+30 FS)", x1 + 6, y + 2, x2 - x1 - 40, MUTED);
+        boolean mush = build.mixin, above = hover(x2 - 32, y, x2 - 6, y + ROW - 1);
+        c.fill(x2 - 32, y, x2 - 6, y + ROW - 1, mush ? ACCENT_DARK : above ? HOVER : FIELD);
+        c.text(mush ? "yes" : "no", x2 - 19 - c.width(mush ? "yes" : "no") / 2, y + 2, mush ? 0xFFFFFFFF : MUTED);
+        zone(x1, y, x2, y + ROW - 1, () -> {
+            build.mixin = !mush;
+            built();
+        }, null);
         y += ROW + 2;
         left("Count Builder ticks (buffs, perks)", x1 + 6, y + 2, x2 - x1 - 40, MUTED);
         boolean ticked = build.countTicks, over = hover(x2 - 32, y, x2 - 6, y + ROW - 1);
@@ -1236,7 +1256,7 @@ public final class View extends Surface {
         }
         Calc.Spot spot = picked(outcome).worn().spot;
         if (guide == null || guideFrom != outcome || !guideSpot.equals(spot.name())) {
-            guide = Guide.rows(outcome.calc(), outcome.profile(), spot, outcome.settings().rig);
+            guide = Guide.rows(outcome.calc(spot.name()), outcome.profile(), spot, outcome.settings().rig);
             guideFrom = outcome;
             guideSpot = spot.name();
         }

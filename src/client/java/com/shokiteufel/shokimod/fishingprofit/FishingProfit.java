@@ -55,8 +55,12 @@ public final class FishingProfit {
     }
 
     /** One finished calculation, together with what it was calculated from; "loadouts" holds what each of the five brings at every spot */
-    public record Outcome(List<Calc.SpotRow> rows, PriceList prices, Calc calc, Profile profile, Calc.Settings settings,
+    public record Outcome(List<Calc.SpotRow> rows, PriceList prices, Map<String, Calc> calcs, Profile profile, Calc.Settings settings,
                           List<Map<String, Double>> loadouts) {
+        /** The calculation of one spot, with what counts on its island */
+        public Calc calc(String spot) {
+            return calcs.getOrDefault(spot, calcs.values().iterator().next());
+        }
     }
 
     private static final int MOST_OWNED = 150;
@@ -290,9 +294,18 @@ public final class FishingProfit {
         Profile now = profile;
         PriceList worth = prices;
         int active = saved.build.active;
-        List<Calc.Settings> setups = new java.util.ArrayList<>();
-        for (int i = 0; i < Loadouts.COUNT; i++) setups.add(Loadouts.apply(inputs.settings(), inputs, now, saved.build, i));
-        Calc.Settings settings = setups.get(active);
+        // Each island has its own shards and perks, so every loadout is put together once per island
+        List<Calc.Spot> spots = Calc.spots(inputs.on(Input.TREASURE));
+        List<Map<String, Calc.Settings>> setups = new java.util.ArrayList<>();
+        for (int i = 0; i < Loadouts.COUNT; i++) {
+            Map<String, Calc.Settings> places = new java.util.LinkedHashMap<>();
+            for (Calc.Spot spot : spots) {
+                String place = Loadouts.placeOf(spot);
+                if (!places.containsKey(place)) places.put(place, Loadouts.apply(inputs.settings(), inputs, now, saved.build, i, place));
+            }
+            setups.add(places);
+        }
+        Calc.Settings settings = setups.get(active).values().iterator().next();
         // A copy: the player goes on ticking while this is calculated
         Sources.Build ticks = new Sources.Build();
         ticks.levels = new HashMap<>(saved.build.levels);
@@ -300,13 +313,24 @@ public final class FishingProfit {
             // Typed on meanwhile: only the newest question is worth an answer
             if (turn != asked) return;
             try {
-                Calc calc = new Calc(data, now, settings, worth::value, worth::cost, ticks);
-                List<Calc.SpotRow> rows = calc.compare();
+                List<Calc.SpotRow> rows = null;
+                Map<String, Calc> calcs = new HashMap<>();
                 List<Map<String, Double>> loadouts = new java.util.ArrayList<>();
                 for (int i = 0; i < setups.size(); i++) {
-                    loadouts.add(Loadouts.atSpots(i == active ? rows : new Calc(data, now, setups.get(i), worth::value, worth::cost, ticks).compare()));
+                    Map<String, Calc> byPlace = new HashMap<>();
+                    List<Calc.SpotRow> own = new java.util.ArrayList<>();
+                    for (Calc.Spot spot : spots) {
+                        String place = Loadouts.placeOf(spot);
+                        Calc.Settings there = setups.get(i).get(place);
+                        Calc calc = byPlace.computeIfAbsent(place, key -> new Calc(data, now, there, worth::value, worth::cost, ticks));
+                        own.add(calc.row(spot));
+                        if (i == active) calcs.put(spot.name(), calc);
+                    }
+                    Calc.sort(own, settings.forDyes);
+                    loadouts.add(Loadouts.atSpots(own));
+                    if (i == active) rows = own;
                 }
-                outcome = new Outcome(rows, worth, calc, now, settings, loadouts);
+                outcome = new Outcome(rows, worth, calcs, now, settings, loadouts);
             } catch (RuntimeException e) {
                 LOGGER.warn("[ShokiMod] Fishing profit could not be calculated", e);
             }

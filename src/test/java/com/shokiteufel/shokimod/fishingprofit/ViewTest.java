@@ -249,6 +249,17 @@ class ViewTest {
         assertTrue(total.parts.stream().anyMatch(part -> part.name().equals("Fish Affinity Talisman (Accessory)") && part.value() == 5));
     }
 
+    @Test
+    void theMixinAndTheMapHaveTheirOwnSay() {
+        double plain = sheet(Stat.FS);
+        state.build().mixin = true;
+        assertEquals(30 * (1 + new Sources(state.build(), state.profile()).sheet().bobbinPercent / 100), sheet(Stat.FS) - plain, 0.01);
+        for (Calc.Spot spot : Calc.spots(true)) {
+            String place = Loadouts.placeOf(spot);
+            assertTrue(Sources.places().stream().anyMatch(each -> each.name().equals(place)), spot.name() + " -> " + place);
+        }
+    }
+
     private double sheet(int stat) {
         return new Sources(state.build(), state.profile()).sheet().value[stat];
     }

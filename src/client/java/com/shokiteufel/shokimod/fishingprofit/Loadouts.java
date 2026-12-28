@@ -93,6 +93,18 @@ public final class Loadouts {
         return Calc.PETS.contains(name) ? name : Calc.NONE;
     }
 
+    /** Which island a spot is on: its shards and perks count there */
+    static String placeOf(Calc.Spot spot) {
+        String name = spot.name();
+        if (name.startsWith("Plhlegblast")) return "Crimson Isle";
+        if (name.startsWith("Tomb")) return "Moonglade Marsh";
+        for (Sources.Place place : Sources.places()) {
+            if (name.startsWith(place.name())) return place.name();
+        }
+        // The Oasis belongs to the Farming Islands, plain water to any island without a bonus of its own
+        return name.equals("Oasis") ? "The Farming Islands" : "Hub";
+    }
+
     /** A copy of the build that shows loadout "index"; the active one is the build's own gear */
     static Sources.Build view(Sources.Build build, int index) {
         Sources.Loadout loadout = build.loadout(index);
@@ -102,6 +114,7 @@ public final class Loadouts {
         copy.levels = new HashMap<>(build.levels);
         copy.fishingLevel = build.fishingLevel;
         copy.countTicks = build.countTicks;
+        copy.mixin = build.mixin;
         return copy;
     }
 
@@ -115,11 +128,16 @@ public final class Loadouts {
     }
 
     /** Puts the stats, pet, hook, bait and hooks per hour of a loadout in place of what was read */
-    static Calc.Settings apply(Calc.Settings s, Inputs inputs, Profile profile, Sources.Build build, int index) {
+    static Calc.Settings apply(Calc.Settings s, Inputs inputs, Profile profile, Sources.Build build, int index, String place) {
         Sources.Loadout loadout = build.loadout(index);
         Sources.Build view = full(build, index, inputs);
+        view.place = place;
         Sources sources = new Sources(view, profile);
         Sources.Total sheet = sources.sheet();
+        // The calculation knows what the Bayou adds to Treasure Chance itself
+        Sources.Build elsewhere = full(build, index, inputs);
+        elsewhere.place = "Hub";
+        Sources.Total treasure = new Sources(elsewhere, profile).sheet();
 
         String pet = sources.choice("pet").isEmpty() ? s.rig.pet() : calcPet(sources.choice("pet"));
         String hook = loadout.hook.isEmpty() ? s.rig.hook() : loadout.hook;
@@ -141,10 +159,10 @@ public final class Loadouts {
         // The calculation adds the pet's part of the Treasure Chance itself
         double petTreasure = 0;
         String petName = sources.nameIn("pet");
-        for (Sources.Part part : sheet.parts) {
+        for (Sources.Part part : treasure.parts) {
             if (part.stat() == Stat.TRC && !petName.isEmpty() && part.name().equals(petName)) petTreasure += part.value();
         }
-        s.treasureChance = Math.max(0, sheet.value[Stat.TRC] - petTreasure);
+        s.treasureChance = Math.max(0, treasure.value[Stat.TRC] - petTreasure);
         s.treasurePercent = s.bobbin;
 
         String helmet = sources.nameIn("helmet");
