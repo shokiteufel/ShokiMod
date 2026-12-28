@@ -342,6 +342,15 @@ class ViewTest {
         assertEquals(1, saved.build.active);
     }
 
+    @Test
+    void bestOnSpotListsTheSetOfEverySpot() {
+        view.open(View.Tab.PROFIT);
+        click("Best on Spot", 0);
+        List<Word> words = look(680, 440).words;
+        assertTrue(words.stream().anyMatch(w -> w.text.equals("Set for it")));
+        assertFalse(words.stream().anyMatch(w -> w.text.startsWith("needs a ")));
+    }
+
     private double sheet(int stat) {
         return new Sources(state.build(), state.profile()).sheet().value[stat];
     }

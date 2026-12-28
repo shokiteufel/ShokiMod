@@ -67,6 +67,8 @@ public final class View extends Surface {
     private String note = "";
 
     private boolean showBest;
+    /** The list of spots shows the best set of each instead of the own gear */
+    private boolean bestOnSpot;
     private String search = "";
 
     public View(FishingProfit state, Host host) {
@@ -188,9 +190,11 @@ public final class View extends Surface {
             String rod = new Sources(Loadouts.view(build, i), state.profile()).nameIn("rod");
             names.add("Loadout " + (i + 1) + (rod.isEmpty() ? "" : ": " + rod));
         }
-        int top = y + (ICON - ROW) / 2 + 1, width = Math.min(170, x2 - x - 30);
+        int top = y + (ICON - ROW) / 2 + 1, width = Math.min(170, x2 - x - 30 - c.width("Best on Spot") - 14);
         c.text("Gear:", x, top + 2, MUTED);
         choice(names.get(build.active), names, x + 28, top, width, TEXT, name -> state.loadout(names.indexOf(name)), null);
+        check("Best on Spot", x + 28 + width + 4, y + (ICON - 14) / 2, bestOnSpot, false,
+                List.of("Every spot with its best hook, bait, pet and Beacon", "Lava and water alike, whatever rod the loadout holds"), () -> bestOnSpot = !bestOnSpot, null);
     }
 
     private int toggle(String icon, String name, Input input, int x, int y) {
@@ -300,6 +304,10 @@ public final class View extends Surface {
     }
 
     private void spots(FishingProfit.Outcome outcome, int x1, int y1, int x2, int y2) {
+        if (bestOnSpot) {
+            bestSpots(outcome, x1, y1, x2, y2);
+            return;
+        }
         boolean forDyes = outcome.settings().forDyes;
         Dyes all = dyes(outcome);
         int name = x2 - x1 >= 420 ? 150 : 118, number = 56;
@@ -378,6 +386,46 @@ public final class View extends Surface {
     }
 
     /** Only what has to change, the most important thing first */
+    /** Each spot with what its best set earns and what that set is */
+    private void bestSpots(FishingProfit.Outcome outcome, int x1, int y1, int x2, int y2) {
+        boolean forDyes = outcome.settings().forDyes;
+        int name = x2 - x1 >= 420 ? 150 : 118, value = x1 + name + 62, set = value + 12;
+        panel(x1, y1, x2, y2);
+        c.text("Spot", x1 + 4, y1 + 4, MUTED);
+        right("Best/h", value, y1 + 4, MUTED);
+        c.text("Set for it", set, y1 + 4, MUTED);
+        int y = begin("spots", x1, y1 + 15, x2, y2), index = 0;
+        String picked = picked(outcome).worn().spot.name();
+        List<Calc.SpotRow> rows = new ArrayList<>(outcome.rows());
+        rows.sort(Comparator.comparingDouble(row -> -(forDyes ? row.best().dyes() : row.best().total())));
+        for (Calc.SpotRow row : rows) {
+            Calc.Spot spot = row.best().spot;
+            if (visible(y)) {
+                Calc.Rig rig = row.best().rig;
+                String beacon = row.best().treasure() ? "" : outcome.calc(spot.name()).beacon(rig);
+                List<String> parts = new ArrayList<>(List.of(rig.hook(), rig.bait(), rig.pet()));
+                parts.removeIf(part -> part.equals(Calc.NONE));
+                if (!beacon.isEmpty()) parts.add("Beacon " + beacon);
+                line(index, x1, y, x2, spot.name().equals(picked));
+                left(spot.name(), x1 + 4, y + 2, name, TEXT);
+                right(coins(row.best().total()), value, y + 2, GOOD);
+                left(String.join(", ", parts), set, y + 2, x2 - set - 4, TEXT);
+                List<String> lines = new ArrayList<>(List.of(spot.name(), coins(row.best().total()) + "/h"));
+                lines.addAll(parts);
+                lines.add("Click for what it is made of");
+                tip(x1, y, x2, y + ROW, lines);
+            }
+            zone(x1, y, x2, y + ROW, () -> {
+                state.spot(spot.name());
+                scrollToTop("items");
+                scrollToTop("creatures");
+            }, null);
+            y += ROW;
+            index++;
+        }
+        end("spots", y);
+    }
+
     private static String missing(Calc.SpotRow row) {
         if (row.missing().isEmpty()) return "nothing, you have the best";
         List<String> parts = new ArrayList<>();
@@ -440,12 +488,12 @@ public final class View extends Surface {
 
     private void details(FishingProfit.Outcome outcome, int x1, int y1, int x2, int y2) {
         Calc.SpotRow row = picked(outcome);
-        Calc.Result result = showBest ? row.best() : row.worn();
+        Calc.Result result = showBest || bestOnSpot ? row.best() : row.worn();
         Details list = sorted(result, outcome.prices());
         int right = x2 - c.width("Best gear") - 14;
-        button("Best gear", right, y1, showBest, () -> showBest = true);
+        button("Best gear", right, y1, showBest || bestOnSpot, () -> showBest = true);
         right -= c.width("Your gear") + 14;
-        button("Your gear", right, y1, !showBest, () -> showBest = false);
+        if (!bestOnSpot) button("Your gear", right, y1, !showBest, () -> showBest = false);
         left(result.spot.name() + ": " + coins(result.total()) + "/h" + (result.baitCost > 0 ? " after " + coins(result.baitCost) + " for bait" : "")
                 + (result.sharedCoins > 0 ? ", " + coins(result.sharedCoins) + " from others" : "") + (result.treasure() ? "" : "   " + beaconOf(outcome, result)), x1 + 2, y1 + 3, right - x1 - 8, TEXT);
 
