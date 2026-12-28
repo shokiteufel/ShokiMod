@@ -25,8 +25,22 @@ public final class HotbarCooldownHud {
     private HotbarCooldownHud() {
     }
 
+    /** Misc > Ragnarock cast timer: twice the size of the game's text, under the crosshair */
+    private static void cast(GuiGraphicsExtractor graphics) {
+        if (!com.shokiteufel.shokimod.data.FeatureGate.ragnarockCast()) return;
+        com.shokiteufel.shokimod.handler.RagnarockCast.Shown shown = com.shokiteufel.shokimod.handler.RagnarockCast.shown(System.currentTimeMillis());
+        Minecraft client = Minecraft.getInstance();
+        if (shown == null || client.gui.screen() != null) return;
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(graphics.guiWidth() / 2f, graphics.guiHeight() / 2f + 14);
+        graphics.pose().scale(2f, 2f);
+        graphics.text(client.font, shown.text(), -client.font.width(shown.text()) / 2, 0, shown.cancelled() ? 0xFFFF5555 : YELLOW, true);
+        graphics.pose().popMatrix();
+    }
+
     /** One call per frame: without a running counter the list is empty and it stays at one look at it */
     public static void render(GuiGraphicsExtractor graphics) {
+        cast(graphics);
         List<HotbarCooldown.Shown> list = HotbarCooldown.shown();
         if (list.isEmpty()) return;
         Minecraft client = Minecraft.getInstance();

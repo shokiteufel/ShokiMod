@@ -29,7 +29,7 @@ import java.util.regex.Pattern;
  * description ("Ability: Cells Alignment  RIGHT CLICK" ... "Cooldown: 10s"). The two together are enough for every item, new ones included, and for two
  * abilities of one item (Gyrokinetic Wand: left and right), without anyone maintaining a list.
  *
- * An ability without a mana cost (Shadow Fury) never appears in the action bar. Its counter starts with the click the description names
+ * An ability without a mana cost (Shadow Fury) never appears in the action bar, and not every one with mana does. So every counter also starts with the click the description names
  * ("RIGHT CLICK", "SNEAK LEFT CLICK") while the item is held and no counter of it is running. The game does not say whether the ability
  * really fired (no target nearby), so this start is a guess; "This ability is on cooldown for 3s." in chat sets a missing counter right.
  *
@@ -139,7 +139,10 @@ public final class HotbarCooldown {
         start(client.player.getInventory(), name, System.currentTimeMillis());
     }
 
-    /** An ability without a mana cost: the held item's counter starts with its click, as long as none of it is running */
+    /**
+     * The held item's counter starts with the click, as long as none of it is running. Also for abilities with mana: the action bar does not report every one (the
+     * Ragnarock counts its cast there instead), and where it does, its line sets the counter again
+     */
     private static void clicks(Minecraft client) {
         if (client.gui.screen() != null || !GameState.Server.isSkyblock()) return;
         boolean right = client.options.keyUse.isDown();
@@ -147,7 +150,7 @@ public final class HotbarCooldown {
         if (!right && !left) return;
         ItemStack held = client.player.getInventory().getItem(client.player.getInventory().getSelectedSlot());
         if (held.isEmpty()) return;
-        List<Use> cast = clickedFree(SkyBlockItems.loreOf(held), right, left, client.player.isShiftKeyDown());
+        List<Use> cast = clicked(SkyBlockItems.loreOf(held), right, left, client.player.isShiftKeyDown());
         if (cast.isEmpty()) return;
         String key = itemKey(held);
         long now = System.currentTimeMillis();
@@ -292,15 +295,15 @@ public final class HotbarCooldown {
     }
 
     /**
-     * The abilities without a mana cost that these buttons cast. A sneak ability needs sneaking; while sneaking, the plain ability of the same
+     * The abilities that these buttons cast. A sneak ability needs sneaking; while sneaking, the plain ability of the same
      * button stays out if the item has a sneak one for it.
      */
-    static List<Use> clickedFree(List<String> lore, boolean right, boolean left, boolean sneaking) {
+    static List<Use> clicked(List<String> lore, boolean right, boolean left, boolean sneaking) {
         if (lore.isEmpty() || (!right && !left)) return List.of();
         List<Use> all = usesOf(lore);
         List<Use> out = new ArrayList<>(1);
         for (Use use : all) {
-            if (use.mana() || !((right && use.right()) || (left && use.left()))) continue;
+            if (!((right && use.right()) || (left && use.left()))) continue;
             if (use.sneak() && !sneaking) continue;
             if (!use.sneak() && sneaking && hasSneakTwin(all, use)) continue;
             out.add(use);

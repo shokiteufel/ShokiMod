@@ -157,6 +157,7 @@ public class NetworkHandler {
             NucleusRunTime.onChatMessage(unformattedMsg);
             // Misc > Hotbar cooldowns: "This ability is on cooldown for 3s." sets a missing counter right
             HotbarCooldown.onChatMessage(unformattedMsg);
+            com.shokiteufel.shokimod.handler.RagnarockCast.onChatMessage(unformattedMsg);
             // Garden > Pest Timer: "GROSS! A Pest has appeared in Plot - 4!" starts the cooldown - only with the switch, only reads along
             com.shokiteufel.shokimod.handler.PestTimer.onChatMessage(unformattedMsg);
             // Chat (part 3): Sound Responses, Current Chat Display and the lists for Tab Complete read the line - each with its own switch, before hiding
@@ -230,6 +231,10 @@ public class NetworkHandler {
         // that the same line is no longer there
         if (FeatureGate.hotbarCooldown()) {
             HotbarCooldown.onActionBar(msg.indexOf("Mana (") >= 0 ? COLOUR_CODE.matcher(msg).replaceAll("") : "");
+        }
+        // Misc > Ragnarock cast timer: the countdown stands only in the action bar
+        if (FeatureGate.ragnarockCast() && (msg.indexOf("CAST") >= 0 || msg.indexOf("CANCELLED") >= 0)) {
+            com.shokiteufel.shokimod.handler.RagnarockCast.onActionBar(COLOUR_CODE.matcher(msg).replaceAll(""));
         }
         if (FeatureGate.itemChanges() && GameState.Server.isSkyblock()) {
             // The line without essence is reported too: by it the counter

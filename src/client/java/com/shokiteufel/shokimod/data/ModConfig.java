@@ -8188,6 +8188,12 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Hotbar cooldowns", desc = "Counts down an ability's cooldown on its hotbar slot after you use it, e.g. Gyrokinetic Wand. Abilities without mana (Shadow Fury) start with their click. Under 2 s with one decimal.")
         @ConfigEditorBoolean
         public boolean hotbarCooldown = false;
+
+        /** Requested by the user: the Ragnarock's "CASTING IN" from the action bar, large enough to see, see {@code RagnarockCast} */
+        @Expose
+        @ConfigOption(name = "Ragnarock cast timer", desc = "Shows the Ragnarock's cast and buff as a large countdown under the crosshair, and says when damage cancels it.")
+        @ConfigEditorBoolean
+        public boolean ragnarockCast = false;
     }
 
     /** How the NPC Daily Limit Tracker writes the numbers */

@@ -123,15 +123,15 @@ class HotbarCooldownTest {
     @Test
     void anAbilityWithoutManaStartsWithItsClick() {
         assertEquals(List.of(new HotbarCooldown.Use("Shadow Fury", 15_000L, false, true, false, false)),
-                HotbarCooldown.clickedFree(SHADOW_FURY, true, false, false));
-        assertTrue(HotbarCooldown.clickedFree(SHADOW_FURY, false, true, false).isEmpty(), "the other button");
-        assertTrue(HotbarCooldown.clickedFree(SHADOW_FURY, false, false, false).isEmpty());
-        assertEquals(1, HotbarCooldown.clickedFree(SHADOW_FURY, true, false, true).size(), "sneaking does not hinder a plain click");
+                HotbarCooldown.clicked(SHADOW_FURY, true, false, false));
+        assertTrue(HotbarCooldown.clicked(SHADOW_FURY, false, true, false).isEmpty(), "the other button");
+        assertTrue(HotbarCooldown.clicked(SHADOW_FURY, false, false, false).isEmpty());
+        assertEquals(1, HotbarCooldown.clicked(SHADOW_FURY, true, false, true).size(), "sneaking does not hinder a plain click");
     }
 
     @Test
     void anAbilityWithManaWaitsForTheActionBar() {
-        assertTrue(HotbarCooldown.clickedFree(GYROKINETIC, true, true, false).isEmpty());
+        assertEquals(2, HotbarCooldown.clicked(GYROKINETIC, true, true, false).size(), "with mana as well");
     }
 
     @Test
@@ -139,15 +139,15 @@ class HotbarCooldownTest {
         List<String> lore = List.of(
                 "Ability: Plain  RIGHT CLICK", "Cooldown: 5s",
                 "Ability: Hidden  SNEAK RIGHT CLICK", "Cooldown: 20s");
-        assertEquals("Plain", HotbarCooldown.clickedFree(lore, true, false, false).get(0).name());
-        assertEquals(1, HotbarCooldown.clickedFree(lore, true, false, false).size());
-        assertEquals("Hidden", HotbarCooldown.clickedFree(lore, true, false, true).get(0).name());
-        assertEquals(1, HotbarCooldown.clickedFree(lore, true, false, true).size());
+        assertEquals("Plain", HotbarCooldown.clicked(lore, true, false, false).get(0).name());
+        assertEquals(1, HotbarCooldown.clicked(lore, true, false, false).size());
+        assertEquals("Hidden", HotbarCooldown.clicked(lore, true, false, true).get(0).name());
+        assertEquals(1, HotbarCooldown.clicked(lore, true, false, true).size());
     }
 
     @Test
     void anAbilityWithoutAClickNeverStartsByClick() {
-        assertTrue(HotbarCooldown.clickedFree(List.of("Ability: Passive Thing", "Cooldown: 3s"), true, true, true).isEmpty());
+        assertTrue(HotbarCooldown.clicked(List.of("Ability: Passive Thing", "Cooldown: 3s"), true, true, true).isEmpty());
     }
 
     @Test

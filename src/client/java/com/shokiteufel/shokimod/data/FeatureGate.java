@@ -910,6 +910,11 @@ public final class FeatureGate {
     }
 
     /** Misc > Hotbar cooldowns: the cooldown of an ability as a number on its slot of the hotbar - a feature of its own, not behind the 26.3 switch */
+    public static boolean ragnarockCast() {
+        return ModConfig.INSTANCE.misc.ragnarockCast;
+    }
+
+    /** Misc > Hotbar cooldowns: the cooldown of an ability as a number on its slot of the hotbar */
     public static boolean hotbarCooldown() {
         return ModConfig.INSTANCE.misc.hotbarCooldown;
     }
