@@ -1,5 +1,7 @@
 package com.shokiteufel.shokimod.handler;
 
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.core.component.DataComponents;
 import com.shokiteufel.shokimod.data.GameState;
 import com.shokiteufel.shokimod.data.ModConfig;
 import com.shokiteufel.shokimod.fishingprofit.FishingProfit;
@@ -23,6 +25,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -95,7 +98,33 @@ public final class FishingProfitReader {
         client.player.connection.sendCommand(wanted.command);
     }
 
+    private static int ownTicks;
+
+    /** Rods and gear in the inventory and in the player's storages are remembered for the loadouts */
+    private static void remember(Minecraft client) {
+        if (++ownTicks % 20 != 0 || client.player == null || !FishingProfit.inUse() || !GameState.Server.isSkyblock()) return;
+        var own = client.player.getInventory();
+        for (int i = 0; i < own.getContainerSize(); i++) remember(own.getItem(i));
+        if (!(client.gui.screen() instanceof AbstractContainerScreen<?> open)) return;
+        String title = open.getTitle().getString();
+        // Only windows that hold the player's own things: a shop or the Auction House shows other people's
+        if (!(title.contains("Ender Chest") || title.contains("Backpack") || title.contains("Wardrobe") || title.contains("Equipment"))) return;
+        for (Slot slot : open.getMenu().slots) {
+            if (slot.container != own) remember(slot.getItem());
+        }
+    }
+
+    private static void remember(ItemStack stack) {
+        if (stack.isEmpty()) return;
+        ItemLore lore = stack.get(DataComponents.LORE);
+        if (lore == null) return;
+        List<String> lines = new java.util.ArrayList<>();
+        for (Component line : lore.lines()) lines.add(line.getString().replaceAll("§.", ""));
+        FishingProfit.remember(stack.getHoverName().getString().replaceAll("§.", "").trim(), lines);
+    }
+
     private static void tick(Minecraft client) {
+        remember(client);
         PvProfile.tick(client);
         if (menu == null) return;
         if (client.player == null) {

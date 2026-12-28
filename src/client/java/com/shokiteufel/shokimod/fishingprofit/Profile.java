@@ -127,6 +127,8 @@ public final class Profile {
     public final Set<String> accessories = new HashSet<>();
     public Pages accessoryPages = new Pages(0, 0, 0L);
     /** Stat in lower case to what it is made of */
+    /** Rods and pieces of the player that were seen in the inventory or a storage, by name: for the loadouts */
+    public Map<String, Gear> owned = new java.util.LinkedHashMap<>();
     private final Map<String, List<Bonus>> bonuses = new HashMap<>();
     /** Stats whose list of bonuses was read on every page: what is missing there, the player does not have */
     private final Set<String> bonusesComplete = new HashSet<>();

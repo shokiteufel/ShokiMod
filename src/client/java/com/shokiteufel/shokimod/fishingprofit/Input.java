@@ -21,7 +21,7 @@ public enum Input {
     BOBBIN_LEVEL(Section.GEAR, "Bobbin' Time", Inputs.AS_WORN, List.of(Inputs.AS_WORN, "None", "III", "IV", "V"),
             "As worn: from the armor in /stats. A level counts on all 4 pieces: +2.4, +3.2 or +4 Magic Find and Tracking for each bobber close by, yours and one per player with you, 5 at most."),
     BEACON(Section.GEAR, "Beacon effect", Inputs.AS_IN_STATS, List.of(Inputs.AS_IN_STATS, "None", "Sea Creature Chance", "Magic Find", "Tracking"),
-            "Another effect than the one that was on when you read /stats. Open the Flat Bonuses of Magic Find and Tracking once (Stats page, Sources), then one that is already in your stats is taken out first. Below you see what each effect brings; the best gear on the Profit page names the best one."),
+            "The effect of your Beacon; not picked counts as none. Below you see what each one brings; the best gear on the Profit page names the best one."),
     BEACON_LEVEL(Section.GEAR, "Beacon level", "V Scorched", Inputs.BEACON_LEVELS, "V Scorched: level V with a Scorched Power Crystal. Only counts if you picked an effect."),
     SQUID_HAT(Section.GEAR, "Squid Hat", "From the helmet in /stats. Squid and Inkling bite twice as often."),
     SHARK_SCALE(Section.GEAR, "Shark Scale Armor (4 pieces)", "From the armor in /stats. +20% Shark chance."),

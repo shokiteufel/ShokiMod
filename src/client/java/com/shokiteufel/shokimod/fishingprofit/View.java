@@ -88,7 +88,6 @@ public final class View extends Surface {
         state.tab(wanted.name());
         long now = System.currentTimeMillis();
         // As asked for: the page brings up the menu it reads, so that nobody has to know the command
-        if (wanted == Tab.STATS && !statsAsked && now - state.profile().statsTime > 10 * 60_000L) read(Menu.STATS);
         if (wanted == Tab.SHARDS && !shardsAsked && !state.profile().attributePages.complete()) read(state.profileViewer() ? Menu.VIEWER : Menu.ATTRIBUTES);
     }
 
@@ -209,7 +208,6 @@ public final class View extends Surface {
     private void status(int x1, int y, int x2) {
         Profile p = state.profile();
         List<String> missing = new ArrayList<>();
-        if (p.stats.isEmpty()) missing.add("stats");
         int shards = 0, creatures = 0;
         for (String[] pair : Profile.SHARDS) {
             if (p.levelOf(pair[0]) < 0) shards++;
@@ -223,7 +221,7 @@ public final class View extends Surface {
         PriceList prices = state.prices();
         if (prices != null && !prices.loaded) left("Prices are still loading", x1 + 2, y + 2, x2 - x1, WARN);
         else if (state.inputs.text(Input.SELL).equals(PriceList.NPC)) left("Shopkeeper prices only (the emerald above): most drops are worth far more on the Bazaar", x1 + 2, y + 2, x2 - x1, WARN);
-        else if (state.inputs.on(Input.TREASURE) && !p.stats.isEmpty()) left("Treasure Hook at every spot, " + plain(state.inputs.number(Input.TREASURE_CHANCE)) + "% Treasure Chance before place, bait and pet, +" + plain(outcomePercent()) + "% through Bobbin' Time, "
+        else if (state.inputs.on(Input.TREASURE) && state.outcome() != null) left("Treasure Hook at every spot, " + plain(state.outcome().settings().treasureChance) + "% Treasure Chance before place, bait and pet, +" + plain(outcomePercent()) + "% through Bobbin' Time, "
                 + plain(state.inputs.number(Input.HOOKS)) + " hooks per hour", x1 + 2, y + 2, x2 - x1, MUTED);
         else if (missing.isEmpty()) left("Calculated with your own stats, shards and Bestiary, " + plain(state.inputs.number(Input.HOOKS)) + " hooks per hour", x1 + 2, y + 2, x2 - x1, MUTED);
         else left("Not read yet: " + String.join(", ", missing) + (shards + creatures > 0 ? ". Shards and Bestiary count as maxed until then" : ""), x1 + 2, y + 2, x2 - x1, WARN);
@@ -531,12 +529,17 @@ public final class View extends Surface {
         end("setup", Math.max(first, second));
     }
 
+    private static final java.util.Set<Input> FROM_LOADOUT = java.util.EnumSet.of(Input.DOUBLE_HOOK, Input.SEA_CREATURE_CHANCE, Input.MAGIC_FIND,
+            Input.TRACKING, Input.HUNTING_FORTUNE, Input.TREASURE_CHANCE, Input.TREASURE_PERCENT, Input.HOOK, Input.BAIT, Input.PET,
+            Input.SQUID_HAT, Input.SHARK_SCALE, Input.PUFFERFISH_MASK, Input.STINGY_SINKER);
+
     private int column(List<Input.Section> sections, int x1, int y, int x2) {
         for (Input.Section section : sections) {
             c.text(section.title, x1, y + 5, ACCENT);
             y += 17;
             for (Input input : Input.values()) {
-                if (input.section != section) continue;
+                // Stats, pet, hook and bait come from the loadout of the stats page
+                if (input.section != section || FROM_LOADOUT.contains(input)) continue;
                 if (visible(y)) input(input, x1, y, x2);
                 y += ROW + 1;
                 if (input == Input.BEACON_LEVEL) y = beacons(x1, y, x2);
@@ -581,7 +584,7 @@ public final class View extends Surface {
     private static String beaconOf(FishingProfit.Outcome outcome, Calc.Result result) {
         if (result.treasure()) return "";
         String effect = outcome.calc().beacon(result.rig);
-        return effect.isEmpty() ? "Beacon: not read, pick it on the Setup page" : "Beacon: " + effect;
+        return effect.isEmpty() ? "Beacon: none picked, see the Setup page" : "Beacon: " + effect;
     }
 
     private void input(Input input, int x1, int y, int x2) {
@@ -650,27 +653,29 @@ public final class View extends Surface {
     private void stats(int x1, int y1, int x2, int y2) {
         Profile p = state.profile();
         int x = viewer(x1, y1);
-        x = menu("Read /stats", Menu.STATS, x, y1, null,
-                "Opens your stat menu and comes back", "Hold your fishing rod and stand where you fish:", "both change what the menu shows");
+        x = menu("Read gear", Menu.STATS, x, y1, null,
+                "Opens your stat menu and comes back: it shows what you wear.", "Its stats are not used; the loadout below counts");
         x = menu("Sources", Menu.SOURCES, x, y1, null, "What Magic Find, Tracking and Hunting Fortune are made of,", "for the Builder page: Brain Food, Pet Score and so on",
                 "Leave Group By Category and Flatten Stats Menu off");
         x = menu("Perks", Menu.PERKS, x, y1, null, "Carnival perk, Shark Sonar, Spooky Savant, Denture Collector,", "the Witches Stews and Drake Piper");
         x = menu("HotM", Menu.MOUNTAIN, x, y1, null, "Opens /hotm for Subterranean Fisher");
         x = menu("HotF", Menu.FOREST, x, y1, null, "Opens /hotf for Hunter's Luck and Forest Fisher");
         x = menu("Bag", Menu.ACCESSORIES, x, y1, null, "Opens your Accessory Bag (/ab)", "Flip through every page once");
-        boolean rod = p.statsHeld.contains("Rod") || p.worn("rod") != null && p.worn("rod").name.equals(p.statsHeld);
-        if (p.stats.isEmpty()) left("Hold your fishing rod while you do it", x + 4, y1 + 3, x2 - x, MUTED);
-        else left("Read " + ago(p.statsTime) + (p.statsArea.isEmpty() ? "" : " in " + p.statsArea) + (rod ? "" : ", without your rod in hand: its stats are missing"),
-                x + 4, y1 + 3, x2 - x - 4, rod ? MUTED : WARN);
+        left("Your rods and armor are kept as you see them: inventory, storage, wardrobe", x + 4, y1 + 3, x2 - x - 4, MUTED);
         Sources.Build build = state.build();
         build.take(state.inputs);
         Sources sources = new Sources(build, p);
-        int top = y1 + 18, middle = x1 + INVENTORY_WIDTH;
+        int lx = x1;
+        for (int i = 0; i < Loadouts.COUNT; i++) {
+            int index = i;
+            lx = button("Loadout " + (i + 1), lx, y1 + 16, build.active == i, () -> state.loadout(index));
+        }
+        int top = y1 + 32, middle = x1 + INVENTORY_WIDTH;
         inventory(sources, build, x1, top, middle - 2, y2);
         sheet(sources, build, middle + 2, top, x2, y2);
     }
 
-    private static final int SLOT = 22, INVENTORY_WIDTH = 4 * SLOT + 26;
+    private static final int SLOT = 22, INVENTORY_WIDTH = 4 * SLOT + 62;
     /** The columns of the inventory: equipment, armor, rod with its parts, pet with what it holds */
     private static final List<List<String>> COLUMNS = List.of(List.of("necklace", "cloak", "belt", "gloves"),
             List.of("helmet", "chestplate", "leggings", "boots"), List.of("rod", "line", "sinker"), List.of("pet", "petitem"));
@@ -683,12 +688,45 @@ public final class View extends Surface {
                 slot(sources, build, COLUMNS.get(column).get(row), x1 + 10 + column * SLOT + (column >= 2 ? 6 : 0), y1 + 17 + row * SLOT);
             }
         }
-        int y = y1 + 17 + 4 * SLOT + 4;
-        for (String text : wrap("Click a slot to pick a piece. Right-click: back to what you wear in the game. A blue frame marks your own picks.", x2 - x1 - 12)) {
+        Sources.Loadout loadout = build.loadout(build.active);
+        int y = y1 + 17 + 4 * SLOT + 4, wide = x2 - x1 - 46;
+        y = setting("Hook", loadout.hook, state.inputs.text(Input.HOOK), Calc.HOOKS, x1, y, wide, value -> loadout.hook = value);
+        y = setting("Bait", loadout.bait, state.inputs.text(Input.BAIT), Calc.BAITS, x1, y, wide, value -> loadout.bait = value);
+        c.text("Hooks/h", x1 + 6, y + 2, MUTED);
+        field("loadout-hooks", loadout.hooks > 0 ? plain(loadout.hooks) : "auto " + plain(state.inputs.number(Input.HOOKS)), x1 + 52, y, x2 - x1 - 58,
+                loadout.hooks > 0 ? ACCENT : TEXT, false, typed -> {
+                    try {
+                        loadout.hooks = Math.max(0, Double.parseDouble(typed.replace(",", "").trim()));
+                    } catch (NumberFormatException e) {
+                        loadout.hooks = 0;
+                    }
+                    built();
+                }, () -> {
+                    loadout.hooks = 0;
+                    built();
+                });
+        tip(x1, y, x2, y + ROW, List.of("Catches per hour with this loadout", "A faster rod or bait catches more: measure it and type it in", "Right-click: the value of the Setup page"));
+        y += ROW + 4;
+        for (String text : wrap("Click a slot to pick. Right-click: back to what you wear.", x2 - x1 - 12)) {
             if (y + 10 > y2) break;
             c.text(text, x1 + 6, y, MUTED);
             y += 10;
         }
+    }
+
+    /** Hook or bait of a loadout; "as now" keeps what is on the rod and in the hotbar */
+    private int setting(String label, String chosen, String now, List<String> options, int x1, int y, int wide, java.util.function.Consumer<String> take) {
+        List<String> all = new ArrayList<>(List.of("as now: " + now));
+        all.addAll(options);
+        c.text(label, x1 + 6, y + 2, MUTED);
+        choice(chosen.isEmpty() ? "as now" : chosen, all, x1 + 40, y, wide, chosen.isEmpty() ? TEXT : ACCENT, value -> {
+            take.accept(value.startsWith("as now") ? "" : value);
+            built();
+        }, () -> {
+            take.accept("");
+            built();
+        });
+        return y + ROW + 1;
     }
 
     private void slot(Sources sources, Sources.Build build, String slot, int x, int y) {
@@ -699,7 +737,7 @@ public final class View extends Surface {
         c.item(name.isEmpty() ? "minecraft:light_gray_stained_glass_pane" : icon(slot, name), x + 2, y + 2);
         String title = Sources.SLOT_NAMES.get(Sources.SLOTS.indexOf(slot));
         List<String> lines = new ArrayList<>(List.of(title + ": " + (name.isEmpty() ? "empty" : name)));
-        Gear piece = chosen.isEmpty() ? state.profile().worn(slot) : null;
+        Gear piece = sources.piece(slot);
         if (piece != null) lines.addAll(piece.lore);
         else if (!Sources.brief(slot, name).isEmpty()) lines.add(Sources.brief(slot, name));
         tip(x, y, x + SLOT - 2, y + SLOT - 2, lines);
@@ -722,13 +760,22 @@ public final class View extends Surface {
             build.gear.put(slot, "-");
             built();
         }));
+        // The player's own rods and pieces before those of the table
+        state.profile().owned.forEach((own, gear) -> {
+            if (!gear.kind.equals(slot)) return;
+            picks.add(new Surface.Pick(icon(slot, own), own, "yours", chosen.equals(Sources.OWN + own), () -> {
+                build.gear.put(slot, Sources.OWN + own);
+                build.reforge.remove(slot);
+                built();
+            }));
+        });
         for (String item : Sources.itemsFor(slot)) {
             picks.add(new Surface.Pick(icon(slot, item), item, Sources.brief(slot, item), chosen.equals(item), () -> {
                 build.gear.put(slot, item);
                 built();
             }));
         }
-        if (chosen.isEmpty() || chosen.equals("-")) return picks;
+        if (chosen.isEmpty() || chosen.equals("-") || chosen.startsWith(Sources.OWN)) return picks;
         String reforged = build.reforge.getOrDefault(slot, "");
         for (String reforge : Sources.reforgesFor(slot)) {
             picks.add(new Surface.Pick("minecraft:anvil", "Reforge: " + reforge, "", reforge.equals(reforged), () -> {
@@ -745,12 +792,13 @@ public final class View extends Surface {
         return (slot.equals("pet") ? "pet:" : "item:") + name;
     }
 
-    /** The stats that come out: base, Fishing level, gear and the shards that count everywhere */
+    /** The stats that come out, and what each loadout earns an hour */
     private void sheet(Sources sources, Sources.Build build, int x1, int y1, int x2, int y2) {
         Sources.Total sheet = sources.sheet();
         panel(x1, y1, x2, y2);
-        c.text("Your stats with this gear", x1 + 6, y1 + 4, ACCENT);
-        int y = y1 + 17;
+        int y = begin("sheet", x1, y1 + 1, x2, y2) + 3;
+        c.text("Stats of loadout " + (build.active + 1), x1 + 6, y, ACCENT);
+        y += 13;
         for (int i = 0; i < Stat.COUNT; i++) {
             int each = i;
             line(i, x1, y, x2, false);
@@ -759,10 +807,12 @@ public final class View extends Surface {
             List<String> lines = new ArrayList<>(List.of(Stat.NAMES.get(i) + ": " + plain(sheet.value[i])));
             sheet.parts.stream().filter(part -> part.stat() == each).sorted(Comparator.comparingDouble(part -> -part.value()))
                     .forEach(part -> lines.add("+" + plain(part.value()) + " " + part.name()));
+            if (Stat.percent(i) && sheet.bobbinPercent > 0) lines.add("+" + plain(sheet.bobbinPercent) + "% Bobbin' Time");
             tip(x1, y, x2, y + ROW, lines);
             y += ROW;
         }
-        y += 6;
+        y += 4;
+        y = earnings(build, x1, y, x2);
         List<String> levels = new ArrayList<>(List.of("auto"));
         for (int level = 50; level >= 1; level--) levels.add(String.valueOf(level));
         left("Fishing level", x1 + 6, y + 2, x2 - x1 - 80, MUTED);
@@ -774,12 +824,36 @@ public final class View extends Surface {
                     build.fishingLevel = 0;
                     built();
                 });
-        y += ROW + 6;
-        for (String text : wrap("Base, Fishing level, gear and the shards that work everywhere. No place, weather or buffs: those are on the Builder page. Point at a stat to see its parts.", x2 - x1 - 12)) {
-            if (y + 10 > y2) break;
-            c.text(text, x1 + 6, y, MUTED);
-            y += 10;
+        y += ROW + 2;
+        left("Count Builder ticks (accessories, buffs)", x1 + 6, y + 2, x2 - x1 - 40, MUTED);
+        boolean on = build.countTicks, over = hover(x2 - 32, y, x2 - 6, y + ROW - 1);
+        c.fill(x2 - 32, y, x2 - 6, y + ROW - 1, on ? ACCENT_DARK : over ? HOVER : FIELD);
+        c.text(on ? "yes" : "no", x2 - 19 - c.width(on ? "yes" : "no") / 2, y + 2, on ? 0xFFFFFFFF : MUTED);
+        zone(x1, y, x2, y + ROW - 1, () -> {
+            build.countTicks = !on;
+            built();
+        }, null);
+        end("sheet", y + ROW + 2);
+    }
+
+    /** Coins an hour of every loadout at the picked spot; a click takes the loadout */
+    private int earnings(Sources.Build build, int x1, int y, int x2) {
+        FishingProfit.Outcome outcome = state.outcome();
+        if (outcome == null || outcome.rows().isEmpty()) return y;
+        String spot = picked(outcome).worn().spot.name();
+        left("Per hour at " + spot, x1 + 6, y + 2, x2 - x1 - 12, ACCENT);
+        y += ROW + 1;
+        double most = outcome.loadouts().stream().mapToDouble(values -> values.getOrDefault(spot, 0.0)).max().orElse(0);
+        for (int i = 0; i < outcome.loadouts().size(); i++) {
+            int index = i;
+            double value = outcome.loadouts().get(i).getOrDefault(spot, 0.0);
+            line(i, x1, y, x2, build.active == i);
+            left("Loadout " + (i + 1), x1 + 6, y + 2, x2 - x1 - 70, build.active == i ? ACCENT : TEXT);
+            right(coins(value) + "/h", x2 - 6, y + 2, value >= most ? GOOD : GOLD);
+            zone(x1, y, x2, y + ROW, () -> state.loadout(index), null);
+            y += ROW;
         }
+        return y + 6;
     }
 
     // ------------------------------------------------------------------ shards and Bestiary

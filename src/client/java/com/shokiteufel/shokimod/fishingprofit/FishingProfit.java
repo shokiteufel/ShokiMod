@@ -43,13 +43,51 @@ public final class FishingProfit {
         Map<String, String> seen = new HashMap<>();
         Map<String, Double> prices = new HashMap<>();
         Temple temple;
+        /** Rods and pieces of the player, by name */
+        Map<String, Owned> owned = new java.util.LinkedHashMap<>();
         Sources.Build build = new Sources.Build();
         String spot = "";
         String tab = "";
     }
 
-    /** One finished calculation, together with what it was calculated from */
-    public record Outcome(List<Calc.SpotRow> rows, PriceList prices, Calc calc, Profile profile, Calc.Settings settings) {
+    /** A remembered item: its slot and its description */
+    record Owned(String slot, List<String> lore) {
+    }
+
+    /** One finished calculation, together with what it was calculated from; "loadouts" holds what each of the five brings at every spot */
+    public record Outcome(List<Calc.SpotRow> rows, PriceList prices, Calc calc, Profile profile, Calc.Settings settings,
+                          List<Map<String, Double>> loadouts) {
+    }
+
+    private static final int MOST_OWNED = 150;
+
+    /** An item of the player's that a loadout could wear; the game's side calls this for what lies in the inventory and the storages */
+    public static void remember(String name, List<String> lore) {
+        String slot = Loadouts.slotOf(lore);
+        if (!inUse() || name.isEmpty() || !Loadouts.useful(slot, name, lore)) return;
+        Owned now = new Owned(slot, List.copyOf(lore));
+        if (now.equals(stored().owned.get(name)) || !stored().owned.containsKey(name) && stored().owned.size() >= MOST_OWNED) return;
+        stored().owned.put(name, now);
+        if (instance != null) {
+            instance.stale = true;
+            instance.save();
+        } else {
+            ownedDirty = true;
+        }
+    }
+
+    private static boolean ownedDirty;
+
+    private Map<String, Gear> owned() {
+        Map<String, Gear> out = new java.util.LinkedHashMap<>();
+        saved.owned.forEach((name, item) -> out.put(name, new Gear(item.slot(), name, item.lore())));
+        return out;
+    }
+
+    /** The loadout that is shown and calculated with */
+    public void loadout(int index) {
+        saved.build.select(index);
+        changed();
     }
 
     /** What the state needs from the game; the tests bring their own */
@@ -184,6 +222,11 @@ public final class FishingProfit {
     /** Called while the window is open: takes over new menus, new prices and what can be seen right now, and calculates again if something is different */
     public void refresh(long now) {
         boolean again = stale;
+        if (ownedDirty) {
+            ownedDirty = false;
+            save();
+            again = true;
+        }
         if (world.revision() != seenRevision) {
             seenRevision = world.revision();
             CalcExport.Export export = world.export();
@@ -243,9 +286,13 @@ public final class FishingProfit {
     private void calculate() {
         stale = false;
         long turn = ++asked;
+        profile.owned = owned();
         Profile now = profile;
         PriceList worth = prices;
-        Calc.Settings settings = inputs.settings();
+        int active = saved.build.active;
+        List<Calc.Settings> setups = new java.util.ArrayList<>();
+        for (int i = 0; i < Loadouts.COUNT; i++) setups.add(Loadouts.apply(inputs.settings(), inputs, now, saved.build, i));
+        Calc.Settings settings = setups.get(active);
         // A copy: the player goes on ticking while this is calculated
         Sources.Build ticks = new Sources.Build();
         ticks.levels = new HashMap<>(saved.build.levels);
@@ -254,7 +301,12 @@ public final class FishingProfit {
             if (turn != asked) return;
             try {
                 Calc calc = new Calc(data, now, settings, worth::value, worth::cost, ticks);
-                outcome = new Outcome(calc.compare(), worth, calc, now, settings);
+                List<Calc.SpotRow> rows = calc.compare();
+                List<Map<String, Double>> loadouts = new java.util.ArrayList<>();
+                for (int i = 0; i < setups.size(); i++) {
+                    loadouts.add(Loadouts.atSpots(i == active ? rows : new Calc(data, now, setups.get(i), worth::value, worth::cost, ticks).compare()));
+                }
+                outcome = new Outcome(rows, worth, calc, now, settings, loadouts);
             } catch (RuntimeException e) {
                 LOGGER.warn("[ShokiMod] Fishing profit could not be calculated", e);
             }
@@ -293,6 +345,8 @@ public final class FishingProfit {
         if (saved.build == null) saved.build = new Sources.Build();
         if (saved.build.levels == null) saved.build.levels = new HashMap<>();
         if (saved.build.gear == null) saved.build.gear = new HashMap<>();
+        if (saved.build.loadouts == null) saved.build.loadouts = new java.util.ArrayList<>();
+        if (saved.owned == null) saved.owned = new java.util.LinkedHashMap<>();
         if (saved.build.reforge == null) saved.build.reforge = new HashMap<>();
         if (saved.build.place == null) saved.build.place = "";
         if (saved.build.weather == null) saved.build.weather = "";

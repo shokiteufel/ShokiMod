@@ -70,6 +70,16 @@ public final class Sources {
     public record Place(String name, double cap, List<String> tags, double[] mild, double[] extreme) {
     }
 
+    /** One of the five setups: gear, hook, bait and the hooks per hour it was fished with */
+    public static final class Loadout {
+        public Map<String, String> gear = new HashMap<>();
+        public Map<String, String> reforge = new HashMap<>();
+        /** Empty: as on the rod and in the hotbar */
+        public String hook = "", bait = "";
+        /** 0 = the hooks per hour of the setup page */
+        public double hooks;
+    }
+
     /** What the player picked in the builder; only what differs from the read values is kept */
     public static final class Build {
         public Map<String, Integer> levels = new HashMap<>();
@@ -78,6 +88,32 @@ public final class Sources {
         public Map<String, String> reforge = new HashMap<>();
         /** 0 = as the game lists it, otherwise 50 */
         public int fishingLevel;
+        /** The other loadouts; the active one lives in gear and reforge above */
+        public List<Loadout> loadouts = new ArrayList<>();
+        public int active;
+        /** Also count the accessories and buffs ticked on the Builder page */
+        public boolean countTicks;
+
+        /** Loadout "index" as it is now */
+        public Loadout loadout(int index) {
+            while (loadouts.size() < Loadouts.COUNT) loadouts.add(new Loadout());
+            Loadout loadout = loadouts.get(index);
+            if (index == active) {
+                loadout.gear = gear;
+                loadout.reforge = reforge;
+            }
+            return loadout;
+        }
+
+        /** Makes another loadout the one that is shown and calculated with */
+        public void select(int index) {
+            Loadout now = loadout(active);
+            now.gear = new HashMap<>(gear);
+            now.reforge = new HashMap<>(reforge);
+            active = Math.clamp(index, 0, Loadouts.COUNT - 1);
+            gear = new HashMap<>(loadouts.get(active).gear);
+            reforge = new HashMap<>(loadouts.get(active).reforge);
+        }
         /** Empty: where the stats were read */
         public String place = "";
         /** "", "mild" or "extreme" */
@@ -324,7 +360,16 @@ public final class Sources {
         return sum;
     }
 
-    /** What is chosen for a slot: the name of a wiki item, "" = the game's piece, "-" = nothing */
+    static final String OWN = "own:";
+
+    /** The piece in a slot as the game described it: a remembered one of the player's that was picked, else the worn one */
+    Gear piece(String slot) {
+        String chosen = choice(slot);
+        if (chosen.startsWith(OWN)) return profile.owned.get(chosen.substring(OWN.length()));
+        return chosen.isEmpty() ? profile.worn(slot) : null;
+    }
+
+    /** What is chosen for a slot: the name of a wiki item, "" = the game's piece, "-" = nothing, "own:..." = a remembered item */
     public String choice(String slot) {
         return build.gear.getOrDefault(slot, "");
     }
@@ -332,6 +377,11 @@ public final class Sources {
     /** Name of the piece in a slot: from the game or picked; "" = empty */
     public String nameIn(String slot) {
         String chosen = choice(slot);
+        if (chosen.startsWith(OWN)) return chosen.substring(OWN.length());
+        if (chosen.isEmpty() && (slot.equals("line") || slot.equals("sinker")) && choice("rod").startsWith(OWN)) {
+            Gear rod = piece("rod");
+            return rod == null ? "" : slot.equals("line") ? rod.line : rod.sinker;
+        }
         return chosen.equals("-") ? "" : chosen.isEmpty() ? gameName(slot) : chosen;
     }
 
@@ -473,7 +523,15 @@ public final class Sources {
 
     /** The level of Bobbin' Time that counts, as an index into {@link #BOBBIN}: picked, or the highest on the worn armor */
     public int bobbin() {
-        return build.bobbin >= 0 ? Math.min(3, build.bobbin) : bobbinOn(profile);
+        if (build.bobbin >= 0) return Math.min(3, build.bobbin);
+        int level = 0;
+        for (String slot : ARMOR_SLOTS) {
+            Gear piece = piece(slot);
+            // A piece of the table says nothing about enchants: it is taken to have the worn one's
+            if (piece == null && !choice(slot).equals("-")) piece = profile.worn(slot);
+            if (piece != null) level = Math.max(level, piece.enchant("Bobbin' Time"));
+        }
+        return Math.clamp(level - 2, 0, 3);
     }
 
     static int bobbinOn(Profile profile) {
@@ -499,19 +557,32 @@ public final class Sources {
      * Nothing that depends on a place, a creature, the weather or a buff.
      */
     public Total sheet() {
+        return sheet(true);
+    }
+
+    /** @param shards false leaves the shards out */
+    Total sheet(boolean shards) {
         Total total = new Total();
         Predicate<String> holds = only -> holds(only, null);
         total.add("Base", Stat.SCC, place().tags().contains("home") ? 5 : 20, true, false);
         total.add("Fishing level " + fishingLevel(), Stat.FS, fishingLevel(), true, false);
         addGear(total, holds);
         for (Source source : all()) {
+            boolean shard = source.section == Source.SHARD;
+            // Shards that only count somewhere stay out; ticked buffs only with the switch. Beacon and bait are picked elsewhere
+            if (shard ? !shards || !java.util.Arrays.stream(source.effects).allMatch(e -> e.only().isEmpty())
+                    : !build.countTicks || source.one.equals("beacon") || source.one.equals("bait") || source.name.equals(CHUMCAP)) continue;
             int level = level(source);
-            if (source.section != Source.SHARD || level == 0 || !java.util.Arrays.stream(source.effects).allMatch(e -> e.only().isEmpty())) continue;
+            if (level == 0) continue;
+            String name = source.nameAt(level) + (source.attribute.isEmpty() ? "" : " (" + source.note + ")");
             for (Effect e : source.effects) {
-                total.add(source.nameAt(level) + " (" + source.note + ")", e.stat(), value(source, e, level, null), true, false);
+                if (holds.test(e.only())) total.add(name, e.stat(), value(source, e, level, null), true, false);
             }
         }
-        for (Part part : total.parts) total.value[part.stat()] += part.value();
+        // Bobbin' Time raises the fishing stats; Magic Find and Tracking get it on the creatures
+        double pieces = ARMOR_SLOTS.stream().filter(slot -> !nameIn(slot).isEmpty()).count();
+        total.bobbinPercent = BOBBIN_VALUE[bobbin()] * pieces * Math.clamp(build.bobbers, 0, 5);
+        for (Part part : total.parts) total.value[part.stat()] += part.value() * (Stat.percent(part.stat()) ? 1 + total.bobbinPercent / 100 : 1);
         return total;
     }
 
@@ -614,13 +685,14 @@ public final class Sources {
                 // Already inside the numbers of rod or pet, except what only counts in one place
                 Item part = find(slot, nameIn(slot));
                 if (part == null) continue;
-                boolean otherOwner = !choice(petItem ? "pet" : "rod").isEmpty();
+                String owner = choice(petItem ? "pet" : "rod");
+                boolean otherOwner = !owner.isEmpty() && !owner.startsWith(OWN);
                 for (Effect e : part.effects()) {
                     if ((!e.only().isEmpty() || otherOwner) && holds.test(e.only())) total.add(part.name(), e.stat(), e.values()[0], inMenu(e.only()), true);
                 }
                 continue;
             }
-            if (chosen.isEmpty()) {
+            if (chosen.isEmpty() || chosen.startsWith(OWN)) {
                 addWorn(total, slot);
                 continue;
             }
@@ -632,7 +704,7 @@ public final class Sources {
 
     /** The piece as the game described it */
     private void addWorn(Total total, String slot) {
-        Gear piece = profile.worn(slot);
+        Gear piece = piece(slot);
         if (piece == null) return;
         double[] stats = worn(piece);
         // Another line or pet item than in the game: take the old one out first

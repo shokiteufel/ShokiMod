@@ -159,7 +159,6 @@ class ViewTest {
     @Test
     void beaconsAreComparedOnTheSetupPage() {
         view.open(View.Tab.SETUP);
-        assertTrue(look(680, 1200).words.stream().anyMatch(w -> w.text.startsWith("Pick the effect you have on")));
         saved.own.put("BEACON", "Sea Creature Chance");
         state.changed();
         state.refresh(1_000_100);
@@ -174,6 +173,9 @@ class ViewTest {
     @Test
     void aSlotOfTheInventoryOpensAListAndTheStatsFollow() {
         view.open(View.Tab.STATS);
+        // Drawing the page takes over the bobbers close by
+        look(680, 440);
+        state.build().gear.put("necklace", "-");
         double plain = sheet(Stat.SCC);
         Word belt = look(680, 440).words.stream().filter(w -> w.text.startsWith("minecraft:light_gray") || w.text.startsWith("item:")).findFirst().orElseThrow();
         assertTrue(view.mouse(belt.x + 1, belt.y + 1, false));
@@ -185,7 +187,43 @@ class ViewTest {
         state.build().fishingLevel = level - 10;
         double lower = sheet(Stat.FS);
         state.build().fishingLevel = level;
-        assertEquals(10, sheet(Stat.FS) - lower, 1e-9);
+        // Bobbin' Time raises the level's Fishing Speed like all the rest
+        double boost = 1 + new Sources(state.build(), state.profile()).sheet().bobbinPercent / 100;
+        assertEquals(10 * boost, sheet(Stat.FS) - lower, 1e-9);
+    }
+
+    @Test
+    void theFiveLoadoutsKeepTheirOwnGearAndEarnings() {
+        view.open(View.Tab.STATS);
+        assertEquals(Loadouts.COUNT, state.outcome().loadouts().size());
+        state.build().gear.put("necklace", "Magma Lord Necklace");
+        state.changed();
+        state.refresh(1_000_100);
+        click("Loadout 2", 0);
+        assertEquals(1, state.build().active);
+        assertFalse(state.build().gear.containsKey("necklace"));
+        click("Loadout 1", 0);
+        assertEquals("Magma Lord Necklace", state.build().gear.get("necklace"));
+        // Fewer catches in loadout 2, less money at every spot
+        state.build().loadout(1).hooks = 100;
+        state.changed();
+        state.refresh(1_000_200);
+        String spot = state.outcome().rows().get(0).worn().spot.name();
+        assertTrue(state.outcome().loadouts().get(1).get(spot) < state.outcome().loadouts().get(0).get(spot));
+    }
+
+    @Test
+    void anOwnRodIsRecognisedAndWorn() {
+        List<String> lore = List.of("Fishing Speed: +120", "Sea Creature Chance: +20%", "", "LEGENDARY FISHING ROD");
+        assertEquals("rod", Loadouts.slotOf(lore));
+        assertTrue(Loadouts.useful("rod", "My Rod", lore));
+        assertFalse(Loadouts.useful("helmet", "Plain Helmet", List.of("Health: +100", "", "RARE HELMET")));
+        assertEquals("", Loadouts.slotOf(List.of("Cost", "1,000 Coins")));
+        state.profile().owned.put("My Rod", new Gear("rod", "My Rod", lore));
+        double before = sheet(Stat.FS);
+        state.build().gear.put("rod", "own:My Rod");
+        assertTrue(sheet(Stat.FS) >= 120);
+        assertTrue(sheet(Stat.FS) != before);
     }
 
     private double sheet(int stat) {
@@ -255,7 +293,7 @@ class ViewTest {
     void asksForCharactersOnlyWhileAFieldIsOpen() {
         view.open(View.Tab.SETUP);
         assertFalse(view.typing());
-        click("100.5", 0);
+        click(state.inputs.text(Input.HOOKS), 0);
         assertTrue(view.typing());
         assertTrue(view.press(View.Key.ENTER));
         assertFalse(view.typing());
@@ -264,20 +302,20 @@ class ViewTest {
     @Test
     void typingANumberAndTakingItBack() {
         view.open(View.Tab.SETUP);
-        assertEquals("100.5", state.inputs.text(Input.MAGIC_FIND));
-        click("100.5", 0);
+        String was = state.inputs.text(Input.HOOKS);
+        click(state.inputs.text(Input.HOOKS), 0);
         for (String key : "250".split("")) assertTrue(view.write(key));
         assertTrue(view.press(View.Key.ENTER));
-        assertEquals("250", saved.own.get("MAGIC_FIND"));
+        assertEquals("250", saved.own.get("HOOKS"));
         click("250", 1);
-        assertEquals("100.5", state.inputs.text(Input.MAGIC_FIND));
+        assertEquals(was, state.inputs.text(Input.HOOKS));
     }
 
     @Test
     void escapeClosesAFieldBeforeTheWindow() {
         view.open(View.Tab.SETUP);
         assertFalse(view.press(View.Key.ESCAPE));
-        click("100.5", 0);
+        click(state.inputs.text(Input.HOOKS), 0);
         assertTrue(view.press(View.Key.ESCAPE));
         assertFalse(view.press(View.Key.ESCAPE));
         assertTrue(saved.own.isEmpty());
@@ -286,12 +324,12 @@ class ViewTest {
     @Test
     void choosingFromAList() {
         view.open(View.Tab.SETUP);
-        click("Hotspot Hook", 0);
-        click("Epic Hook", 0);
-        assertEquals("Epic Hook", state.inputs.text(Input.HOOK));
+        click("V Scorched", 0);
+        click("II", 0);
+        assertEquals("II", state.inputs.text(Input.BEACON_LEVEL));
         // The list is gone, the page reacts again
-        click("Squid Hat", 0);
-        assertTrue(state.inputs.on(Input.SQUID_HAT));
+        click("Chumcap Buckets", 0);
+        assertTrue(state.inputs.on(Input.CHUMCAP));
     }
 
     @Test

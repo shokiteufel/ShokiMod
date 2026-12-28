@@ -8,7 +8,7 @@ import java.util.Set;
 /** Which value counts: what the player typed in, otherwise what the game showed, otherwise the standard */
 public final class Inputs {
 
-    static final String AS_WORN = "As worn", AS_IN_STATS = "As in /stats";
+    static final String AS_WORN = "As worn", AS_IN_STATS = "Not picked";
     static final List<String> BEACON_LEVELS = List.of("I", "II", "III", "IV", "V", "V Scorched");
 
     public enum Origin { OWN, READ, STANDARD }
