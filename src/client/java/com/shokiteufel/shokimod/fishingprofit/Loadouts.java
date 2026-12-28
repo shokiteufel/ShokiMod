@@ -105,11 +105,19 @@ public final class Loadouts {
         return copy;
     }
 
+    /** A loadout as it is calculated: the build's general choices, with the loadout's own Beacon effect over them */
+    static Sources.Build full(Sources.Build build, int index, Inputs inputs) {
+        Sources.Build view = view(build, index);
+        view.take(inputs);
+        String beacon = build.loadout(index).beacon;
+        if (!beacon.isEmpty()) view.beacon = beacon.equals(Calc.NONE) ? Stat.COUNT : Stat.NAMES.indexOf(beacon);
+        return view;
+    }
+
     /** Puts the stats, pet, hook, bait and hooks per hour of a loadout in place of what was read */
     static Calc.Settings apply(Calc.Settings s, Inputs inputs, Profile profile, Sources.Build build, int index) {
         Sources.Loadout loadout = build.loadout(index);
-        Sources.Build view = view(build, index);
-        view.take(inputs);
+        Sources.Build view = full(build, index, inputs);
         Sources sources = new Sources(view, profile);
         Sources.Total sheet = sources.sheet();
 
@@ -119,21 +127,16 @@ public final class Loadouts {
         s.rig = new Calc.Rig(hook, bait, pet);
         if (loadout.hooks > 0) s.hooks = loadout.hooks;
 
-        // The calculation adds the shards that depend on the creature itself: these two come from the gear alone
+        // The calculation adds the shards that depend on the creature itself: these two come without them
         Sources.Total plain = sources.sheet(false);
-        double beaconScc = 0, beaconMf = 0, beaconTracking = 0;
-        int beacon = inputs.beacon();
-        s.beacon = beacon < 0 || beacon >= Stat.COUNT ? Calc.NONE : Stat.NAMES.get(beacon);
+        s.beacon = view.beacon < 0 || view.beacon >= Stat.COUNT ? Calc.NONE : Stat.NAMES.get(view.beacon);
         s.beaconLevel = inputs.beaconLevel();
-        if (beacon == Stat.SCC) beaconScc = s.beaconLevel;
-        if (beacon == Stat.MF) beaconMf = 0.5 * s.beaconLevel;
-        if (beacon == Stat.TRACK) beaconTracking = 0.5 * s.beaconLevel;
 
         s.bobbin = sheet.bobbinPercent;
         s.doubleHook = sheet.value[Stat.DHC];
-        s.seaCreatureChance = sheet.value[Stat.SCC] + beaconScc * (1 + sheet.bobbinPercent / 100);
-        s.magicFind = Math.max(0, plain.value[Stat.MF] + beaconMf);
-        s.tracking = Math.max(0, plain.value[Stat.TRACK] + beaconTracking);
+        s.seaCreatureChance = sheet.value[Stat.SCC];
+        s.magicFind = Math.max(0, plain.value[Stat.MF]);
+        s.tracking = Math.max(0, plain.value[Stat.TRACK]);
         s.huntingFortune = sheet.value[Stat.HF];
         // The calculation adds the pet's part of the Treasure Chance itself
         double petTreasure = 0;

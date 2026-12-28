@@ -76,7 +76,9 @@ public final class Sources {
         public Map<String, String> reforge = new HashMap<>();
         /** Empty: as on the rod and in the hotbar */
         public String hook = "", bait = "";
-        /** 0 = the hooks per hour of the setup page */
+        /** The Beacon effect by name, "None", or empty for the one set elsewhere */
+        public String beacon = "";
+        /** 0 = the general hooks per hour */
         public double hooks;
     }
 
@@ -567,6 +569,9 @@ public final class Sources {
         total.add("Base", Stat.SCC, place().tags().contains("home") ? 5 : 20, true, false);
         total.add("Fishing level " + fishingLevel(), Stat.FS, fishingLevel(), true, false);
         addGear(total, holds);
+        if (build.beacon >= 0 && build.beacon < Stat.COUNT) {
+            total.add("Beacon", build.beacon, build.beacon == Stat.SCC ? build.beaconLevel : 0.5 * build.beaconLevel, true, false);
+        }
         for (Source source : all()) {
             boolean shard = source.section == Source.SHARD;
             // Shards that only count somewhere stay out; ticked buffs only with the switch. Beacon and bait are picked elsewhere

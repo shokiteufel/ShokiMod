@@ -157,14 +157,14 @@ class ViewTest {
     }
 
     @Test
-    void beaconsAreComparedOnTheSetupPage() {
-        view.open(View.Tab.SETUP);
-        saved.own.put("BEACON", "Sea Creature Chance");
+    void beaconsAreComparedOnTheStatsPage() {
+        view.open(View.Tab.STATS);
+        state.build().loadout(0).beacon = "Sea Creature Chance";
         state.changed();
         state.refresh(1_000_100);
         Word tracking = look(680, 1200).words.stream().filter(w -> w.text.equals("Tracking")).reduce((first, second) -> second).orElseThrow();
         assertTrue(view.mouse(tracking.x + 1, tracking.y + 1, false));
-        assertEquals("Tracking", saved.own.get("BEACON"));
+        assertEquals("Tracking", state.build().loadout(0).beacon);
         view.open(View.Tab.PROFIT);
         state.refresh(1_000_200);
         assertTrue(look(680, 440).words.stream().anyMatch(w -> w.text.contains("Beacon: Tracking")));
@@ -306,7 +306,7 @@ class ViewTest {
 
     @Test
     void asksForCharactersOnlyWhileAFieldIsOpen() {
-        view.open(View.Tab.SETUP);
+        view.open(View.Tab.STATS);
         assertFalse(view.typing());
         click(state.inputs.text(Input.HOOKS), 0);
         assertTrue(view.typing());
@@ -316,7 +316,7 @@ class ViewTest {
 
     @Test
     void typingANumberAndTakingItBack() {
-        view.open(View.Tab.SETUP);
+        view.open(View.Tab.STATS);
         String was = state.inputs.text(Input.HOOKS);
         click(state.inputs.text(Input.HOOKS), 0);
         for (String key : "250".split("")) assertTrue(view.write(key));
@@ -328,7 +328,7 @@ class ViewTest {
 
     @Test
     void escapeClosesAFieldBeforeTheWindow() {
-        view.open(View.Tab.SETUP);
+        view.open(View.Tab.STATS);
         assertFalse(view.press(View.Key.ESCAPE));
         click(state.inputs.text(Input.HOOKS), 0);
         assertTrue(view.press(View.Key.ESCAPE));
@@ -338,7 +338,7 @@ class ViewTest {
 
     @Test
     void choosingFromAList() {
-        view.open(View.Tab.SETUP);
+        view.open(View.Tab.STATS);
         click("V Scorched", 0);
         click("II", 0);
         assertEquals("II", state.inputs.text(Input.BEACON_LEVEL));

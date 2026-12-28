@@ -43,7 +43,7 @@ public final class View extends Surface {
     }
 
     enum Tab {
-        PROFIT("Profit"), SETUP("Setup"), STATS("Stats"), SHARDS("Shards & Bestiary"), BUILDER("Builder"), GUIDE("Guide"), PRICES("Prices");
+        PROFIT("Profit"), STATS("Stats"), SHARDS("Shards & Bestiary"), BUILDER("Builder"), GUIDE("Guide"), PRICES("Prices");
 
         final String label;
 
@@ -130,7 +130,6 @@ public final class View extends Surface {
         }
         switch (tab) {
             case PROFIT -> profit(6, 24, width - 6, bottom);
-            case SETUP -> setup(6, 24, width - 6, bottom);
             case STATS -> stats(6, 24, width - 6, bottom);
             case SHARDS -> shards(6, 24, width - 6, bottom);
             case BUILDER -> builder(6, 24, width - 6, bottom);
@@ -507,42 +506,25 @@ public final class View extends Surface {
         };
     }
 
-    private void setup(int x1, int y1, int x2, int y2) {
-        boolean two = x2 - x1 >= 420;
-        int x = x1 + 2;
-        for (Inputs.Origin origin : Inputs.Origin.values()) {
-            String label = switch (origin) {
-                case OWN -> two ? "yours (right-click: back to the game's)" : "yours";
-                case READ -> "read from the game";
-                case STANDARD -> "standard value, please check";
-            };
-            c.fill(x, y1 + 3, x + 5, y1 + 8, colourOf(origin));
-            c.text(label, x + 9, y1 + 2, MUTED);
-            x += c.width(label) + 20;
-        }
-        int half = (x2 - x1) / 2;
-        panel(x1, y1 + 14, x2, y2);
-        int top = begin("setup", x1, y1 + 15, x2, y2);
-        int first = column(List.of(Input.Section.STATS, Input.Section.GEAR), x1 + 4, top, (two ? x1 + half : x2) - 6);
-        List<Input.Section> rest = List.of(Input.Section.BAIT, Input.Section.PERKS, Input.Section.PARTY, Input.Section.PRICES);
-        int second = two ? column(rest, x1 + half + 4, top, x2 - 8) : column(rest, x1 + 4, first, x2 - 6);
-        end("setup", Math.max(first, second));
+    /** The general choices: everything a loadout does not hold itself. @return where the column ends */
+    private int settings(int x1, int y, int x2) {
+        return column(List.of(Input.Section.STATS, Input.Section.GEAR, Input.Section.BAIT, Input.Section.PERKS, Input.Section.PARTY,
+                Input.Section.PRICES), x1, y, x2);
     }
 
     private static final java.util.Set<Input> FROM_LOADOUT = java.util.EnumSet.of(Input.DOUBLE_HOOK, Input.SEA_CREATURE_CHANCE, Input.MAGIC_FIND,
             Input.TRACKING, Input.HUNTING_FORTUNE, Input.TREASURE_CHANCE, Input.TREASURE_PERCENT, Input.HOOK, Input.BAIT, Input.PET,
-            Input.SQUID_HAT, Input.SHARK_SCALE, Input.PUFFERFISH_MASK, Input.STINGY_SINKER);
+            Input.SQUID_HAT, Input.SHARK_SCALE, Input.PUFFERFISH_MASK, Input.STINGY_SINKER, Input.BEACON, Input.BEACON_LEVEL);
 
     private int column(List<Input.Section> sections, int x1, int y, int x2) {
         for (Input.Section section : sections) {
             c.text(section.title, x1, y + 5, ACCENT);
             y += 17;
             for (Input input : Input.values()) {
-                // Stats, pet, hook and bait come from the loadout of the stats page
+                // Stats, pet, hook, bait and Beacon are picked with the loadout
                 if (input.section != section || FROM_LOADOUT.contains(input)) continue;
                 if (visible(y)) input(input, x1, y, x2);
                 y += ROW + 1;
-                if (input == Input.BEACON_LEVEL) y = beacons(x1, y, x2);
             }
             y += 4;
         }
@@ -556,24 +538,21 @@ public final class View extends Surface {
         Calc.SpotRow row = picked(outcome);
         left("With your gear at " + row.worn().spot.name() + ":", x1 + 9, y + 2, x2 - x1 - 12, MUTED);
         y += ROW + 1;
-        if (row.beacons().isEmpty()) {
-            left("Pick the effect you have on now to compare", x1 + 9, y + 2, x2 - x1 - 12, WARN);
-            return y + ROW + 1;
-        }
         boolean forDyes = outcome.settings().forDyes;
         double most = row.beacons().values().stream().mapToDouble(result -> forDyes ? result.dyes() : result.total()).max().orElse(0);
         for (Map.Entry<String, Calc.Result> entry : row.beacons().entrySet()) {
             Calc.Result result = entry.getValue();
             boolean now = entry.getKey().equals(outcome.settings().beacon), best = (forDyes ? result.dyes() : result.total()) >= most;
             if (hover(x1, y, x2, y + ROW)) c.fill(x1, y, x2, y + ROW, HOVER);
-            String brings = coins(result.total()) + "/h" + (result.dyes() > 0 ? "  dye " + oneIn(result.dyes()) : "");
+            String brings = coins(result.total()) + "/h" + (forDyes && result.dyes() > 0 ? "  dye " + oneIn(result.dyes()) : "");
             left(entry.getKey() + (now ? " (now)" : ""), x1 + 15, y + 2, x2 - x1 - 20 - c.width(brings), now ? ACCENT : TEXT);
             right(brings, x2, y + 2, best ? GOOD : GOLD);
             tip(x1, y, x2, y + ROW, List.of(entry.getKey() + ", level " + Inputs.BEACON_LEVELS.get(outcome.settings().beaconLevel - 1), brings, "Green: the best one for " + (forDyes ? "dyes" : "coins"), "Click to calculate with it"));
             int level = outcome.settings().beaconLevel;
             zone(x1, y, x2, y + ROW, () -> {
                 state.inputs.set(Input.BEACON_LEVEL, Inputs.BEACON_LEVELS.get(level - 1));
-                set(Input.BEACON, entry.getKey());
+                state.build().loadout(state.build().active).beacon = entry.getKey();
+                built();
             }, null);
             y += ROW;
         }
@@ -584,7 +563,7 @@ public final class View extends Surface {
     private static String beaconOf(FishingProfit.Outcome outcome, Calc.Result result) {
         if (result.treasure()) return "";
         String effect = outcome.calc().beacon(result.rig);
-        return effect.isEmpty() ? "Beacon: none picked, see the Setup page" : "Beacon: " + effect;
+        return effect.isEmpty() ? "Beacon: none, pick it on the Stats page" : "Beacon: " + effect;
     }
 
     private void input(Input input, int x1, int y, int x2) {
@@ -665,6 +644,7 @@ public final class View extends Surface {
         Sources.Build build = state.build();
         build.take(state.inputs);
         Sources sources = new Sources(build, p);
+        Sources worn = new Sources(Loadouts.full(build, build.active, state.inputs), p);
         int lx = x1;
         for (int i = 0; i < Loadouts.COUNT; i++) {
             int index = i;
@@ -672,10 +652,18 @@ public final class View extends Surface {
         }
         int top = y1 + 32, middle = x1 + INVENTORY_WIDTH;
         inventory(sources, build, x1, top, middle - 2, y2);
-        sheet(sources, build, middle + 2, top, x2, y2);
+        // Wide enough: the general settings get a column of their own, otherwise they follow below the stats
+        boolean wide = x2 - middle >= 440;
+        int split = wide ? middle + (x2 - middle) * 46 / 100 : x2;
+        sheet(worn, build, middle + 2, top, wide ? split - 2 : x2, y2, !wide);
+        if (wide) {
+            panel(split + 2, top, x2, y2);
+            int y = begin("settings", split + 2, top + 1, x2, y2);
+            end("settings", settings(split + 8, y, x2 - 6));
+        }
     }
 
-    private static final int SLOT = 22, INVENTORY_WIDTH = 4 * SLOT + 62;
+    private static final int SLOT = 22, INVENTORY_WIDTH = 5 * SLOT + 40;
     /** The columns of the inventory: equipment, armor, rod with its parts, pet with what it holds */
     private static final List<List<String>> COLUMNS = List.of(List.of("necklace", "cloak", "belt", "gloves"),
             List.of("helmet", "chestplate", "leggings", "boots"), List.of("rod", "line", "sinker"), List.of("pet", "petitem"));
@@ -689,9 +677,9 @@ public final class View extends Surface {
             }
         }
         Sources.Loadout loadout = build.loadout(build.active);
+        bait(loadout, x1 + 16 + 4 * SLOT, y1 + 17);
         int y = y1 + 17 + 4 * SLOT + 4, wide = x2 - x1 - 46;
         y = setting("Hook", loadout.hook, state.inputs.text(Input.HOOK), Calc.HOOKS, x1, y, wide, value -> loadout.hook = value);
-        y = setting("Bait", loadout.bait, state.inputs.text(Input.BAIT), Calc.BAITS, x1, y, wide, value -> loadout.bait = value);
         c.text("Hooks/h", x1 + 6, y + 2, MUTED);
         field("loadout-hooks", loadout.hooks > 0 ? plain(loadout.hooks) : "auto " + plain(state.inputs.number(Input.HOOKS)), x1 + 52, y, x2 - x1 - 58,
                 loadout.hooks > 0 ? ACCENT : TEXT, false, typed -> {
@@ -705,7 +693,7 @@ public final class View extends Surface {
                     loadout.hooks = 0;
                     built();
                 });
-        tip(x1, y, x2, y + ROW, List.of("Catches per hour with this loadout", "A faster rod or bait catches more: measure it and type it in", "Right-click: the value of the Setup page"));
+        tip(x1, y, x2, y + ROW, List.of("Catches per hour with this loadout", "A faster rod or bait catches more: measure it and type it in", "Right-click: the general value"));
         y += ROW + 4;
         for (String text : wrap("Click a slot to pick. Right-click: back to what you wear.", x2 - x1 - 12)) {
             if (y + 10 > y2) break;
@@ -714,7 +702,34 @@ public final class View extends Surface {
         }
     }
 
-    /** Hook or bait of a loadout; "as now" keeps what is on the rod and in the hotbar */
+    /** The loadout's bait as a slot of its own, next to the pet */
+    private void bait(Sources.Loadout loadout, int x, int y) {
+        String now = state.inputs.text(Input.BAIT), name = loadout.bait.isEmpty() ? now : loadout.bait;
+        boolean none = name.equals(Calc.NONE), over = hover(x, y, x + SLOT - 2, y + SLOT - 2);
+        c.fill(x, y, x + SLOT - 2, y + SLOT - 2, over ? MUTED : loadout.bait.isEmpty() ? LINE : ACCENT);
+        c.fill(x + 1, y + 1, x + SLOT - 3, y + SLOT - 3, FIELD);
+        c.item(none ? "minecraft:light_gray_stained_glass_pane" : "item:" + name, x + 2, y + 2);
+        tip(x, y, x + SLOT - 2, y + SLOT - 2, List.of("Bait: " + (none ? "none" : name), loadout.bait.isEmpty() ? "As in your hotbar" : "Right-click: as in your hotbar"));
+        zone(x, y, x + SLOT - 2, y + SLOT - 2, () -> {
+            List<Surface.Pick> picks = new ArrayList<>();
+            picks.add(new Surface.Pick(now.equals(Calc.NONE) ? "" : "item:" + now, "As now: " + now, "", loadout.bait.isEmpty(), () -> {
+                loadout.bait = "";
+                built();
+            }));
+            for (String bait : Calc.BAITS) {
+                picks.add(new Surface.Pick(bait.equals(Calc.NONE) ? "minecraft:barrier" : "item:" + bait, bait, "", loadout.bait.equals(bait), () -> {
+                    loadout.bait = bait;
+                    built();
+                }));
+            }
+            picker(x, y + SLOT - 1, picks);
+        }, () -> {
+            loadout.bait = "";
+            built();
+        });
+    }
+
+    /** Hook of a loadout; "as now" keeps what is on the rod */
     private int setting(String label, String chosen, String now, List<String> options, int x1, int y, int wide, java.util.function.Consumer<String> take) {
         List<String> all = new ArrayList<>(List.of("as now: " + now));
         all.addAll(options);
@@ -800,27 +815,47 @@ public final class View extends Surface {
         return (slot.equals("pet") ? "pet:" : "item:") + name;
     }
 
-    /** The stats that come out, and what each loadout earns an hour */
-    private void sheet(Sources sources, Sources.Build build, int x1, int y1, int x2, int y2) {
+    /** The stats that come out, the Beacon and what each loadout earns an hour */
+    private void sheet(Sources sources, Sources.Build build, int x1, int y1, int x2, int y2, boolean withSettings) {
         Sources.Total sheet = sources.sheet();
         panel(x1, y1, x2, y2);
         int y = begin("sheet", x1, y1 + 1, x2, y2) + 3;
         c.text("Stats of loadout " + (build.active + 1), x1 + 6, y, ACCENT);
+        if (sheet.bobbinPercent > 0) right("(+Bobbin')", x2 - 6, y, MUTED);
         y += 13;
         for (int i = 0; i < Stat.COUNT; i++) {
             int each = i;
             line(i, x1, y, x2, false);
             left(Stat.NAMES.get(i), x1 + 6, y + 2, x2 - x1 - 70, Stat.colour(i));
-            right(plain(sheet.value[i]), x2 - 6, y + 2, TEXT);
+            // With Bobbin' Time: percent on the fishing stats, flat on Magic Find and Tracking against sea creatures
+            boolean flat = i == Stat.MF || i == Stat.TRACK;
+            double without = Stat.percent(i) ? sheet.value[i] / (1 + sheet.bobbinPercent / 100) : sheet.value[i];
+            double with = flat ? sheet.value[i] + sheet.bobbinPercent : sheet.value[i];
+            right(Math.abs(with - without) < 0.005 ? plain(with) : plain(without) + " (" + plain(with) + ")", x2 - 6, y + 2, TEXT);
             List<String> lines = new ArrayList<>(List.of(Stat.NAMES.get(i) + ": " + plain(sheet.value[i])));
             sheet.parts.stream().filter(part -> part.stat() == each).sorted(Comparator.comparingDouble(part -> -part.value()))
                     .forEach(part -> lines.add("+" + plain(part.value()) + " " + part.name()));
             if (Stat.percent(i) && sheet.bobbinPercent > 0) lines.add("+" + plain(sheet.bobbinPercent) + "% Bobbin' Time");
+            if (flat && sheet.bobbinPercent > 0) lines.add("+" + plain(sheet.bobbinPercent) + " Bobbin' Time, against sea creatures");
             tip(x1, y, x2, y + ROW, lines);
             y += ROW;
         }
         y += 4;
+        Sources.Loadout loadout = build.loadout(build.active);
+        List<String> effects = new ArrayList<>(List.of(Calc.NONE, "Sea Creature Chance", "Magic Find", "Tracking"));
+        int on = Loadouts.full(build, build.active, state.inputs).beacon;
+        left("Beacon", x1 + 6, y + 2, x2 - x1 - 140, MUTED);
+        choice(on < 0 || on >= Stat.COUNT ? Calc.NONE : Stat.NAMES.get(on), effects, x2 - 130, y, 124, loadout.beacon.isEmpty() ? TEXT : ACCENT, value -> {
+            loadout.beacon = value;
+            built();
+        }, () -> {
+            loadout.beacon = "";
+            built();
+        });
+        y += ROW + 1;
+        y = pick(Input.BEACON_LEVEL, state.inputs.text(Input.BEACON_LEVEL), Input.BEACON_LEVEL.options, x1 + 6, y, x2 - 6, 124) + 3;
         y = earnings(build, x1, y, x2);
+        y = beacons(x1, y, x2 - 6);
         List<String> levels = new ArrayList<>(List.of("auto"));
         for (int level = 50; level >= 1; level--) levels.add(String.valueOf(level));
         left("Fishing level", x1 + 6, y + 2, x2 - x1 - 80, MUTED);
@@ -834,14 +869,16 @@ public final class View extends Surface {
                 });
         y += ROW + 2;
         left("Count Builder ticks (accessories, buffs)", x1 + 6, y + 2, x2 - x1 - 40, MUTED);
-        boolean on = build.countTicks, over = hover(x2 - 32, y, x2 - 6, y + ROW - 1);
-        c.fill(x2 - 32, y, x2 - 6, y + ROW - 1, on ? ACCENT_DARK : over ? HOVER : FIELD);
-        c.text(on ? "yes" : "no", x2 - 19 - c.width(on ? "yes" : "no") / 2, y + 2, on ? 0xFFFFFFFF : MUTED);
+        boolean ticked = build.countTicks, over = hover(x2 - 32, y, x2 - 6, y + ROW - 1);
+        c.fill(x2 - 32, y, x2 - 6, y + ROW - 1, ticked ? ACCENT_DARK : over ? HOVER : FIELD);
+        c.text(ticked ? "yes" : "no", x2 - 19 - c.width(ticked ? "yes" : "no") / 2, y + 2, ticked ? 0xFFFFFFFF : MUTED);
         zone(x1, y, x2, y + ROW - 1, () -> {
-            build.countTicks = !on;
+            build.countTicks = !ticked;
             built();
         }, null);
-        end("sheet", y + ROW + 2);
+        y += ROW + 2;
+        if (withSettings) y = settings(x1 + 6, y, x2 - 6);
+        end("sheet", y);
     }
 
     /** Coins an hour of every loadout at the picked spot; a click takes the loadout */
