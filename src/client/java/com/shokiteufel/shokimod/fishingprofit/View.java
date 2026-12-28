@@ -993,7 +993,11 @@ public final class View extends Surface {
         right("Level", middle - 8, top + 4, MUTED);
         int y = begin("attributes", x1, top + 15, middle - 2, y2);
         int index = 0;
-        for (String[] pair : Profile.SHARDS) {
+        for (Map.Entry<String, List<String[]>> group : shardGroups().entrySet()) {
+            if (visible(y)) c.text(group.getKey(), x1 + 4, y + 2, ACCENT);
+            y += ROW + 1;
+            index = 0;
+            for (String[] pair : group.getValue()) {
             if (visible(y)) {
                 int level = p.levelOf(pair[0]);
                 line(index, x1, y, middle - 2, false);
@@ -1005,6 +1009,8 @@ public final class View extends Surface {
             }
             y += ROW;
             index++;
+            }
+            y += 4;
         }
         end("attributes", y);
 
@@ -1025,6 +1031,26 @@ public final class View extends Surface {
             index++;
         }
         end("bestiary", y);
+    }
+
+    private Map<String, List<String[]>> shardGroups;
+
+    /** The shards by what they raise; whatever raises none of the four stands under "Misc" */
+    private Map<String, List<String[]>> shardGroups() {
+        if (shardGroups != null) return shardGroups;
+        shardGroups = new java.util.LinkedHashMap<>();
+        List<Integer> stats = List.of(Stat.FS, Stat.SCC, Stat.TRACK, Stat.MF);
+        for (int stat : stats) shardGroups.put(Stat.NAMES.get(stat), new ArrayList<>());
+        shardGroups.put("Misc", new ArrayList<>());
+        for (String[] pair : Profile.SHARDS) {
+            int stat = Sources.all().stream().filter(source -> source.attribute.equals(pair[0])).flatMap(source -> java.util.Arrays.stream(source.effects))
+                    .map(Sources.Effect::stat).filter(stats::contains).findFirst().orElse(-1);
+            // The echo of an echo has no stat of its own, but belongs to the trackers
+            if (pair[0].startsWith("Echo of E")) stat = Stat.TRACK;
+            shardGroups.get(stat < 0 ? "Misc" : Stat.NAMES.get(stat)).add(pair);
+        }
+        shardGroups.values().removeIf(List::isEmpty);
+        return shardGroups;
     }
 
     /** What the shard gives now and at level 10; a click buys what is missing to get there */
