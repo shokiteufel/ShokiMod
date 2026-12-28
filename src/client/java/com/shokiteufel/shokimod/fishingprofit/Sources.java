@@ -720,7 +720,9 @@ public final class Sources {
         int rarity = Math.min(5, item.rarity() + 1);
         double factor = !kind.isEmpty() ? 1 + 0.02 * item.stars() : slot.equals("pet") ? relicFactor(nameIn("petitem")) : 1;
         for (Effect e : item.effects()) {
-            if (holds.test(e.only())) total.add(item.name(), e.stat(), e.values()[0] * factor, inMenu(e.only()), true);
+            // The Ammonite's Fishing Speed is its "Gift of the Ammonite": levels, not a pet stat, so the Relic does not raise it
+            boolean ability = e.stat() == Stat.FS && item.name().startsWith("Ammonite");
+            if (holds.test(e.only())) total.add(item.name(), e.stat(), e.values()[0] * (ability ? 1 : factor), inMenu(e.only()), true);
         }
         if (item.gems() > 0) total.add(item.name() + ": Perfect Aquamarine", Stat.FS, item.gems() * GEM[rarity], true, true);
         String name = build.reforge.getOrDefault(slot, "");

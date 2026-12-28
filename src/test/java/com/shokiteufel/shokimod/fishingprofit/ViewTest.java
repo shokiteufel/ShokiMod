@@ -272,6 +272,15 @@ class ViewTest {
         assertTrue(new Sources(state.build(), state.profile()).sheet().parts.stream().anyMatch(part -> part.name().startsWith("Mayor Diana")));
     }
 
+    @Test
+    void theRelicLeavesTheGiftOfTheAmmoniteAlone() {
+        state.build().gear.put("pet", "Ammonite (Legendary, HotM 10)");
+        state.build().gear.put("petitem", "Hephaestus Relic");
+        List<Sources.Part> parts = new Sources(state.build(), state.profile()).sheet().parts.stream().filter(p -> p.name().startsWith("Ammonite")).toList();
+        assertTrue(parts.stream().anyMatch(p -> p.stat() == Stat.FS && p.value() == 55), parts.toString());
+        assertTrue(parts.stream().anyMatch(p -> p.stat() == Stat.SCC && p.value() == 22.5), parts.toString());
+    }
+
     private double sheet(int stat) {
         return new Sources(state.build(), state.profile()).sheet().value[stat];
     }
