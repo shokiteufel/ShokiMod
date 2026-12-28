@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
 
@@ -34,11 +35,15 @@ import java.util.function.Supplier;
  */
 public class MinionCalcScreen extends Screen {
 
-    private static final int ROW_HEIGHT = 13;
+    private static final int ROW_HEIGHT = 14;
     private static final int LIST_WIDTH = 480;
-    private static final int LIST_TOP = 122;
+    /** The table spreads up to this width if the window has it */
+    private static final int TABLE_WIDTH = 640;
+    /** Where the slots of the minion menu start, past the names of its rows */
+    private static final int SLOTS_AT = 68;
+    private static final int LIST_TOP = 126;
     /** The minion menu at the top left, and how high one line of an open list is */
-    private static final int MENU_WIDTH = 176;
+    private static final int MENU_WIDTH = 206;
     private static final int OPTION_HEIGHT = 18;
     /** 33 can be had today; two more for what an update may bring */
     private static final int MAX_MINIONS = 35;
@@ -186,7 +191,7 @@ public class MinionCalcScreen extends Screen {
         ItemValue.prefetch();
         calculate();
         int left = width / 2 - LIST_WIDTH / 2;
-        searchField = new EditBox(font, left, 90, MENU_WIDTH, 14, Component.literal("Search"));
+        searchField = new EditBox(font, left, 96, MENU_WIDTH, 14, Component.literal("Search"));
         searchField.setMaxLength(30);
         searchField.setValue(search);
         searchField.setHint(Component.literal("Search minion..."));
@@ -206,7 +211,7 @@ public class MinionCalcScreen extends Screen {
         Choices c = choices();
         int left = width / 2 - LIST_WIDTH / 2;
 
-        int first = 40, second = 62;
+        int first = 40, second = 68;
         slot(left, 0, first, "Fuel", fuel().label, fuelIcon(fuel()), "lime", this::fuelOptions);
         slot(left, 1, first, "Upgrade 1", upgrade(c.upgrade1).label, upgradeIcon(upgrade(c.upgrade1)), "light_blue",
                 () -> upgradeOptions(false));
@@ -218,11 +223,11 @@ public class MinionCalcScreen extends Screen {
                 this::beaconOptions);
         slot(left, 1, second, "Minion Crystal", onOff(c.crystal), c.crystal ? "minecraft:end_crystal" : null, "gray",
                 () -> toggle("Minion Crystal", "minecraft:end_crystal", "+10% (winter +5%)", c.crystal, on -> c.crystal = on));
-        slot(left, 2, second, "Mithril Infusion", onOff(c.infusion), c.infusion ? "MITHRIL_INFUSION" : null, "gray",
+        slot(left, 4, first, "Mithril Infusion", onOff(c.infusion), c.infusion ? "MITHRIL_INFUSION" : null, "gray",
                 () -> toggle("Mithril Infusion", "MITHRIL_INFUSION", "+10%", c.infusion, on -> c.infusion = on));
-        slot(left, 3, second, "Free Will", onOff(c.freeWill), c.freeWill ? "FREE_WILL" : null, "gray",
+        slot(left, 5, first, "Free Will", onOff(c.freeWill), c.freeWill ? "FREE_WILL" : null, "gray",
                 () -> toggle("Free Will", "FREE_WILL", "+10%", c.freeWill, on -> c.freeWill = on));
-        slot(left, 4, second, "Postcard", onOff(c.postcard), c.postcard ? "POSTCARD" : null, "gray",
+        slot(left, 2, second, "Postcard", onOff(c.postcard), c.postcard ? "POSTCARD" : null, "gray",
                 () -> toggle("Postcard", "POSTCARD", "+5%", c.postcard, on -> c.postcard = on));
 
         int x = left + MENU_WIDTH + 6, half = (LIST_WIDTH - MENU_WIDTH - 6) / 2;
@@ -240,7 +245,7 @@ public class MinionCalcScreen extends Screen {
                 option("minecraft:chest", "Collection", c.collection, () -> c.collection = true)));
         boolean payback = c.collection ? c.collectionByPayback : c.byPayback;
         String most = c.collection ? "Items per day" : "Profit per day";
-        dropdown(x + half, 66, half - 4, "Best by", payback ? "Fastest payback" : most, () -> List.of(
+        dropdown(x + half, 66, half - 4, "Sort", payback ? "Fastest payback" : most, () -> List.of(
                 option(null, most, !payback, () -> sortByPayback(false)),
                 option(null, "Fastest payback", payback, () -> sortByPayback(true))));
     }
@@ -251,7 +256,7 @@ public class MinionCalcScreen extends Screen {
     }
 
     private void slot(int left, int column, int y, String title, String current, String icon, String pane, Supplier<List<Option>> list) {
-        controls.add(new Control(left + 48 + column * 22, y, 20, 20, true, title, current,
+        controls.add(new Control(left + SLOTS_AT + column * 22, y, 20, 20, true, title, current,
                 icon != null ? icon : "minecraft:" + pane + "_stained_glass_pane", list));
     }
 
@@ -414,10 +419,12 @@ public class MinionCalcScreen extends Screen {
     }
 
     private void drawControls(GuiGraphicsExtractor graphics, int left, int mouseX, int mouseY) {
-        graphics.fill(left, 26, left + MENU_WIDTH, 86, 0xF0202020);
+        graphics.fill(left, 26, left + MENU_WIDTH, 92, 0xF0202020);
         graphics.text(font, "Minion setup", left + 6, 29, 0xFFBBBBBB, false);
-        graphics.text(font, "Minion", left + 6, 46, 0xFF888888, false);
-        graphics.text(font, "Boosts", left + 6, 68, 0xFF888888, false);
+        graphics.text(font, "Per minion", left + 6, 46, 0xFF888888, false);
+        // The line between what every minion needs and what is set up only once
+        graphics.fill(left + 4, 63, left + MENU_WIDTH - 4, 64, 0xFF666666);
+        graphics.text(font, "Only once", left + 6, 74, 0xFF888888, false);
         for (Control control : controls) {
             boolean over = open == null && control.over(mouseX, mouseY);
             if (control.slot()) {
@@ -513,84 +520,101 @@ public class MinionCalcScreen extends Screen {
         graphics.centeredText(font, "Minion calculator", width / 2, 4, 0xFFFFAA00);
         graphics.centeredText(font, collection ? "Items per day of all minions that count for the collection. Scroll for more."
                 : "24h a day, coins per day of all minions, Bazaar tax taken off. Scroll for more.", width / 2, 15, 0xFFAAAAAA);
-        boolean fuelled = fuel() != MinionCalc.Fuel.NONE;
-        int listX = open == null ? mouseX : -1;
-        if (collection) {
-            drawCollections(graphics, found, left, listX, mouseY, fuelled);
-            drawOnTop(graphics, mouseX, mouseY);
-            return;
-        }
-        graphics.text(font, "Minion", left + 4, LIST_TOP - 11, 0xFF888888, false);
-        graphics.text(font, "Profit/day", left + 138, LIST_TOP - 11, 0xFF888888, false);
-        graphics.text(font, costHeader(), left + 188, LIST_TOP - 11, 0xFF888888, false);
-        graphics.text(font, "Pay off in", left + 240, LIST_TOP - 11, 0xFF888888, false);
-        boolean full = !choices().compactor;
-        if (full) graphics.text(font, "Full in", left + 300, LIST_TOP - 11, 0xFF888888, false);
-        if (fuelled) graphics.text(font, "Fuel brings/day", left + 345, LIST_TOP - 11, 0xFF888888, false);
-
-        MinionCalc.Row hovered = null;
-        for (int i = 0; i < perPage() && scroll + i < found.size(); i++) {
-            int place = found.get(scroll + i);
-            MinionCalc.Row row = rows.get(place);
-            int y = LIST_TOP + i * ROW_HEIGHT;
-            boolean over = listX >= left && listX < left + LIST_WIDTH && mouseY >= y - 2 && mouseY < y + ROW_HEIGHT - 2;
-            if (over) hovered = row;
-            if (over || (i & 1) == 0) graphics.fill(left, y - 2, left + LIST_WIDTH, y + ROW_HEIGHT - 2, over ? 0x40FFFFFF : 0x30000000);
-            boolean incomplete = !row.unpriced().isEmpty();
-            // A minion without this tier counts with its highest one
-            String name = (place + 1) + ". " + row.minion().name + (row.tier() < choices().tier ? " (T" + row.tier() + ")" : "");
-            icon(graphics, row.minion(), left + 2, y);
-            graphics.text(font, name, left + 15, y, 0xFFFFCC66, false);
-            graphics.text(font, ItemValue.format(row.perDay()), left + 138, y, row.perDay() < 0 ? 0xFFFF5555 : 0xFF55FF55, false);
-            graphics.text(font, ItemValue.format(row.cost()) + (incomplete ? " +?" : ""), left + 188, y, 0xFFFF7777, false);
-            graphics.text(font, (incomplete ? "> " : "") + days(row.days()), left + 240, y, incomplete ? 0xFFAAAAAA : 0xFFFFFFFF, false);
-            if (full) graphics.text(font, fillTime(row.fullDays()), left + 300, y, 0xFFFFFFFF, false);
-            if (fuelled) {
-                // With "best fuel" the line says which one that is; none means that no fuel pays off
-                String which = fuel() != MinionCalc.Fuel.BEST ? ""
-                        : row.fuel() == MinionCalc.Fuel.NONE ? " none" : " " + row.fuel().label;
-                graphics.text(font, signed(row.gain()) + which, left + 345, y, row.gain() > 0 ? 0xFF55FF55 : row.gain() < 0 ? 0xFFFF5555 : 0xFF888888, false);
-            }
-        }
-        if (hovered != null) drawTooltip(graphics, hovered, mouseX, mouseY);
+        drawTable(graphics, found, collection, open == null ? mouseX : -1, mouseY, mouseX);
         drawOnTop(graphics, mouseX, mouseY);
     }
 
-    private void drawCollections(GuiGraphicsExtractor graphics, List<Integer> found, int left, int mouseX, int mouseY, boolean fuelled) {
-        graphics.text(font, "Minion", left + 4, LIST_TOP - 11, 0xFF888888, false);
-        graphics.text(font, "Collection", left + 128, LIST_TOP - 11, 0xFF888888, false);
-        graphics.text(font, "Per day", left + 208, LIST_TOP - 11, 0xFF888888, false);
-        graphics.text(font, "30 days", left + 250, LIST_TOP - 11, 0xFF888888, false);
-        graphics.text(font, "Pay off in", left + 294, LIST_TOP - 11, 0xFF888888, false);
+    /** A column of the table: its headline and what a line shows there, with its colour */
+    private record Column(String head, Function<MinionCalc.Row, Cell> cell) {
+    }
+
+    private record Cell(String text, int colour) {
+    }
+
+    private List<Column> columns(boolean collection) {
+        List<Column> columns = new ArrayList<>();
         boolean full = !choices().compactor;
-        if (full) graphics.text(font, "Full in", left + 350, LIST_TOP - 11, 0xFF888888, false);
-        if (fuelled) graphics.text(font, "Fuel, cost/day", left + 398, LIST_TOP - 11, 0xFF888888, false);
+        boolean fuelled = fuel() != MinionCalc.Fuel.NONE;
+        Column payOff = new Column("Pay off in", row -> row.unpriced().isEmpty()
+                ? new Cell(days(row.days()), 0xFFFFFFFF) : new Cell("> " + days(row.days()), 0xFFAAAAAA));
+        Column fullIn = new Column("Full in", row -> new Cell(fillTime(row.fullDays()), 0xFFFFFFFF));
+        if (collection) {
+            columns.add(new Column("Collection", row -> row.mainCollection() == null ? new Cell("no collection", 0xFF888888)
+                    : new Cell(collectionName(row.mainCollection()), 0xFFFFFFFF)));
+            columns.add(new Column("Per day", row -> new Cell(row.mainCollection() == null ? "" : ItemValue.format(row.mainAmount()), 0xFF55FF55)));
+            columns.add(new Column("30 days", row -> new Cell(row.mainCollection() == null ? "" : ItemValue.format(row.mainAmount() * 30), 0xFF55FF55)));
+            columns.add(payOff);
+            if (full) columns.add(fullIn);
+            if (fuelled) {
+                columns.add(new Column("Fuel, cost/day", row -> new Cell(row.fuel() == MinionCalc.Fuel.NONE ? ""
+                        : fuel() == MinionCalc.Fuel.BEST ? row.fuel().label
+                        : row.fuelDay() > 0 ? "-" + ItemValue.format(row.fuelDay()) : "", 0xFFFF7777)));
+            }
+            return columns;
+        }
+        columns.add(new Column("Profit/day", row -> new Cell(ItemValue.format(row.perDay()), row.perDay() < 0 ? 0xFFFF5555 : 0xFF55FF55)));
+        columns.add(new Column(costHeader(), row -> new Cell(ItemValue.format(row.cost()) + (row.unpriced().isEmpty() ? "" : " +?"), 0xFFFF7777)));
+        columns.add(payOff);
+        if (full) columns.add(fullIn);
+        if (fuelled) {
+            columns.add(new Column("Fuel brings/day", row -> {
+                // With "best fuel" the line says which one that is; none means that no fuel pays off
+                String which = fuel() != MinionCalc.Fuel.BEST ? "" : row.fuel() == MinionCalc.Fuel.NONE ? " none" : " " + row.fuel().label;
+                return new Cell(signed(row.gain()) + which, row.gain() > 0 ? 0xFF55FF55 : row.gain() < 0 ? 0xFFFF5555 : 0xFF888888);
+            }));
+        }
+        return columns;
+    }
+
+    private String lineName(int place) {
+        MinionCalc.Row row = rows.get(place);
+        // A minion without this tier counts with its highest one
+        return (place + 1) + ". " + row.minion().name + (row.tier() < choices().tier ? " (T" + row.tier() + ")" : "");
+    }
+
+    private void drawTable(GuiGraphicsExtractor graphics, List<Integer> found, boolean collection, int listX, int mouseY, int mouseX) {
+        List<Column> columns = columns(collection);
+        // Over all lines, not only the visible ones: the columns must not jump while scrolling
+        int[] widths = new int[columns.size() + 1];
+        widths[0] = font.width("Minion");
+        for (int i = 0; i < columns.size(); i++) widths[i + 1] = font.width(columns.get(i).head());
+        for (int place = 0; place < rows.size(); place++) {
+            widths[0] = Math.max(widths[0], 13 + font.width(lineName(place)));
+            for (int i = 0; i < columns.size(); i++) {
+                widths[i + 1] = Math.max(widths[i + 1], font.width(columns.get(i).cell().apply(rows.get(place)).text()));
+            }
+        }
+        int sum = 0;
+        for (int wide : widths) sum += wide;
+        // Room that is left goes between the columns
+        int space = Math.clamp((Math.min(TABLE_WIDTH, width - 8) - sum - 8) / columns.size(), 6, 34);
+        int table = sum + space * columns.size() + 8;
+        int left = Math.max(2, width / 2 - table / 2);
+        int[] at = new int[widths.length];
+        at[0] = left + 4;
+        for (int i = 1; i < at.length; i++) at[i] = at[i - 1] + widths[i - 1] + space;
+
+        graphics.text(font, "Minion", at[0], LIST_TOP - 11, 0xFF888888, false);
+        for (int i = 0; i < columns.size(); i++) graphics.text(font, columns.get(i).head(), at[i + 1], LIST_TOP - 11, 0xFF888888, false);
 
         MinionCalc.Row hovered = null;
         for (int i = 0; i < perPage() && scroll + i < found.size(); i++) {
             int place = found.get(scroll + i);
             MinionCalc.Row row = rows.get(place);
             int y = LIST_TOP + i * ROW_HEIGHT;
-            boolean over = mouseX >= left && mouseX < left + LIST_WIDTH && mouseY >= y - 2 && mouseY < y + ROW_HEIGHT - 2;
+            boolean over = listX >= left && listX < left + table && mouseY >= y - 3 && mouseY < y + ROW_HEIGHT - 3;
             if (over) hovered = row;
-            if (over || (i & 1) == 0) graphics.fill(left, y - 2, left + LIST_WIDTH, y + ROW_HEIGHT - 2, over ? 0x40FFFFFF : 0x30000000);
-            String main = row.mainCollection();
-            icon(graphics, row.minion(), left + 2, y);
-            graphics.text(font, (place + 1) + ". " + row.minion().name, left + 15, y, 0xFFFFCC66, false);
-            graphics.text(font, main == null ? "no collection" : collectionName(main), left + 128, y, main == null ? 0xFF888888 : 0xFFFFFFFF, false);
-            if (main != null) {
-                graphics.text(font, ItemValue.format(row.mainAmount()), left + 208, y, 0xFF55FF55, false);
-                graphics.text(font, ItemValue.format(row.mainAmount() * 30), left + 250, y, 0xFF55FF55, false);
-            }
-            boolean incomplete = !row.unpriced().isEmpty();
-            graphics.text(font, (incomplete ? "> " : "") + days(row.days()), left + 294, y, incomplete ? 0xFFAAAAAA : 0xFFFFFFFF, false);
-            if (full) graphics.text(font, fillTime(row.fullDays()), left + 350, y, 0xFFFFFFFF, false);
-            if (fuelled && row.fuel() != MinionCalc.Fuel.NONE) {
-                String cost = row.fuelDay() > 0 ? " -" + ItemValue.format(row.fuelDay()) : "";
-                graphics.text(font, fuel() == MinionCalc.Fuel.BEST ? row.fuel().label : cost.trim(), left + 398, y, 0xFFFF7777, false);
+            if (over || (i & 1) == 0) graphics.fill(left, y - 3, left + table, y + ROW_HEIGHT - 3, over ? 0x60FFFFFF : 0x80000000);
+            icon(graphics, row.minion(), at[0] - 2, y);
+            graphics.text(font, lineName(place), at[0] + 11, y, 0xFFFFCC66, false);
+            for (int column = 0; column < columns.size(); column++) {
+                Cell cell = columns.get(column).cell().apply(row);
+                graphics.text(font, cell.text(), at[column + 1], y, cell.colour(), false);
             }
         }
-        if (hovered != null) drawCollectionTooltip(graphics, hovered, mouseX, mouseY);
+        if (hovered == null) return;
+        if (collection) drawCollectionTooltip(graphics, hovered, mouseX, mouseY);
+        else drawTooltip(graphics, hovered, mouseX, mouseY);
     }
 
     private static String collectionName(String id) {
