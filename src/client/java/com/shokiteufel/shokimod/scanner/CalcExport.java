@@ -54,7 +54,8 @@ public final class CalcExport {
      * Accessory Bag, the SkyBlock Menu with the profile card, what a stat is made of ("Magic Find ➜ Flat Bonuses") and the perks ("Tasks ➜ Event", "Essence Shop ➜ Ice Essence Shop"), and the skill trees of /hotm and /hotf.
      */
     private static final Pattern TITLE = Pattern.compile(
-            "Stats|Breakdown|Bestiary|Fishing\\s*\\u279C|Attribute Menu|Hunting Box|Accessory Bag|SkyBlock Menu|Flat Bonuses|Tasks\\s*\\u279C|Essence Shop\\s*\\u279C|Heart of the (?:Mountain|Forest)", Pattern.CASE_INSENSITIVE);
+            // The game cuts long titles off: "Sea Creature Chance ➜ Flat Bonu"
+            "Stats|Breakdown|Bestiary|Fishing\\s*\\u279C|Attribute Menu|Hunting Box|Accessory Bag|SkyBlock Menu|Flat Bon|Tasks\\s*\\u279C|Essence Shop\\s*\\u279C|Heart of the (?:Mountain|Forest)", Pattern.CASE_INSENSITIVE);
     /** Trees are scrolled, not turned: the title stays the same while other perks move into view */
     private static final Pattern TREE = Pattern.compile("^Heart of the (?:Mountain|Forest)$");
     private static final Pattern COLOUR_CODE = Pattern.compile("§.");
