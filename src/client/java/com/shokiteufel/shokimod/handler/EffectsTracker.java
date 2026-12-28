@@ -243,12 +243,21 @@ public final class EffectsTracker {
      * after its largest unit, also as "46h" and "1M 2d"; two tonics in a row went from "24h" to "47h" and from "46h" to "2d", so one tonic is 24 hours.
      */
     private static final Pattern BRINE_DRUNK = Pattern.compile("^SALT! You can now charm .+ for (?<time>[0-9dhmsM ]+)!");
+    /** "SALT! You can now charm Sea Creatures Shards for 3d!" - the Oceandy (the user's screenshot), 12 hours each by its description */
+    private static final Pattern OCEANDY_DRUNK = Pattern.compile("^SALT! You can now charm Sea Creatures Shards for (?<time>[0-9dhmsM ]+)!");
+    static final String OCEANDY_NAME = "Oceandy";
+    static final long OCEANDY_MILLIS = 12L * 3_600_000L;
     static final String BRINE_NAME = "Brine Tonic";
     static final long BRINE_MILLIS = 24L * 3_600_000L;
 
     /** Pure: the remaining time after a tonic: what was left plus a day, kept inside the range the line allows */
     static long brineLeft(long leftBefore, long shown) {
-        return fitted(Math.max(0L, leftBefore) + BRINE_MILLIS, shown);
+        return saltLeft(leftBefore, shown, BRINE_MILLIS);
+    }
+
+    /** Pure: the same for any salt, which adds its own length */
+    static long saltLeft(long leftBefore, long shown, long added) {
+        return fitted(Math.max(0L, leftBefore) + added, shown);
     }
 
     /** "SIP! The God Potion grants you powers for 28h 48m!" - the first word changes (SIP, SLURP, GULP) */
@@ -270,6 +279,11 @@ public final class EffectsTracker {
         if (god.find()) {
             long ms = durationOf(god.group("time"));
             return ms > 0L ? new Consumed(GOD_NAME, ms, true) : null;
+        }
+        Matcher oceandy = OCEANDY_DRUNK.matcher(line);
+        if (oceandy.find()) {
+            long ms = durationOf(oceandy.group("time"));
+            return ms > 0L ? new Consumed(OCEANDY_NAME, ms, false, true) : null;
         }
         Matcher brine = BRINE_DRUNK.matcher(line);
         if (brine.find()) {
@@ -315,7 +329,7 @@ public final class EffectsTracker {
 
     private static void consume(Consumed c, long now) {
         EffectEntry entry = entryFor(c);
-        entry.expiry = c.total() ? now + brineLeft(entry.expiry - now, c.millis()) : extended(entry.expiry, now, c.millis());
+        entry.expiry = c.total() ? now + saltLeft(entry.expiry - now, c.millis(), c.name().equals(OCEANDY_NAME) ? OCEANDY_MILLIS : BRINE_MILLIS) : extended(entry.expiry, now, c.millis());
         forget(key(entry.name));
         ModConfig.INSTANCE.saveNow();
         ShokiMod.LOGGER.info("[Effects] consumed {}: +{} -> {} left", c.name(), com.shokiteufel.shokimod.render.hud.EffectsHud.format(c.millis()),

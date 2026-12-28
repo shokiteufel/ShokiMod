@@ -45,6 +45,11 @@ class EffectsConsumeTest {
     }
 
     @Test
+    void theOceandyIsNotTheBrineTonic() {
+        assertEquals(new EffectsTracker.Consumed("Oceandy", 72 * H, false, true), EffectsTracker.consumed("SALT! You can now charm Sea Creatures Shards for 3d!"));
+    }
+
+    @Test
     void theBrineTonicNamesHowLongItLastsFromNow() {
         assertEquals(new EffectsTracker.Consumed("Brine Tonic", 96 * H, false, true), EffectsTracker.consumed("SALT! You can now charm Galatea Sea Creatures Shards for 4d!"));
         assertNull(EffectsTracker.consumed("SALT! Salt overload!"));
