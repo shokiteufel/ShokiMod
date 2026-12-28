@@ -375,7 +375,7 @@ final class SourceTable {
             piece("pet", "Flying Fish (Legendary)", 4, 0, 0, e(Stat.FS, 80)),
             piece("pet", "Dolphin (Mythic)", 5, 0, 0, e(Stat.FS, 20), e(Stat.SCC, 6.5), when("hub", Stat.SCC, 4)),
             piece("pet", "Precursor Drone (Legendary)", 4, 0, 0, e(Stat.SCC, 7.5)),
-            piece("pet", "Ammonite (Legendary, HotM 10)", 4, 0, 0, e(Stat.SCC, 15), e(Stat.FS, 55)),
+            piece("pet", "Ammonite (Legendary, HotM 10)", 4, 0, 0, e(Stat.SCC, 15), e(Stat.FS, 55), when("hollows", Stat.DHC, 5)),
             piece("pet", "Spinosaurus (Legendary)", 4, 0, 0, e(Stat.FS, 50), e(Stat.SCC, 5), e(Stat.TPC, 5)),
             piece("pet", "Bat (Mythic)", 5, 0, 0, e(Stat.FS, 40), e(Stat.SCC, 5), when("farming", Stat.FS, 40), when("farming", Stat.SCC, 5), when("pool:Spooky", Stat.DHC, 5)),
             piece("pet", "Baby Yeti (Legendary)", 4, 0, 0, e(Stat.FS, 50), e(Stat.SCC, 5), when("pool:Winter", Stat.MF, 10)),

@@ -152,6 +152,14 @@ public final class Loadouts {
 
         s.bobbin = sheet.bobbinPercent;
         s.doubleHook = sheet.value[Stat.DHC];
+        // What the Ammonite adds in the Crystal Hollows is added by the calculation itself
+        String swimming = sources.nameIn("pet");
+        if (swimming.contains("Ammonite")) {
+            for (Sources.Part part : sheet.parts) {
+                if (part.stat() == Stat.DHC && part.name().equals(swimming)) s.doubleHook -= part.value();
+            }
+            s.doubleHook = Math.max(0, s.doubleHook);
+        }
         s.seaCreatureChance = sheet.value[Stat.SCC];
         s.magicFind = Math.max(0, plain.value[Stat.MF]);
         s.tracking = Math.max(0, plain.value[Stat.TRACK]);

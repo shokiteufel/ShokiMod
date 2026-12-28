@@ -577,7 +577,7 @@ public final class Sources {
             if (shard ? !shards || java.util.Arrays.stream(source.effects).noneMatch(e -> holds.test(e.only()))
                     : mush ? !build.mixin
                     : build.mixin && source.one.equals("mush") ? true
-                    : source.note.startsWith("mayor perk") && !build.countTicks || source.one.equals("beacon") || source.one.equals("bait") || source.name.equals(CHUMCAP)) continue;
+                    : (source.note.startsWith("mayor perk") || source.name.equals(TEMPLE)) && !build.countTicks || source.one.equals("beacon") || source.one.equals("bait") || source.name.equals(CHUMCAP)) continue;
             int level = mush ? source.max : level(source);
             if (level == 0) continue;
             String name = source.nameAt(level) + (accessory ? " (Accessory)" : source.attribute.isEmpty() ? "" : " (" + source.note + ")");
