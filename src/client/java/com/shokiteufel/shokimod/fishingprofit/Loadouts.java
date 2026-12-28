@@ -16,6 +16,23 @@ public final class Loadouts {
 
     private static final Pattern TYPE = Pattern.compile("\\b(FISHING ROD|FISHING WEAPON|ROD|HELMET|CHESTPLATE|LEGGINGS|BOOTS|NECKLACE|CLOAK|BELT|GLOVES|BRACELET)$");
 
+    /** Each entry is an upgrade of the ones before it */
+    private static final List<List<String>> UPGRADES = List.of(
+            List.of("Fishing Rod", "Challenging Rod", "Rod of Champions", "Rod of Legends", "Rod of the Sea"),
+            List.of("Magma Rod", "Inferno Rod", "Hellfire Rod"),
+            List.of("Taurus Helmet", "Thunder Helmet", "Magma Lord Helmet"),
+            List.of("Flaming Chestplate", "Thunder Chestplate", "Magma Lord Chestplate"),
+            List.of("Moogma Leggings", "Thunder Leggings", "Magma Lord Leggings"),
+            List.of("Slug Boots", "Thunder Boots", "Magma Lord Boots"),
+            List.of("Thunderbolt Necklace", "Magma Lord Necklace"),
+            List.of("Bronze Hunter Helmet", "Silver Hunter Helmet", "Gold Hunter Helmet", "Diamond Hunter Helmet"),
+            List.of("Bronze Hunter Chestplate", "Silver Hunter Chestplate", "Gold Hunter Chestplate", "Diamond Hunter Chestplate"),
+            List.of("Bronze Hunter Leggings", "Silver Hunter Leggings", "Gold Hunter Leggings", "Diamond Hunter Leggings"),
+            List.of("Bronze Hunter Boots", "Silver Hunter Boots", "Gold Hunter Boots", "Diamond Hunter Boots"),
+            List.of("Ichthyic Cloak", "Finwave Cloak", "Gillsplash Cloak"),
+            List.of("Ichthyic Belt", "Finwave Belt", "Gillsplash Belt"),
+            List.of("Ichthyic Gloves", "Finwave Gloves", "Gillsplash Gloves"));
+
     private Loadouts() {
     }
 
@@ -43,6 +60,29 @@ public final class Loadouts {
         if (name.contains("Implosion Belt")) return true;
         double[] stats = Sources.worn(new Gear(slot, name, lore));
         return stats[Stat.FS] > 0 || stats[Stat.SCC] > 0 || stats[Stat.DHC] > 0 || stats[Stat.TPC] > 0 || stats[Stat.TRC] > 0 || stats[Stat.HF] > 0;
+    }
+
+    /** Which piece of the table an item of the player's is: its name carries reforge and stars around it. "" = none */
+    static String tableName(String slot, String own) {
+        String found = "";
+        for (String name : Sources.itemsFor(slot)) {
+            if (own.contains(name) && name.length() > found.length()) found = name;
+        }
+        return found;
+    }
+
+    /** Whether something the player has makes this piece of the table pointless to pick: the same one, or an upgrade of it */
+    static boolean outgrown(String name, java.util.Collection<String> have) {
+        return have.contains(name) || upgraded(name, have);
+    }
+
+    /** Whether the player has an upgrade of this piece */
+    static boolean upgraded(String name, java.util.Collection<String> have) {
+        for (List<String> line : UPGRADES) {
+            int at = line.indexOf(name);
+            if (at >= 0) return line.subList(at + 1, line.size()).stream().anyMatch(have::contains);
+        }
+        return false;
     }
 
     /** The pet of the calculation for a pet of the builder's table; the calculation only knows those that change something */

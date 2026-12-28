@@ -226,6 +226,21 @@ class ViewTest {
         assertTrue(sheet(Stat.FS) != before);
     }
 
+    @Test
+    void whatThePlayerHasHidesItsLowerTiers() {
+        assertEquals("Giant Fishing Rod", Loadouts.tableName("rod", "Stiff Giant Fishing Rod"));
+        assertEquals("Hellfire Rod", Loadouts.tableName("rod", "Chomp Hellfire Rod ✪✪✪✪✪"));
+        List<String> have = List.of("Rod of the Sea", "Thunder Helmet");
+        for (String gone : List.of("Rod of the Sea", "Rod of Legends", "Fishing Rod", "Taurus Helmet", "Thunder Helmet")) {
+            assertTrue(Loadouts.outgrown(gone, have), gone);
+        }
+        for (String stays : List.of("Hellfire Rod", "Giant Fishing Rod", "Magma Lord Helmet", "Flaming Chestplate")) {
+            assertFalse(Loadouts.outgrown(stays, have), stays);
+        }
+        // Own copies of the best one stay, however many there are
+        assertFalse(Loadouts.upgraded("Rod of the Sea", have));
+    }
+
     private double sheet(int stat) {
         return new Sources(state.build(), state.profile()).sheet().value[stat];
     }

@@ -189,7 +189,8 @@ public final class Profile {
 
     public Gear worn(String kind) {
         for (Gear piece : gear) {
-            if (piece.kind.equals(kind)) return piece;
+            // The rod slot of the menu shows whatever was in the hand
+            if (piece.kind.equals(kind) && !(kind.equals("rod") && !piece.name.contains("Rod") && !Loadouts.slotOf(piece.lore).equals("rod"))) return piece;
         }
         return null;
     }

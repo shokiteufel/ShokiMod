@@ -760,9 +760,16 @@ public final class View extends Surface {
             build.gear.put(slot, "-");
             built();
         }));
+        // What the player has of the table's pieces, worn or remembered: those and what they are upgrades of drop out of the table
+        java.util.Set<String> have = new java.util.HashSet<>();
+        Gear on = state.profile().worn(slot);
+        if (on != null) have.add(Loadouts.tableName(slot, on.name));
+        state.profile().owned.forEach((own, gear) -> {
+            if (gear.kind.equals(slot)) have.add(Loadouts.tableName(slot, own));
+        });
         // The player's own rods and pieces before those of the table
         state.profile().owned.forEach((own, gear) -> {
-            if (!gear.kind.equals(slot)) return;
+            if (!gear.kind.equals(slot) || Loadouts.upgraded(Loadouts.tableName(slot, own), have)) return;
             picks.add(new Surface.Pick(icon(slot, own), own, "yours", chosen.equals(Sources.OWN + own), () -> {
                 build.gear.put(slot, Sources.OWN + own);
                 build.reforge.remove(slot);
@@ -770,6 +777,7 @@ public final class View extends Surface {
             }));
         });
         for (String item : Sources.itemsFor(slot)) {
+            if (Loadouts.outgrown(item, have) && !chosen.equals(item)) continue;
             picks.add(new Surface.Pick(icon(slot, item), item, Sources.brief(slot, item), chosen.equals(item), () -> {
                 build.gear.put(slot, item);
                 built();
