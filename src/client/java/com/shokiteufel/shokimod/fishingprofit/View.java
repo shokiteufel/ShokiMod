@@ -719,8 +719,14 @@ public final class View extends Surface {
         FishingProfit.Outcome outcome = state.outcome();
         if (outcome != null && !outcome.rows().isEmpty()) {
             c.text("Map", x1 + 6, y + 2, MUTED);
-            choice(picked(outcome).worn().spot.name(), outcome.rows().stream().map(row -> row.worn().spot.name()).sorted().toList(),
-                    x1 + 30, y, x2 - x1 - 36, TEXT, state::spot, null);
+            // One entry for each island; its best spot is the one the rest of the page speaks of
+            String island = Loadouts.placeOf(picked(outcome).worn().spot);
+            choice(island, outcome.rows().stream().map(row -> Loadouts.placeOf(row.worn().spot)).distinct().sorted().toList(),
+                    x1 + 30, y, x2 - x1 - 36, TEXT, name -> {
+                        if (name.equals(island)) return;
+                        outcome.rows().stream().filter(row -> Loadouts.placeOf(row.worn().spot).equals(name)).findFirst()
+                                .ifPresent(row -> state.spot(row.worn().spot.name()));
+                    }, null);
             y += ROW + 4;
         }
         for (String text : wrap("Click a slot to pick. Right-click: back to what you wear.", x2 - x1 - 12)) {
@@ -909,13 +915,16 @@ public final class View extends Surface {
     private int earnings(Sources.Build build, int x1, int y, int x2) {
         FishingProfit.Outcome outcome = state.outcome();
         if (outcome == null || outcome.rows().isEmpty()) return y;
-        String spot = picked(outcome).worn().spot.name();
-        left("Per hour at " + spot, x1 + 6, y + 2, x2 - x1 - 12, ACCENT);
+        String island = Loadouts.placeOf(picked(outcome).worn().spot);
+        List<String> spots = outcome.rows().stream().map(row -> row.worn().spot).filter(spot -> Loadouts.placeOf(spot).equals(island))
+                .map(Calc.Spot::name).toList();
+        left("Per hour on " + island + (spots.size() > 1 ? " (best spot)" : ""), x1 + 6, y + 2, x2 - x1 - 12, ACCENT);
         y += ROW + 1;
-        double most = outcome.loadouts().stream().mapToDouble(values -> values.getOrDefault(spot, 0.0)).max().orElse(0);
+        java.util.function.ToDoubleFunction<Map<String, Double>> best = values -> spots.stream().mapToDouble(spot -> values.getOrDefault(spot, 0.0)).max().orElse(0);
+        double most = outcome.loadouts().stream().mapToDouble(best).max().orElse(0);
         for (int i = 0; i < outcome.loadouts().size(); i++) {
             int index = i;
-            double value = outcome.loadouts().get(i).getOrDefault(spot, 0.0);
+            double value = best.applyAsDouble(outcome.loadouts().get(i));
             line(i, x1, y, x2, build.active == i);
             left("Loadout " + (i + 1), x1 + 6, y + 2, x2 - x1 - 70, build.active == i ? ACCENT : TEXT);
             right(coins(value) + "/h", x2 - 6, y + 2, value >= most ? GOOD : GOLD);
