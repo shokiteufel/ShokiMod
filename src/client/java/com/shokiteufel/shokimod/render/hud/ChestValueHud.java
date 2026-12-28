@@ -35,7 +35,23 @@ public final class ChestValueHud {
     /** This far a slot may lie beyond the edge without it mattering */
     private static final int SLACK = 8;
 
+    /** For a panel that would leave the screen: it gets smaller down to this part of its size, past that it moves to the left */
+    private static final float SMALLEST_ON_SCREEN = 0.7f;
+
     private ChestValueHud() {
+    }
+
+    /**
+     * Pure: keeps the panel inside the right edge of the screen - the long item names would otherwise run out of the picture.
+     *
+     * @param wide the width of the panel at size 1
+     */
+    static WindowRoom.Spot onScreen(WindowRoom.Spot own, float wide, int screenWidth) {
+        float room = screenWidth - ShopValueHud.MARGIN - own.x();
+        if (wide <= 0 || wide * own.scale() <= room) return own;
+        float scale = Math.max(room / wide, own.scale() * SMALLEST_ON_SCREEN);
+        float x = Math.min(own.x(), screenWidth - ShopValueHud.MARGIN - wide * scale);
+        return new WindowRoom.Spot((float) Math.floor(Math.max(ShopValueHud.MARGIN, x)), own.y(), scale);
     }
 
     /** Should the panel be drawn now? */

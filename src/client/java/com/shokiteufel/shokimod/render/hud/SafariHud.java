@@ -985,6 +985,11 @@ public final class SafariHud {
                 scale = spot.scale();
             }
         }
+        if (panel == Panel.CHEST_VALUE) {
+            WindowRoom.Spot fitted = ChestValueHud.onScreen(new WindowRoom.Spot(x, y, scale), content.width(font), graphics.guiWidth());
+            x = fitted.x();
+            scale = fitted.scale();
+        }
         graphics.pose().pushMatrix();
         graphics.pose().translate(x, y);
         graphics.pose().scale(scale, scale);
