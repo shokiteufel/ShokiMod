@@ -303,6 +303,22 @@ class ViewTest {
         assertEquals(Calc.NONE, new Sources(build, state.profile()).rodHook("Hotspot Hook"));
     }
 
+    @Test
+    void theKuudraPetsTrophyChanceCountsOnTheCrimsonIsleOnly() {
+        List<String> lore = List.of("Trophy Bait", "Grants +15\ue02a Trophy Chance while", "on the Crimson Isle.");
+        assertEquals(15, FishingProfit.trophyBaitOf("[Lvl 100] Kuudra", lore));
+        assertEquals(0, FishingProfit.trophyBaitOf("[Lvl 100] Ammonite", lore));
+        state.build().place = "Hub";
+        double without = sheet(Stat.TPC);
+        state.build().place = "Crimson Isle";
+        double there = sheet(Stat.TPC);
+        state.profile().trophyBait = 15;
+        double boost = 1 + new Sources(state.build(), state.profile()).sheet().bobbinPercent / 100;
+        assertEquals(there + 15 * boost, sheet(Stat.TPC), 0.01);
+        state.build().place = "Hub";
+        assertEquals(without, sheet(Stat.TPC), 0.01);
+    }
+
     private double sheet(int stat) {
         return new Sources(state.build(), state.profile()).sheet().value[stat];
     }

@@ -34,6 +34,8 @@ public final class FishingProfit {
 
     /** What the file keeps */
     static final class Saved {
+        /** Trophy Chance of the Kuudra pet, which is only shown in the pet menu and on the Crimson Isle */
+        double trophyBait;
         /** Goes up when a value in the file gets another meaning; 0 = written before 2.16.3 */
         int version;
         /** Set by opening the window for the first time: from then on the menus are read */
@@ -65,8 +67,27 @@ public final class FishingProfit {
 
     private static final int MOST_OWNED = 150;
 
+    private static final java.util.regex.Pattern TROPHY_CHANCE = java.util.regex.Pattern.compile("Grants \\+([\\d.]+)\\D{0,3}Trophy Chance");
+
+    /** The Trophy Chance a Kuudra pet's description names, or 0: its perk counts without the pet being out */
+    static double trophyBaitOf(String name, List<String> lore) {
+        if (!name.contains("Kuudra") || lore.stream().noneMatch(line -> line.trim().equals("Trophy Bait"))) return 0;
+        java.util.regex.Matcher m = TROPHY_CHANCE.matcher(String.join(" ", lore));
+        return m.find() ? Double.parseDouble(m.group(1)) : 0;
+    }
+
     /** An item of the player's that a loadout could wear; the game's side calls this for what lies in the inventory and the storages */
     public static void remember(String name, List<String> lore) {
+        double bait = inUse() ? trophyBaitOf(name, lore) : 0;
+        if (bait > stored().trophyBait) {
+            stored().trophyBait = bait;
+            if (instance != null) {
+                instance.stale = true;
+                instance.save();
+            } else {
+                ownedDirty = true;
+            }
+        }
         String slot = Loadouts.slotOf(lore);
         if (!inUse() || name.isEmpty() || !Loadouts.useful(slot, name, lore)) return;
         Owned now = new Owned(slot, List.copyOf(lore));
@@ -291,6 +312,13 @@ public final class FishingProfit {
         stale = false;
         long turn = ++asked;
         profile.owned = owned();
+        for (Profile.Bonus bonus : profile.bonuses("Trophy Chance")) {
+            if (bonus.name().contains(SourceTable.TROPHY_BAIT) && bonus.value() > saved.trophyBait) {
+                saved.trophyBait = bonus.value();
+                save();
+            }
+        }
+        profile.trophyBait = saved.trophyBait;
         Profile now = profile;
         PriceList worth = prices;
         int active = saved.build.active;

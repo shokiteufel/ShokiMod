@@ -60,6 +60,8 @@ final class SourceTable {
         return source;
     }
 
+    static final String TROPHY_BAIT = "Trophy Bait";
+
     private static Source perLevel(String name, int max, String note, Effect... effects) {
         Source source = other(name, note, effects);
         source.max = max;
@@ -254,6 +256,7 @@ final class SourceTable {
             steps(new String[] { "Applicant's Statement", "Student's Studies", "Master's Thesis", "PhD's Grimoire" }, "accessory", e(Stat.TPC, 1, 2, 3, 4), when("type:Animal", Stat.MF, 1, 2, 3, 4)),
             other("Pearl of the Lotus", "Golden Pearl", e(Stat.TPC, 2.5)),
             other("Pearl of the Swamp", "Golden Pearl", e(Stat.TRC, 1)),
+            perLevel(TROPHY_BAIT, 20, "passive perk of the Kuudra pet, the level is its Trophy Chance", when("crimson", Stat.TPC, 1)),
             steps(new String[] { "Junk Talisman", "Junk Ring", "Junk Artifact" }, "accessory", when("bayou", Stat.TRC, 2.5, 5, 7.5)),
             other("Crab Rave", "players with a Hermit Crab", when("pet:Hermit Crab", Stat.TRC, 0.2, 0.4, 0.6, 0.8, 1)),
             // Other: Magic Find

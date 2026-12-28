@@ -250,6 +250,8 @@ public final class Sources {
             double value = profile.beacon(Stat.NAMES.get(source.effects[0].stat()));
             return value <= 0 ? (int) value : levelFor(source, source.effects[0], value);
         }
+        // The list of bonuses names it only on the Crimson Isle, so what was seen once is kept
+        if (source.name.equals(SourceTable.TROPHY_BAIT)) return profile.trophyBait > 0 ? (int) Math.min(source.max, Math.round(profile.trophyBait)) : -1;
         if (source.name.equals(TEMPLE)) return profile.temple < 0 ? -1 : profile.temple > 0 ? 1 : 0;
         if (TASKS.contains(source.name) || source.note.startsWith("Witches Stew")) {
             Profile.Task task = profile.tasks.get(Profile.lower(source.name));

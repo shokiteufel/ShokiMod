@@ -109,7 +109,7 @@ public final class FishingProfitReader {
         if (!(client.gui.screen() instanceof AbstractContainerScreen<?> open)) return;
         String title = open.getTitle().getString();
         // Only windows that hold the player's own things: a shop or the Auction House shows other people's
-        if (!(title.contains("Ender Chest") || title.contains("Backpack") || title.contains("Wardrobe") || title.contains("Equipment"))) return;
+        if (!(title.contains("Ender Chest") || title.contains("Backpack") || title.contains("Wardrobe") || title.contains("Equipment") || title.matches("(\\(\\d+/\\d+\\) )?Pets.*"))) return;
         for (Slot slot : open.getMenu().slots) {
             if (slot.container != own) remember(slot.getItem());
         }

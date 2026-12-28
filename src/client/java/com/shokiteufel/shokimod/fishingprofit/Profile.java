@@ -129,6 +129,8 @@ public final class Profile {
     /** Stat in lower case to what it is made of */
     /** Rods and pieces of the player that were seen in the inventory or a storage, by name: for the loadouts */
     public Map<String, Gear> owned = new java.util.LinkedHashMap<>();
+    /** Trophy Chance of the Kuudra pet's passive perk; 0 = never seen */
+    public double trophyBait;
     private final Map<String, List<Bonus>> bonuses = new HashMap<>();
     /** Stats whose list of bonuses was read on every page: what is missing there, the player does not have */
     private final Set<String> bonusesComplete = new HashSet<>();
