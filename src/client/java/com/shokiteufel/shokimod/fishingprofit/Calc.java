@@ -145,6 +145,8 @@ public final class Calc {
         public double tracking;
         public double huntingFortune;
         public double charm;
+        /** The two salts that add Charm Chance on sea creatures, which the stat menu does not show */
+        public boolean oceandy, brineTonic;
         /** What Bobbin' Time adds to Magic Find and Tracking on sea creatures, all bobbers together */
         public double bobbin;
         public Rig rig = new Rig(NONE, NONE, NONE);
@@ -654,13 +656,20 @@ public final class Calc {
                 row.drops.merge("SHARK_FIN", fins, Double::sum);
             }
             if (c.shard.isEmpty()) continue;
-            double charm = c.elusive ? 1 : Math.min(100, s.charm) / 100;
+            double charm = c.elusive ? 1 : Math.min(100, charm(s, result.spot)) / 100;
             // No loot share factor: every shared kill gives the full shard chance
             double expected = kills * charm * (1 + (s.huntingFortune + karma(c)) / 100);
             if (expected <= 0) continue;
             result.add(c.shard, shardName(c), expected, shared);
             row.drops.merge(c.shard, expected, Double::sum);
         }
+    }
+
+    private static final double OCEANDY = 1.38, BRINE_TONIC = 2.75;
+
+    /** Charm Chance against the sea creatures of a spot */
+    static double charm(Settings s, Spot spot) {
+        return s.charm + (s.oceandy ? OCEANDY : 0) + (s.brineTonic && spot.foragingIsland ? BRINE_TONIC : 0);
     }
 
     // ------------------------------------------------------------------ treasure

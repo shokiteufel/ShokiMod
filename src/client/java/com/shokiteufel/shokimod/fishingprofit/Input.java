@@ -35,6 +35,8 @@ public enum Input {
     BAIT_COST(Section.BAIT, "Subtract the bait's price", true, "Bait is bought on the Bazaar."),
 
     HOTSPOT_TONIC(Section.PERKS, "Hotspot Tonic", "From /effects. +10% hotspot creature chance."),
+    OCEANDY(Section.PERKS, "Oceandy (+1.38 Charm)", "A salt, 12 hours: Charm Chance towards every sea creature, on top of the number in /stats."),
+    BRINE_TONIC(Section.PERKS, "Brine Tonic (+2.75 Charm)", "A salt, 24 hours: Charm Chance on the sea creatures of Moonglade Marsh and Torrhus Canyon, on top of the number in /stats."),
     CHUMCAP(Section.PERKS, "Chumcap Buckets", "You and every player with you placed one, 4 count at most. Each gives +4 Fishing Speed (Builder) and 1 Chum per creature, your own brings the Agarimoo."),
     DRAKE_PIPER(Section.PERKS, "Drake Piper", "Ice Essence Shop: +10% Reindrake in Jerry's Workshop. From /sblevel, Essence Shop Tasks, Ice Essence Shop."),
     SPOOKY_SAVANT(Section.PERKS, "Spooky Savant level", "0", "Perk from Doug, 5 at most: +1% Spooky chance per level. From /sblevel, Event Tasks."),

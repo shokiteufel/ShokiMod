@@ -238,6 +238,18 @@ class CalcTest {
     }
 
     @Test
+    void theSaltsAddCharmWhereTheyWork() {
+        Calc.Settings s = new Calc.Settings();
+        s.charm = 3.6;
+        Calc.Spot marsh = Calc.SPOTS.stream().filter(spot -> spot.name().equals("Torrhus Canyon")).findFirst().orElseThrow();
+        Calc.Spot isle = Calc.SPOTS.stream().filter(spot -> spot.name().equals("Crimson Isle (lava)")).findFirst().orElseThrow();
+        s.oceandy = true;
+        s.brineTonic = true;
+        assertEquals(7.73, Calc.charm(s, marsh), 1e-9);
+        assertEquals(4.98, Calc.charm(s, isle), 1e-9);
+    }
+
+    @Test
     void shardsMissingToLevelTen() {
         Profile profile = new Profile();
         String[] cinderbat = Profile.SHARDS.stream().filter(shard -> shard[1].equals("Cinderbat")).findFirst().orElseThrow();

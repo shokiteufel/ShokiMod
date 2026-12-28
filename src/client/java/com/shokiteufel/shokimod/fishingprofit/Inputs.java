@@ -171,6 +171,8 @@ public final class Inputs {
         s.tracking = Math.max(0, number(Input.TRACKING) + beacon(Stat.TRACK, Input.TRACKING, Input.BEACON_TRACKING));
         s.huntingFortune = number(Input.HUNTING_FORTUNE);
         s.charm = number(Input.CHARM);
+        s.oceandy = on(Input.OCEANDY);
+        s.brineTonic = on(Input.BRINE_TONIC);
         s.bobbin = (bobbin() < 0 ? Math.min(4, number(Input.BOBBIN)) : 4 * Sources.BOBBIN_VALUE[bobbin()]) * bobbers();
         s.beacon = activeBeacon();
         s.beaconLevel = activeLevel();
@@ -283,6 +285,9 @@ public final class Inputs {
             if (!rarity.isEmpty()) out.put(Input.PET, Calc.PETS.contains(full) ? full : Calc.NONE);
         }
         if (live.effects != null) out.put(Input.HOTSPOT_TONIC, String.valueOf(live.effects.contains("Hotspot Tonic")));
+        if (live.effects != null) out.put(Input.BRINE_TONIC, String.valueOf(live.effects.contains("Brine Tonic")));
+        // The effect list does not know this salt for sure: only its presence says something
+        if (live.effects != null && live.effects.contains("Oceandy")) out.put(Input.OCEANDY, "true");
 
         for (int i = 1; i < Calc.BAIT_ACCESSORIES.size(); i++) {
             String accessory = Calc.BAIT_ACCESSORIES.get(i);
