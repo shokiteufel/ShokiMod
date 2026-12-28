@@ -691,7 +691,7 @@ public final class View extends Surface {
                 // The hook is no gear of the table but one of the loadout's own choices, like the bait
                 if (kind.equals("hook")) {
                     Sources.Loadout own = build.loadout(build.active);
-                    part("Hook", own.hook, state.inputs.text(Input.HOOK), Calc.HOOKS, sx, sy, value -> own.hook = value);
+                    part("Hook", own.hook, sources.rodHook(state.inputs.text(Input.HOOK)), Calc.HOOKS, sx, sy, value -> own.hook = value);
                 } else {
                     slot(sources, build, kind, sx, sy);
                 }

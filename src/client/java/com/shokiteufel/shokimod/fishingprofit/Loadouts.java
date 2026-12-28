@@ -140,7 +140,7 @@ public final class Loadouts {
         Sources.Total treasure = new Sources(elsewhere, profile).sheet();
 
         String pet = sources.choice("pet").isEmpty() ? s.rig.pet() : calcPet(sources.choice("pet"));
-        String hook = loadout.hook.isEmpty() ? s.rig.hook() : loadout.hook;
+        String hook = loadout.hook.isEmpty() ? sources.rodHook(s.rig.hook()) : loadout.hook;
         String bait = loadout.bait.isEmpty() ? s.rig.bait() : loadout.bait;
         s.rig = new Calc.Rig(hook, bait, pet);
         if (loadout.hooks > 0) s.hooks = loadout.hooks;

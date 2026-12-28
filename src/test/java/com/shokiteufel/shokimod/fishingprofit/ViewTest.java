@@ -281,6 +281,28 @@ class ViewTest {
         assertTrue(parts.stream().anyMatch(p -> p.stat() == Stat.SCC && p.value() == 22.5), parts.toString());
     }
 
+    @Test
+    void theWornPetCountsWhatItsStatLinesLeaveOut() {
+        state.profile().gear.removeIf(piece -> piece.kind.equals("pet"));
+        double plain = sheet(Stat.FS);
+        double boost = 1 + new Sources(state.build(), state.profile()).sheet().bobbinPercent / 100;
+        state.profile().gear.add(new Gear("pet", "[Lvl 100] Precursor Drone", List.of("Speed: +25", "", "Held Item: Burnt Texts", "", "LEGENDARY PET")));
+        assertEquals(plain - 50 * boost, sheet(Stat.FS), 0.01);
+        state.profile().gear.removeIf(piece -> piece.kind.equals("pet"));
+        state.profile().gear.add(new Gear("pet", "[Lvl 100] Ammonite", List.of("Sea Creature Chance: +15%", "", "LEGENDARY PET")));
+        assertEquals(plain + 55 * boost, sheet(Stat.FS), 0.01);
+    }
+
+    @Test
+    void theHookComesFromTheRodOfTheSetup() {
+        state.profile().owned.put("Stiff Rod", new Gear("rod", "Stiff Rod", List.of("\u0d9e Spooky Hook", "Grants a chance.", "", "MYTHIC FISHING ROD")));
+        Sources.Build build = new Sources.Build();
+        build.gear.put("rod", Sources.OWN + "Stiff Rod");
+        assertEquals("Spooky Hook", new Sources(build, state.profile()).rodHook("Hotspot Hook"));
+        build.gear.put("rod", "-");
+        assertEquals(Calc.NONE, new Sources(build, state.profile()).rodHook("Hotspot Hook"));
+    }
+
     private double sheet(int stat) {
         return new Sources(state.build(), state.profile()).sheet().value[stat];
     }

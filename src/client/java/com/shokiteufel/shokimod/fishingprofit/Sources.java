@@ -371,6 +371,14 @@ public final class Sources {
         return chosen.isEmpty() ? profile.worn(slot) : null;
     }
 
+    /** The hook on the rod of this setup; {@code otherwise} where the rod is not known by its description (picked from the table) */
+    String rodHook(String otherwise) {
+        if (choice("rod").equals("-")) return Calc.NONE;
+        Gear rod = piece("rod");
+        if (rod == null) return otherwise;
+        return Calc.HOOKS.contains(rod.hook) ? rod.hook : Calc.NONE;
+    }
+
     /** What is chosen for a slot: the name of a wiki item, "" = the game's piece, "-" = nothing, "own:..." = a remembered item */
     public String choice(String slot) {
         return build.gear.getOrDefault(slot, "");
@@ -685,18 +693,32 @@ public final class Sources {
                 String owner = choice(petItem ? "pet" : "rod");
                 boolean otherOwner = !owner.isEmpty() && !owner.startsWith(OWN);
                 for (Effect e : part.effects()) {
-                    if ((!e.only().isEmpty() || otherOwner) && holds.test(e.only())) total.add(part.name(), e.stat(), e.values()[0], inMenu(e.only()), true);
+                    // A pet lists what its item adds, not what it takes away: Burnt Texts' -50 Fishing Speed stands only in the text
+                    boolean unlisted = petItem && e.values()[0] < 0;
+                    if ((!e.only().isEmpty() || otherOwner || unlisted) && holds.test(e.only())) total.add(part.name(), e.stat(), e.values()[0], inMenu(e.only()), true);
                 }
                 continue;
             }
             if (chosen.isEmpty() || chosen.startsWith(OWN)) {
                 addWorn(total, slot);
+                if (slot.equals("pet")) addAbility(total);
                 continue;
             }
             Item item = find(slot, chosen);
             if (item != null) addPicked(total, slot, item, holds);
         }
         addSets(total, holds);
+    }
+
+    /** The Ammonite's Fishing Speed comes from an ability, which its stat lines do not hold; taken from the table (Mining 60, Fishing 50) */
+    private void addAbility(Total total) {
+        String name = nameIn("pet");
+        if (!name.contains("Ammonite")) return;
+        Item table = find("pet", "Ammonite (Legendary, HotM 10)");
+        if (table == null) return;
+        for (Effect e : table.effects()) {
+            if (e.stat() == Stat.FS) total.add(name, Stat.FS, e.values()[0], false, true);
+        }
     }
 
     /** The piece as the game described it */
