@@ -302,7 +302,7 @@ public final class Sources {
             return bar < 0 ? bonus.name().equals(known) : bonus.name().equals(known.substring(0, bar)) && bonus.category().equals(known.substring(bar + 1));
         }
         for (int step = 1; step <= (source.steps == null ? 1 : source.steps.length); step++) {
-            // "Pulse Ring (tier 2)" is a Pulse Ring
+            // "Beastslayer's Codex (Mythic)" is a Beastslayer's Codex
             String name = source.nameAt(step).replaceAll(" \\(.*", "");
             if (bonus.name().equals(name) || bonus.name().endsWith(" " + name)) return true;
         }
@@ -574,12 +574,14 @@ public final class Sources {
         }
         for (Source source : all()) {
             boolean shard = source.section == Source.SHARD;
-            // Shards that only count somewhere stay out; ticked buffs only with the switch. Beacon and bait are picked elsewhere
+            // Shards that only count somewhere stay out. Accessories of the bag always count, other ticks only with the switch;
+            // Beacon and bait are picked elsewhere
+            boolean accessory = !shard && source.note.startsWith("accessory");
             if (shard ? !shards || !java.util.Arrays.stream(source.effects).allMatch(e -> e.only().isEmpty())
-                    : !build.countTicks || source.one.equals("beacon") || source.one.equals("bait") || source.name.equals(CHUMCAP)) continue;
+                    : !accessory && !build.countTicks || source.one.equals("beacon") || source.one.equals("bait") || source.name.equals(CHUMCAP)) continue;
             int level = level(source);
             if (level == 0) continue;
-            String name = source.nameAt(level) + (source.attribute.isEmpty() ? "" : " (" + source.note + ")");
+            String name = source.nameAt(level) + (accessory ? " (Accessory)" : source.attribute.isEmpty() ? "" : " (" + source.note + ")");
             for (Effect e : source.effects) {
                 if (holds.test(e.only())) total.add(name, e.stat(), value(source, e, level, null), true, false);
             }

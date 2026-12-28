@@ -840,6 +840,10 @@ public final class View extends Surface {
             tip(x1, y, x2, y + ROW, lines);
             y += ROW;
         }
+        if (!state.profile().accessoryPages.complete()) {
+            left("Accessories: press Bag and flip every page", x1 + 6, y + 2, x2 - x1 - 12, WARN);
+            y += ROW;
+        }
         y += 4;
         Sources.Loadout loadout = build.loadout(build.active);
         List<String> effects = new ArrayList<>(List.of(Calc.NONE, "Sea Creature Chance", "Magic Find", "Tracking"));
@@ -868,7 +872,7 @@ public final class View extends Surface {
                     built();
                 });
         y += ROW + 2;
-        left("Count Builder ticks (accessories, buffs)", x1 + 6, y + 2, x2 - x1 - 40, MUTED);
+        left("Count Builder ticks (buffs, perks)", x1 + 6, y + 2, x2 - x1 - 40, MUTED);
         boolean ticked = build.countTicks, over = hover(x2 - 32, y, x2 - 6, y + ROW - 1);
         c.fill(x2 - 32, y, x2 - 6, y + ROW - 1, ticked ? ACCENT_DARK : over ? HOVER : FIELD);
         c.text(ticked ? "yes" : "no", x2 - 19 - c.width(ticked ? "yes" : "no") / 2, y + 2, ticked ? 0xFFFFFFFF : MUTED);

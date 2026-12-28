@@ -242,7 +242,7 @@ final class SourceTable {
 
             // Other: fishing stats
             steps(new String[] { "Agarimoo Talisman", "Agarimoo Ring", "Agarimoo Artifact" }, "accessory", e(Stat.FS, 1, 2, 3)),
-            other("Fish Affinity Talisman", "accessory", e(Stat.FS, 10)),
+            steps(new String[] { "Fish Affinity Talisman", "Fish Affinity Ring", "Fish Affinity Artifact", "Fish Affinity Relic", "Fish Affinity Heirloom" }, "accessory", e(Stat.FS, 5, 10, 15, 20, 25)),
             other("Chumming Talisman", "accessory", e(Stat.FS, 1)),
             other("Speed Relic", "accessory", e(Stat.FS, 1)),
             other("Relic of Power", "accessory with a Perfect Aquamarine", e(Stat.FS, 2.5)),
@@ -271,9 +271,9 @@ final class SourceTable {
             perLevel("Community Shop", 5, "account upgrade", e(Stat.MF, 1)),
             other("Bestiary", "tier read for the creature, otherwise max", when("mob", Stat.MF, 0)),
             other("Four-leaf Clover", "accessory", e(Stat.MF, 4)),
-            steps(new String[] { "Pulse Ring (tier 1)", "Pulse Ring (tier 2)", "Pulse Ring (tier 3)", "Pulse Heirloom" }, "accessory", e(Stat.MF, 0.5, 1, 1.5, 2)),
+            steps(new String[] { "Pulse Ring", "Pulse Artifact", "Pulse Relic", "Pulse Heirloom" }, "accessory", e(Stat.MF, 0.5, 1, 1.5, 2)),
             steps(new String[] { "Anguish Talisman", "Anguish Ring", "Anguish Artifact" }, "accessory", e(Stat.MF, 0.5, 1, 1.5)),
-            steps(new String[] { "Beastslayer's Codex (Legendary)", "Beastslayer's Codex (Mythic)" }, "accessory", e(Stat.MF, 1, 1), e(Stat.TRACK, 1, 2)),
+            steps(new String[] { "Beastslayer's Codex (Legendary)", "Beastslayer's Codex (Mythic)" }, "accessory", e(Stat.MF, 0, 1), e(Stat.TRACK, 1, 2)),
             steps(new String[] { "Shark Tooth Talisman", "Shark Tooth Ring", "Shark Tooth Artifact", "Shark Tooth Relic", "Shark Tooth Heirloom" }, "accessory", when("pool:Shark", Stat.MF, 1, 2, 3, 4, 5)),
             other("Denture Collector", "perk from Doug", when("pool:Shark", Stat.MF, 1, 2, 3)),
             one("beacon", beacon("Beacon (MF)", Stat.MF, 0.5, 1, 1.5, 2, 2.5, 3)),

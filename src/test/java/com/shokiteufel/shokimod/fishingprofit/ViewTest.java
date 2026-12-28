@@ -241,6 +241,14 @@ class ViewTest {
         assertFalse(Loadouts.upgraded("Rod of the Sea", have));
     }
 
+    @Test
+    void accessoriesCountWithoutTheSwitch() {
+        state.profile().accessories.add("Fish Affinity Talisman");
+        Sources.Total total = new Sources(state.build(), state.profile()).sheet();
+        assertFalse(state.build().countTicks);
+        assertTrue(total.parts.stream().anyMatch(part -> part.name().equals("Fish Affinity Talisman (Accessory)") && part.value() == 5));
+    }
+
     private double sheet(int stat) {
         return new Sources(state.build(), state.profile()).sheet().value[stat];
     }
@@ -361,9 +369,9 @@ class ViewTest {
     void ticksInTheBuilder() {
         view.open(View.Tab.BUILDER);
         click("Other", 0);
-        click("Fish Affinity Talisman", 0);
-        assertEquals(1, saved.build.levels.get("other:Fish Affinity Talisman"));
-        click("Fish Affinity Talisman", 1);
-        assertTrue(saved.build.levels.isEmpty());
+        click("Fish Affinity", 0);
+        assertEquals(1, saved.build.levels.get("other:Fish Affinity Heirloom"));
+        click("Fish Affinity", 1);
+        assertEquals(0, saved.build.levels.get("other:Fish Affinity Heirloom"));
     }
 }
