@@ -103,18 +103,6 @@ class TreasureGearTest {
     }
 
     @Test
-    void theWeatherOfTheBayou() {
-        Profile p = Profile.of(recording(), DATA);
-        Calc.Settings s = settings(p);
-        s.bayouWeather = "Acid Rain";
-        Calc.Rig rig = new Calc.Rig(Calc.TREASURE_HOOK, Calc.NONE, Calc.NONE);
-        Calc.Result dry = calc(p).run(Calc.JUNK, rig), rain = new Calc(DATA, p, s, CalcTest::price, id -> 0).run(Calc.JUNK, rig);
-        assertEquals(dry.treasureChance + 2.5 * 1.2, rain.treasureChance, 1e-9);
-        assertEquals(dry.items.get("RUSTY_COIN").own / dry.treasureChance * rain.treasureChance * 1.2, rain.items.get("RUSTY_COIN").own, 1e-6);
-        assertEquals(1000 * (1 - rain.treasureChance / 100), rain.items.get("WATER_LILY").own, 1e-6, "the second piece takes no catch");
-    }
-
-    @Test
     void onlyWhatIsReallyMissingIsSuggested() {
         Profile p = Profile.of(recording(), DATA);
         List<String> parts = TreasureGear.upgrades(p, 5).stream().map(TreasureGear.Upgrade::to).toList();

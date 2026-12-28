@@ -1,5 +1,6 @@
 package com.shokiteufel.shokimod.handler;
 
+import com.shokiteufel.shokimod.util.BazaarTax;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.core.component.DataComponents;
 import com.shokiteufel.shokimod.data.GameState;
@@ -123,7 +124,21 @@ public final class FishingProfitReader {
         FishingProfit.remember(stack.getHoverName().getString().replaceAll("§.", "").trim(), lines);
     }
 
+    /** The Bazaar's product page names the player's tax on "Sell Instantly" and on a sell offer */
+    private static void readTax(Minecraft client) {
+        if (client.player == null || client.player.tickCount % 10 != 0 || !(client.gui.screen() instanceof AbstractContainerScreen<?> open)) return;
+        for (Slot slot : open.getMenu().slots) {
+            ItemStack stack = slot.getItem();
+            if (stack.isEmpty() || slot.container == client.player.getInventory()) continue;
+            String name = stack.getHoverName().getString().replaceAll("§.", "").trim();
+            if (!name.equals("Sell Instantly") && !name.equals("Sell Offer")) continue;
+            ItemLore lore = stack.get(DataComponents.LORE);
+            if (lore != null) BazaarTax.seen(lore.lines().stream().map(line -> line.getString().replaceAll("§.", "")).toList());
+        }
+    }
+
     private static void tick(Minecraft client) {
+        readTax(client);
         remember(client);
         PvProfile.tick(client);
         if (menu == null) return;

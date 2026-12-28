@@ -35,7 +35,6 @@ public enum Input {
     BAIT_COST(Section.BAIT, "Subtract the bait's price", true, "Bait is bought on the Bazaar."),
 
     HOTSPOT_TONIC(Section.PERKS, "Hotspot Tonic", "From /effects. +10% hotspot creature chance."),
-    BAYOU_WEATHER(Section.PERKS, "Weather in the Bayou", Calc.NONE, Calc.WEATHER, "Only counts for treasure fishing in the Backwater Bayou. Smog: +1 Treasure Chance. Acid Rain: +2.5, and 20% of the junk comes twice."),
     CHUMCAP(Section.PERKS, "Chumcap Buckets", "You and every player with you placed one, 4 count at most. Each gives +4 Fishing Speed (Builder) and 1 Chum per creature, your own brings the Agarimoo."),
     DRAKE_PIPER(Section.PERKS, "Drake Piper", "Ice Essence Shop: +10% Reindrake in Jerry's Workshop. From /sblevel, Essence Shop Tasks, Ice Essence Shop."),
     SPOOKY_SAVANT(Section.PERKS, "Spooky Savant level", "0", "Perk from Doug, 5 at most: +1% Spooky chance per level. From /sblevel, Event Tasks."),
@@ -44,8 +43,6 @@ public enum Input {
     ELUSIVE_HUNTER(Section.PERKS, "Elusive Hunter level", "0", "Carnival perk, 2 at most: +2.5 Tracking per level on Elusive creatures. From /sblevel, Event Tasks; /stats does not show it."),
 
     MATES(Section.PARTY, "Players with you", "0", "0 to 5. They share their loot, and each brings a bobber for Bobbin' Time and, if switched on, a Chumcap Bucket. They count with your own stats and gear, because nobody else's can be read."),
-    LOOT_SHARE(Section.PARTY, "Loot share %", "20", "What you get from the drops of others. Shards come in full."),
-    SHARE_FROM(Section.PARTY, "Shared from rarity", "COMMON", GameData.RARITIES, "Creatures of a lower rarity are not shared."),
 
     SELL(Section.PRICES, "Sell by", PriceList.SELL_ORDER, PriceList.MODES, "How you sell what you catch."),
     TAX(Section.PRICES, "Bazaar tax %", "1.25", "1.25 without, 1.1 and 1 with the community shop upgrades."),

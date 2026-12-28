@@ -196,8 +196,6 @@ public final class Inputs {
         s.shark = on(Input.SHARK);
         s.hotspot = on(Input.HOTSPOT);
         s.mates = mates();
-        s.lootShare = number(Input.LOOT_SHARE);
-        s.shareFrom = choice(Input.SHARE_FROM);
         s.forDyes = on(Input.FOR_DYES);
         s.treasure = on(Input.TREASURE);
         s.treasureChance = number(Input.TREASURE_CHANCE);
@@ -206,7 +204,6 @@ public final class Inputs {
         // Players with you bring bobbers that were not there yet when the stats were read
         double percent = number(Input.TREASURE_PERCENT);
         s.treasurePercent = origin(Input.TREASURE_PERCENT) == Origin.OWN ? percent : Math.max(percent, percent == 0 || s.mates > 0 ? s.bobbin : 0);
-        s.bayouWeather = choice(Input.BAYOU_WEATHER);
         return s;
     }
 

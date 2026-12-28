@@ -10480,7 +10480,7 @@ public class ModConfig extends Config {
 
         @Expose
         @ConfigAccordionId(id = 43)
-        @ConfigOption(name = "Show slayer bosses", desc = "A Bosses line in the panel: how many slayer bosses you finished in the shown period and, with the timer on, how many per hour.")
+        @ConfigOption(name = "Show slayer bosses", desc = "A Bosses line in the panel: how many slayer bosses you finished in the shown period. The Session view with the timer on also shows how many per hour.")
         @ConfigEditorBoolean
         public boolean showBosses = false;
 

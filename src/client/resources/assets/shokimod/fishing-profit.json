@@ -252,6 +252,7 @@
  "creatures": [
   {
    "name": "Squid",
+   "health": 50,
    "rarity": "COMMON",
    "pool": "Basic",
    "lava": false,
@@ -295,6 +296,7 @@
   },
   {
    "name": "Sea Witch",
+   "health": 6000,
    "rarity": "UNCOMMON",
    "pool": "Basic",
    "lava": false,
@@ -403,6 +405,7 @@
   },
   {
    "name": "Rider of the Deep",
+   "health": 20000,
    "rarity": "UNCOMMON",
    "pool": "Basic",
    "lava": false,
@@ -503,6 +506,7 @@
   },
   {
    "name": "Catfish",
+   "health": 26000,
    "rarity": "RARE",
    "pool": "Basic",
    "lava": false,
@@ -602,6 +606,7 @@
   },
   {
    "name": "Sea Walker",
+   "health": 50,
    "rarity": "COMMON",
    "pool": "Hub",
    "lava": false,
@@ -653,6 +658,7 @@
   },
   {
    "name": "Sea Archer",
+   "health": 75,
    "rarity": "UNCOMMON",
    "pool": "Hub",
    "lava": false,
@@ -712,6 +718,7 @@
   },
   {
    "name": "Sea Leech",
+   "health": 100,
    "rarity": "RARE",
    "pool": "Hub",
    "lava": false,
@@ -763,6 +770,7 @@
   },
   {
    "name": "Outpost Protector",
+   "health": 150,
    "rarity": "EPIC",
    "pool": "Hub",
    "lava": false,
@@ -814,6 +822,8 @@
   },
   {
    "name": "Hub Guardian",
+   "health": 15,
+   "shielded": true,
    "rarity": "LEGENDARY",
    "pool": "Hub",
    "lava": false,
@@ -882,6 +892,8 @@
   },
   {
    "name": "Water Hydra",
+   "health": 10,
+   "shielded": true,
    "rarity": "MYTHIC",
    "pool": "Hub",
    "lava": false,
@@ -950,6 +962,7 @@
   },
   {
    "name": "Trash Gobbler",
+   "health": 250,
    "rarity": "COMMON",
    "pool": "Bayou",
    "lava": false,
@@ -1001,6 +1014,7 @@
   },
   {
    "name": "Dumpster Diver",
+   "health": 350,
    "rarity": "UNCOMMON",
    "pool": "Bayou",
    "lava": false,
@@ -1060,6 +1074,7 @@
   },
   {
    "name": "Banshee",
+   "health": 500,
    "rarity": "RARE",
    "pool": "Bayou",
    "lava": false,
@@ -1119,6 +1134,7 @@
   },
   {
    "name": "Bayou Sludge",
+   "health": 600,
    "rarity": "EPIC",
    "pool": "Bayou",
    "lava": false,
@@ -1218,6 +1234,7 @@
   },
   {
    "name": "Alligator",
+   "health": 1000,
    "rarity": "LEGENDARY",
    "pool": "Bayou",
    "lava": false,
@@ -1294,6 +1311,8 @@
   },
   {
    "name": "Titanoboa",
+   "health": 20,
+   "shielded": true,
    "rarity": "MYTHIC",
    "pool": "Bayou",
    "lava": false,
@@ -1386,6 +1405,7 @@
   },
   {
    "name": "Atoll Croaker",
+   "health": 15000,
    "rarity": "COMMON",
    "pool": "Lotus",
    "lava": false,
@@ -1437,6 +1457,7 @@
   },
   {
    "name": "Lotus Guardian",
+   "health": 25000,
    "rarity": "UNCOMMON",
    "pool": "Lotus",
    "lava": false,
@@ -1496,6 +1517,7 @@
   },
   {
    "name": "gorF",
+   "health": 40000,
    "rarity": "RARE",
    "pool": "Lotus",
    "lava": false,
@@ -1572,6 +1594,7 @@
   },
   {
    "name": "Drowned Captain",
+   "health": 60000,
    "rarity": "EPIC",
    "pool": "Lotus",
    "lava": false,
@@ -1671,6 +1694,7 @@
   },
   {
    "name": "Puddle Jumper",
+   "health": 5,
    "rarity": "LEGENDARY",
    "pool": "Lotus",
    "lava": false,
@@ -1739,6 +1763,7 @@
   },
   {
    "name": "Frog Prince",
+   "health": 10000000,
    "rarity": "MYTHIC",
    "pool": "Lotus",
    "lava": false,
@@ -1815,6 +1840,7 @@
   },
   {
    "name": "Bogged",
+   "health": 3000,
    "rarity": "COMMON",
    "pool": "Moonglade Marsh",
    "lava": false,
@@ -1866,6 +1892,7 @@
   },
   {
    "name": "Wetwing",
+   "health": 8000,
    "rarity": "UNCOMMON",
    "pool": "Moonglade Marsh",
    "lava": false,
@@ -1926,6 +1953,7 @@
   },
   {
    "name": "Tadgang",
+   "health": 5000,
    "rarity": "RARE",
    "pool": "Moonglade Marsh",
    "lava": false,
@@ -1993,6 +2021,7 @@
   },
   {
    "name": "Ent",
+   "health": 25000,
    "rarity": "EPIC",
    "pool": "Moonglade Marsh",
    "lava": false,
@@ -2060,6 +2089,7 @@
   },
   {
    "name": "The Loch Emperor",
+   "health": 800000,
    "rarity": "LEGENDARY",
    "pool": "Moonglade Marsh",
    "lava": false,
@@ -2128,6 +2158,7 @@
   },
   {
    "name": "Nessie",
+   "health": 2000000,
    "rarity": "MYTHIC",
    "pool": "Moonglade Marsh",
    "lava": false,
@@ -2196,6 +2227,7 @@
   },
   {
    "name": "Stridersurfer",
+   "health": 20000,
    "rarity": "RARE",
    "pool": "Moonglade Marsh",
    "lava": true,
@@ -2240,6 +2272,7 @@
   },
   {
    "name": "Haggard",
+   "health": 10000,
    "rarity": "COMMON",
    "pool": "Torrhus Canyon",
    "lava": false,
@@ -2315,6 +2348,7 @@
   },
   {
    "name": "Brineling",
+   "health": 25000,
    "rarity": "UNCOMMON",
    "pool": "Torrhus Canyon",
    "lava": false,
@@ -2382,6 +2416,7 @@
   },
   {
    "name": "Sprawl",
+   "health": 50000,
    "rarity": "RARE",
    "pool": "Torrhus Canyon",
    "lava": false,
@@ -2441,6 +2476,7 @@
   },
   {
    "name": "Torrid",
+   "health": 100000,
    "rarity": "EPIC",
    "pool": "Torrhus Canyon",
    "lava": false,
@@ -2516,6 +2552,7 @@
   },
   {
    "name": "Silkbreeze",
+   "health": 250000,
    "rarity": "LEGENDARY",
    "pool": "Torrhus Canyon",
    "lava": false,
@@ -2592,6 +2629,7 @@
   },
   {
    "name": "Giant Isopod",
+   "health": 500000,
    "rarity": "MYTHIC",
    "pool": "Torrhus Canyon",
    "lava": false,
@@ -2668,6 +2706,7 @@
   },
   {
    "name": "Magma Slug",
+   "health": 500000,
    "rarity": "UNCOMMON",
    "pool": "Crimson Isle",
    "lava": true,
@@ -2719,6 +2758,7 @@
   },
   {
    "name": "Moogma",
+   "health": 750000,
    "rarity": "UNCOMMON",
    "pool": "Crimson Isle",
    "lava": true,
@@ -2770,6 +2810,7 @@
   },
   {
    "name": "Lava Leech",
+   "health": 1000000,
    "rarity": "RARE",
    "pool": "Crimson Isle",
    "lava": true,
@@ -2829,6 +2870,7 @@
   },
   {
    "name": "Pyroclastic Worm",
+   "health": 1200000,
    "rarity": "RARE",
    "pool": "Crimson Isle",
    "lava": true,
@@ -2888,6 +2930,7 @@
   },
   {
    "name": "Lava Flame",
+   "health": 1000000,
    "rarity": "RARE",
    "pool": "Crimson Isle",
    "lava": true,
@@ -2947,6 +2990,7 @@
   },
   {
    "name": "Fire Eel",
+   "health": 2000000,
    "rarity": "RARE",
    "pool": "Crimson Isle",
    "lava": true,
@@ -2998,6 +3042,7 @@
   },
   {
    "name": "Taurus",
+   "health": 3000000,
    "rarity": "EPIC",
    "pool": "Crimson Isle",
    "lava": true,
@@ -3050,6 +3095,7 @@
   },
   {
    "name": "Thunder",
+   "health": 35000000,
    "rarity": "LEGENDARY",
    "pool": "Crimson Isle",
    "lava": true,
@@ -3102,6 +3148,7 @@
   },
   {
    "name": "Lord Jawbus",
+   "health": 100000000,
    "rarity": "MYTHIC",
    "pool": "Crimson Isle",
    "lava": true,
@@ -3162,6 +3209,7 @@
   },
   {
    "name": "Frozen Steve",
+   "health": 150,
    "rarity": "COMMON",
    "pool": "Winter",
    "lava": false,
@@ -3238,6 +3286,7 @@
   },
   {
    "name": "Frosty (mob)",
+   "health": 250,
    "rarity": "UNCOMMON",
    "pool": "Winter",
    "lava": false,
@@ -3322,6 +3371,7 @@
   },
   {
    "name": "Grinch",
+   "health": 3,
    "rarity": "RARE",
    "pool": "Winter",
    "lava": false,
@@ -3422,6 +3472,7 @@
   },
   {
    "name": "Nutcracker (mob)",
+   "health": 400000,
    "rarity": "EPIC",
    "pool": "Winter",
    "lava": false,
@@ -3538,6 +3589,7 @@
   },
   {
    "name": "Yeti",
+   "health": 2000000,
    "rarity": "LEGENDARY",
    "pool": "Winter",
    "lava": false,
@@ -3654,6 +3706,8 @@
   },
   {
    "name": "Reindrake",
+   "health": 2500,
+   "shielded": true,
    "rarity": "MYTHIC",
    "pool": "Winter",
    "lava": false,
@@ -3706,6 +3760,7 @@
   },
   {
    "name": "Jumpin' Jack",
+   "health": 3500,
    "rarity": "COMMON",
    "pool": "Spooky",
    "lava": false,
@@ -3781,6 +3836,7 @@
   },
   {
    "name": "Scarecrow",
+   "health": 4500,
    "rarity": "UNCOMMON",
    "pool": "Spooky",
    "lava": false,
@@ -3848,6 +3904,7 @@
   },
   {
    "name": "Nightmare",
+   "health": 35000,
    "rarity": "RARE",
    "pool": "Spooky",
    "lava": false,
@@ -3924,6 +3981,7 @@
   },
   {
    "name": "Werewolf",
+   "health": 50000,
    "rarity": "EPIC",
    "pool": "Spooky",
    "lava": false,
@@ -4008,6 +4066,7 @@
   },
   {
    "name": "Phantom Fisher",
+   "health": 1000000,
    "rarity": "LEGENDARY",
    "pool": "Spooky",
    "lava": false,
@@ -4092,6 +4151,7 @@
   },
   {
    "name": "Grim Reaper",
+   "health": 3000000,
    "rarity": "MYTHIC",
    "pool": "Spooky",
    "lava": false,
@@ -4200,6 +4260,7 @@
   },
   {
    "name": "Nurse Shark",
+   "health": 2500,
    "rarity": "UNCOMMON",
    "pool": "Shark",
    "lava": false,
@@ -4251,6 +4312,7 @@
   },
   {
    "name": "Blue Shark",
+   "health": 25000,
    "rarity": "RARE",
    "pool": "Shark",
    "lava": false,
@@ -4302,6 +4364,7 @@
   },
   {
    "name": "Tiger Shark",
+   "health": 250000,
    "rarity": "EPIC",
    "pool": "Shark",
    "lava": false,
@@ -4353,6 +4416,7 @@
   },
   {
    "name": "Great White Shark",
+   "health": 1500000,
    "rarity": "LEGENDARY",
    "pool": "Shark",
    "lava": false,
@@ -4421,6 +4485,7 @@
   },
   {
    "name": "Frog Man",
+   "health": 2500,
    "rarity": "COMMON",
    "pool": "Hotspot",
    "lava": false,
@@ -4473,6 +4538,7 @@
   },
   {
    "name": "Inkling",
+   "health": 6500,
    "rarity": "UNCOMMON",
    "pool": "Hotspot",
    "lava": false,
@@ -4580,6 +4646,7 @@
   },
   {
    "name": "Snapping Turtle",
+   "health": 35000,
    "rarity": "RARE",
    "pool": "Hotspot",
    "lava": false,
@@ -4663,6 +4730,7 @@
   },
   {
    "name": "Manta Ray",
+   "health": 500000,
    "rarity": "EPIC",
    "pool": "Hotspot",
    "lava": false,
@@ -4746,6 +4814,7 @@
   },
   {
    "name": "Blue Ringed Octopus",
+   "health": 4000000,
    "rarity": "LEGENDARY",
    "pool": "Hotspot",
    "lava": false,
@@ -4822,6 +4891,7 @@
   },
   {
    "name": "Wiki Tiki",
+   "health": 75000000,
    "rarity": "MYTHIC",
    "pool": "Hotspot",
    "lava": false,
@@ -4914,6 +4984,7 @@
   },
   {
    "name": "Fried Chicken",
+   "health": 65000,
    "rarity": "COMMON",
    "pool": "Hotspot",
    "lava": true,
@@ -4981,6 +5052,7 @@
   },
   {
    "name": "Volcanic Snail",
+   "health": 100000,
    "rarity": "UNCOMMON",
    "pool": "Hotspot",
    "lava": true,
@@ -5048,6 +5120,7 @@
   },
   {
    "name": "Fireproof Witch",
+   "health": 1000000,
    "rarity": "RARE",
    "pool": "Hotspot",
    "lava": true,
@@ -5172,6 +5245,7 @@
   },
   {
    "name": "Magma Pillar",
+   "health": 1250000,
    "rarity": "EPIC",
    "pool": "Hotspot",
    "lava": true,
@@ -5255,6 +5329,7 @@
   },
   {
    "name": "Fiery Scuttler",
+   "health": 10000000,
    "rarity": "LEGENDARY",
    "pool": "Hotspot",
    "lava": true,
@@ -5339,6 +5414,7 @@
   },
   {
    "name": "Ragnarok",
+   "health": 125000000,
    "rarity": "MYTHIC",
    "pool": "Hotspot",
    "lava": true,
@@ -5439,6 +5515,7 @@
   },
   {
    "name": "Oasis Sheep",
+   "health": 6000,
    "rarity": "UNCOMMON",
    "pool": "Special",
    "lava": false,
@@ -5498,6 +5575,7 @@
   },
   {
    "name": "Oasis Rabbit",
+   "health": 6000,
    "rarity": "UNCOMMON",
    "pool": "Special",
    "lava": false,
@@ -5573,6 +5651,7 @@
   },
   {
    "name": "Carrot King",
+   "health": 32000,
    "rarity": "RARE",
    "pool": "Special",
    "lava": false,
@@ -5664,6 +5743,7 @@
   },
   {
    "name": "Agarimoo",
+   "health": 55000,
    "rarity": "RARE",
    "pool": "Special",
    "lava": false,
@@ -5707,6 +5787,7 @@
   },
   {
    "name": "Water Worm",
+   "health": 50000,
    "rarity": "RARE",
    "pool": "Special",
    "lava": false,
@@ -5750,6 +5831,7 @@
   },
   {
    "name": "Poisoned Water Worm",
+   "health": 75000,
    "rarity": "RARE",
    "pool": "Special",
    "lava": false,
@@ -5802,6 +5884,7 @@
   },
   {
    "name": "Flaming Worm",
+   "health": 100000,
    "rarity": "RARE",
    "pool": "Special",
    "lava": true,
@@ -5853,6 +5936,7 @@
   },
   {
    "name": "Lava Blaze",
+   "health": 400000,
    "rarity": "EPIC",
    "pool": "Special",
    "lava": true,
@@ -5920,6 +6004,7 @@
   },
   {
    "name": "Lava Pigman",
+   "health": 450000,
    "rarity": "EPIC",
    "pool": "Special",
    "lava": true,
@@ -5971,6 +6056,7 @@
   },
   {
    "name": "Abyssal Miner",
+   "health": 2000000,
    "rarity": "LEGENDARY",
    "pool": "Special",
    "lava": false,
@@ -6071,6 +6157,7 @@
   },
   {
    "name": "Plhlegblast",
+   "health": 500000000,
    "rarity": "MYTHIC",
    "pool": "Special",
    "lava": true,
@@ -6131,6 +6218,7 @@
   },
   {
    "name": "Mithril Grubber",
+   "health": 6000,
    "rarity": "UNCOMMON",
    "pool": "Special",
    "lava": false,
@@ -6190,6 +6278,7 @@
   },
   {
    "name": "Medium Mithril Grubber",
+   "health": 7500,
    "rarity": "UNCOMMON",
    "pool": "Special",
    "lava": false,
@@ -6249,6 +6338,7 @@
   },
   {
    "name": "Large Mithril Grubber",
+   "health": 10000,
    "rarity": "UNCOMMON",
    "pool": "Special",
    "lava": false,
@@ -6308,6 +6398,7 @@
   },
   {
    "name": "Bloated Mithril Grubber",
+   "health": 15000,
    "rarity": "UNCOMMON",
    "pool": "Special",
    "lava": false,

@@ -153,6 +153,7 @@ public final class Loadouts {
         s.sharkScale = Sources.ARMOR_SLOTS.stream().allMatch(slot -> sources.nameIn(slot).contains("Shark Scale"));
         String sinker = sources.choice("sinker");
         if (!sinker.isEmpty()) s.stingySinker = sinker.equals("Stingy Sinker");
+        s.sinker = sources.nameIn("sinker");
         return s;
     }
 

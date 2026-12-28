@@ -220,7 +220,8 @@ public final class ProfitHud {
         }
         // Only for whoever slays: the line appears with the first boss of the shown period
         if (cfg.showBosses && ProfitTracker.bosses() > 0) {
-            panel.pair("Bosses:", ProfitTracker.bossesText(ProfitTracker.bosses(), ProfitTracker.uptimeMillis(), cfg.timerEnabled), LABEL_COLOUR, VALUE_COLOUR).boldValue();
+            panel.pair("Bosses:", ProfitTracker.bossesText(ProfitTracker.bosses(), ProfitTracker.uptimeMillis(),
+                        cfg.timerEnabled && ProfitTracker.view() == ModConfig.ProfitView.SESSION), LABEL_COLOUR, VALUE_COLOUR).boldValue();
             ids.add(null);
         }
         if (cfg.timerEnabled && cfg.showTime) {

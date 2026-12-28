@@ -66,8 +66,8 @@ public final class Sources {
     public record Reforge(String kind, String name, String doubledIn, Effect[] values) {
     }
 
-    /** Weather bonus for the five fishing stats; the mild form gives the first, the extreme one the second */
-    public record Place(String name, double cap, List<String> tags, double[] mild, double[] extreme) {
+    /** Weather is left out on purpose: it is a bonus on top and not something to plan with */
+    public record Place(String name, double cap, List<String> tags) {
     }
 
     /** One of the five setups: gear, hook, bait and the hooks per hour it was fished with */
@@ -118,8 +118,6 @@ public final class Sources {
         }
         /** Empty: where the stats were read */
         public String place = "";
-        /** "", "mild" or "extreme" */
-        public String weather = "";
         /** Number of the stat the hotspot gives, -1 = not in a hotspot */
         public int hotspot = -1;
         public boolean festival;
@@ -409,7 +407,7 @@ public final class Sources {
 
     // ------------------------------------------------------------------ conditions
 
-    /** Does a condition hold for the chosen place, weather, pet and creature? */
+    /** Does a condition hold for the chosen place, pet and creature? */
     public boolean holds(String only, Creature creature) {
         switch (only) {
             case "" -> {
@@ -417,9 +415,6 @@ public final class Sources {
             }
             case "hotspot" -> {
                 return build.hotspot >= 0;
-            }
-            case "weather" -> {
-                return !build.weather.isEmpty();
             }
             case "festival" -> {
                 return build.festival;
@@ -472,7 +467,6 @@ public final class Sources {
             case "crimson" -> "Crimson Isle only";
             case "hub" -> "Hub only";
             case "hotspot" -> "in a hotspot only";
-            case "weather" -> "more with weather";
             case "festival" -> "Fishing Festival only";
             case "mob" -> "per creature";
             default -> only.startsWith("pet:") ? "with " + value + " only"
@@ -556,7 +550,7 @@ public final class Sources {
 
     /**
      * The stat sheet of the inventory view: base, Fishing level (+1 Fishing Speed each), the gear and the shards that count everywhere.
-     * Nothing that depends on a place, a creature, the weather or a buff.
+     * Nothing that depends on a place, a creature or a buff.
      */
     public Total sheet() {
         return sheet(true);
@@ -613,12 +607,9 @@ public final class Sources {
         total.add("Base", Stat.SCC, place.tags().contains("home") ? 5 : 20, true, true);
         addGear(total, holds);
 
-        double stronger = 0;
         for (Source source : all()) {
             int level = level(source);
             if (level == 0) continue;
-            if (source.name.equals("Blizzard in a Bottle Mixin")) stronger += 0.1;
-            if (source.steps != null && source.steps[0].equals("Pocket Lightning Rod")) stronger += 0.05 * level;
             String name = source.nameAt(level) + (source.attribute.isEmpty() ? "" : " (" + source.note + ")");
             for (Effect e : source.effects) {
                 if (holds.test(e.only())) {
@@ -627,12 +618,6 @@ public final class Sources {
             }
         }
 
-        if (!build.weather.isEmpty()) {
-            double[] bonus = build.weather.equals("mild") ? place.mild() : place.extreme();
-            for (int stat = 0; stat < bonus.length; stat++) {
-                total.add("Weather" + (stronger > 0 ? " (+" + Math.round(stronger * 100) + "%)" : ""), stat, bonus[stat] * (1 + stronger), true, true);
-            }
-        }
         if (build.hotspot >= 0 && build.hotspot < HOTSPOT_VALUE.length) {
             boolean twice = nameIn("sinker").equals("Hotspot Sinker");
             total.add("Hotspot" + (twice ? " with Hotspot Sinker" : ""), build.hotspot, HOTSPOT_VALUE[build.hotspot] * (twice ? 2 : 1), false, false);

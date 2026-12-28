@@ -523,6 +523,16 @@ public final class View extends Surface {
             for (Input input : Input.values()) {
                 // Stats, pet, hook, bait and Beacon are picked with the loadout
                 if (input.section != section || FROM_LOADOUT.contains(input)) continue;
+                if (input == Input.TAX) {
+                    // Not to be set here: it is what the Bazaar shows for this player
+                    if (visible(y)) {
+                        left(input.label, x1 + 9, y + 2, x2 - x1 - 60, TEXT);
+                        right(plain(com.shokiteufel.shokimod.util.BazaarTax.percent()), x2, y + 2, ACCENT);
+                        tip(x1, y, x2, y + ROW, List.of("Read from the Bazaar: open any item there once", "It counts everywhere in the mod"));
+                    }
+                    y += ROW + 1;
+                    continue;
+                }
                 if (visible(y)) input(input, x1, y, x2);
                 y += ROW + 1;
             }
@@ -666,20 +676,27 @@ public final class View extends Surface {
     private static final int SLOT = 22, INVENTORY_WIDTH = 5 * SLOT + 40;
     /** The columns of the inventory: equipment, armor, rod with its parts, pet with what it holds */
     private static final List<List<String>> COLUMNS = List.of(List.of("necklace", "cloak", "belt", "gloves"),
-            List.of("helmet", "chestplate", "leggings", "boots"), List.of("rod", "line", "sinker"), List.of("pet", "petitem"));
+            List.of("helmet", "chestplate", "leggings", "boots"), List.of("rod", "hook", "line", "sinker"), List.of("pet", "petitem"));
 
     private void inventory(Sources sources, Sources.Build build, int x1, int y1, int x2, int y2) {
         panel(x1, y1, x2, y2);
         c.text("Your gear", x1 + 6, y1 + 4, ACCENT);
         for (int column = 0; column < COLUMNS.size(); column++) {
             for (int row = 0; row < COLUMNS.get(column).size(); row++) {
-                slot(sources, build, COLUMNS.get(column).get(row), x1 + 10 + column * SLOT + (column >= 2 ? 6 : 0), y1 + 17 + row * SLOT);
+                String kind = COLUMNS.get(column).get(row);
+                int sx = x1 + 10 + column * SLOT + (column >= 2 ? 6 : 0), sy = y1 + 17 + row * SLOT;
+                // The hook is no gear of the table but one of the loadout's own choices, like the bait
+                if (kind.equals("hook")) {
+                    Sources.Loadout own = build.loadout(build.active);
+                    part("Hook", own.hook, state.inputs.text(Input.HOOK), Calc.HOOKS, sx, sy, value -> own.hook = value);
+                } else {
+                    slot(sources, build, kind, sx, sy);
+                }
             }
         }
         Sources.Loadout loadout = build.loadout(build.active);
-        bait(loadout, x1 + 16 + 4 * SLOT, y1 + 17);
-        int y = y1 + 17 + 4 * SLOT + 4, wide = x2 - x1 - 46;
-        y = setting("Hook", loadout.hook, state.inputs.text(Input.HOOK), Calc.HOOKS, x1, y, wide, value -> loadout.hook = value);
+        part("Bait", loadout.bait, state.inputs.text(Input.BAIT), Calc.BAITS, x1 + 16 + 4 * SLOT, y1 + 17, value -> loadout.bait = value);
+        int y = y1 + 17 + 4 * SLOT + 4;
         c.text("Hooks/h", x1 + 6, y + 2, MUTED);
         field("loadout-hooks", loadout.hooks > 0 ? plain(loadout.hooks) : "auto " + plain(state.inputs.number(Input.HOOKS)), x1 + 52, y, x2 - x1 - 58,
                 loadout.hooks > 0 ? ACCENT : TEXT, false, typed -> {
@@ -702,46 +719,29 @@ public final class View extends Surface {
         }
     }
 
-    /** The loadout's bait as a slot of its own, next to the pet */
-    private void bait(Sources.Loadout loadout, int x, int y) {
-        String now = state.inputs.text(Input.BAIT), name = loadout.bait.isEmpty() ? now : loadout.bait;
+    /** Hook or bait of a loadout as a slot of its own; "as now" keeps what is on the rod and in the hotbar */
+    private void part(String title, String chosen, String now, List<String> options, int x, int y, java.util.function.Consumer<String> take) {
+        String name = chosen.isEmpty() ? now : chosen;
         boolean none = name.equals(Calc.NONE), over = hover(x, y, x + SLOT - 2, y + SLOT - 2);
-        c.fill(x, y, x + SLOT - 2, y + SLOT - 2, over ? MUTED : loadout.bait.isEmpty() ? LINE : ACCENT);
+        c.fill(x, y, x + SLOT - 2, y + SLOT - 2, over ? MUTED : chosen.isEmpty() ? LINE : ACCENT);
         c.fill(x + 1, y + 1, x + SLOT - 3, y + SLOT - 3, FIELD);
         c.item(none ? "minecraft:light_gray_stained_glass_pane" : "item:" + name, x + 2, y + 2);
-        tip(x, y, x + SLOT - 2, y + SLOT - 2, List.of("Bait: " + (none ? "none" : name), loadout.bait.isEmpty() ? "As in your hotbar" : "Right-click: as in your hotbar"));
+        tip(x, y, x + SLOT - 2, y + SLOT - 2, List.of(title + ": " + (none ? "none" : name), chosen.isEmpty() ? "As you have it now" : "Right-click: as you have it now"));
+        Runnable back = () -> {
+            take.accept("");
+            built();
+        };
         zone(x, y, x + SLOT - 2, y + SLOT - 2, () -> {
             List<Surface.Pick> picks = new ArrayList<>();
-            picks.add(new Surface.Pick(now.equals(Calc.NONE) ? "" : "item:" + now, "As now: " + now, "", loadout.bait.isEmpty(), () -> {
-                loadout.bait = "";
-                built();
-            }));
-            for (String bait : Calc.BAITS) {
-                picks.add(new Surface.Pick(bait.equals(Calc.NONE) ? "minecraft:barrier" : "item:" + bait, bait, "", loadout.bait.equals(bait), () -> {
-                    loadout.bait = bait;
+            picks.add(new Surface.Pick(now.equals(Calc.NONE) ? "" : "item:" + now, "As now: " + now, "", chosen.isEmpty(), back));
+            for (String option : options) {
+                picks.add(new Surface.Pick(option.equals(Calc.NONE) ? "minecraft:barrier" : "item:" + option, option, "", chosen.equals(option), () -> {
+                    take.accept(option);
                     built();
                 }));
             }
             picker(x, y + SLOT - 1, picks);
-        }, () -> {
-            loadout.bait = "";
-            built();
-        });
-    }
-
-    /** Hook of a loadout; "as now" keeps what is on the rod */
-    private int setting(String label, String chosen, String now, List<String> options, int x1, int y, int wide, java.util.function.Consumer<String> take) {
-        List<String> all = new ArrayList<>(List.of("as now: " + now));
-        all.addAll(options);
-        c.text(label, x1 + 6, y + 2, MUTED);
-        choice(chosen.isEmpty() ? "as now" : chosen, all, x1 + 40, y, wide, chosen.isEmpty() ? TEXT : ACCENT, value -> {
-            take.accept(value.startsWith("as now") ? "" : value);
-            built();
-        }, () -> {
-            take.accept("");
-            built();
-        });
-        return y + ROW + 1;
+        }, back);
     }
 
     private void slot(Sources sources, Sources.Build build, String slot, int x, int y) {
@@ -1072,8 +1072,6 @@ public final class View extends Surface {
         int y = begin("wear", x1 - 4, y1 + 1, x2, y2) + 3, wide = x2 - 8, box = Math.min(150, (x2 - x1) * 55 / 100);
         List<String> places = new ArrayList<>(Sources.places().stream().map(Sources.Place::name).toList());
         y = pick("Place", sources.place().name(), places, !build.place.isEmpty(), x1, y, wide, box, v -> build.place = v, () -> build.place = "");
-        y = pick("Weather", build.weather.isEmpty() ? "calm" : build.weather, List.of("calm", "mild", "extreme"), !build.weather.isEmpty(), x1, y, wide, box,
-                v -> build.weather = v.equals("calm") ? "" : v, () -> build.weather = "");
         List<String> hotspots = new ArrayList<>(List.of("no hotspot"));
         hotspots.addAll(Stat.NAMES.subList(0, Stat.MF));
         y = pick("Hotspot", hotspots.get(Math.clamp(build.hotspot + 1, 0, Stat.MF)), hotspots, build.hotspot >= 0, x1, y, wide, box, v -> build.hotspot = hotspots.indexOf(v) - 1, () -> build.hotspot = -1);

@@ -48,7 +48,6 @@ public class MinionCalcScreen extends Screen {
     /** 33 can be had today; two more for what an update may bring */
     private static final int MAX_MINIONS = 35;
     /** The Bazaar takes this part of every sale there (without the Bazaar Flipper upgrades) */
-    private static final double BAZAAR_TAX = 0.0125;
 
     /** The choices, saved in the settings file */
     public static final class Choices {
@@ -159,7 +158,7 @@ public class MinionCalcScreen extends Screen {
     private static double sellPrice(String item) {
         if (sellMode() == ItemValue.SellMode.NPC_SELL) return ItemNames.npcSellPrice(item);
         double price = ItemValue.unitPrice(List.of(item), sellMode());
-        return ItemValue.bazaarPrice(item) != null ? price * (1 - BAZAAR_TAX) : price;
+        return ItemValue.bazaarPrice(item) != null ? price * (1 - com.shokiteufel.shokimod.util.BazaarTax.fraction()) : price;
     }
 
     private static double buyPrice(String item) {

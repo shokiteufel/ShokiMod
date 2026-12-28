@@ -125,30 +125,24 @@ final class SourceTable {
         return new Reforge("rod", "Salty", "jerry", new Effect[] {e(Stat.SCC, 0.5, 1, 1.5, 2, 3, 4)});
     }
 
-    private static Place place(String name, double cap, String tags, double[] mild, double[] extreme) {
-        return new Place(name, cap, List.of(tags.split(" ")), mild, extreme);
+    private static Place place(String name, double cap, String tags) {
+        return new Place(name, cap, List.of(tags.split(" ")));
     }
-
-    private static double[] w(double... values) {
-        return values;
-    }
-
-    private static final double[] CALM = new double[5];
 
     static final List<Place> PLACES = List.of(
-            place("Backwater Bayou", 200, "fishing bayou", w(25, 2.5, 0, 0, 1), w(50, 5, 0, 0, 2.5)),
-            place("Lotus Atoll", 250, "fishing lotus", w(25, 2.5, 0, 2.5, 0), w(50, 5, 0, 5, 0)),
-            place("Moonglade Marsh", 300, "foraging", w(25, 2.5, 0, 0, 0), w(50, 5, 0, 0, 0)),
-            place("Torrhus Canyon", 300, "foraging", CALM, CALM),
-            place("Jerry's Workshop", 300, "jerry", w(25, 5, 0, 0, 2.5), w(50, 10, 0, 0, 5)),
-            place("Hub", 100, "hub", CALM, CALM),
-            place("The Farming Islands", 300, "farming", CALM, CALM),
-            place("Spider's Den", 300, "combat", w(25, 2.5, 0, 0, 0), w(50, 5, 0, 0, 0)),
-            place("Crimson Isle", 350, "combat crimson", w(25, 0, 0, 2.5, 0), w(50, 0, 0, 5, 0)),
-            place("Dwarven Mines", 300, "mining", w(25, 0, 0, 0, 0), w(50, 0, 0, 0, 0)),
-            place("Glacite Tunnels", 300, "mining glacite", w(25, 0, 0, 0, 0), w(50, 0, 0, 0, 0)),
-            place("Crystal Hollows", 300, "mining hollows", w(25, 0, 0, 0, 0), w(50, 0, 0, 0, 0)),
-            place("Private Island / Garden", 300, "home", CALM, CALM));
+            place("Backwater Bayou", 200, "fishing bayou"),
+            place("Lotus Atoll", 250, "fishing lotus"),
+            place("Moonglade Marsh", 300, "foraging"),
+            place("Torrhus Canyon", 300, "foraging"),
+            place("Jerry's Workshop", 300, "jerry"),
+            place("Hub", 100, "hub"),
+            place("The Farming Islands", 300, "farming"),
+            place("Spider's Den", 300, "combat"),
+            place("Crimson Isle", 350, "combat crimson"),
+            place("Dwarven Mines", 300, "mining"),
+            place("Glacite Tunnels", 300, "mining glacite"),
+            place("Crystal Hollows", 300, "mining hollows"),
+            place("Private Island / Garden", 300, "home"));
 
     static final List<Source> ALL = List.of(new Source[] {
             // Shards: fishing stats
@@ -200,8 +194,7 @@ final class SourceTable {
             one("mush", use("Mushed Glowy Tonic", "not together with the mixin", e(Stat.FS, 30))),
             use("Magic 8 Ball", "only on \"As I see it, yes.\"", e(Stat.FS, 25)),
             use(Sources.CHUMCAP, "one per player, 4 at most", e(Stat.FS, 4, 8, 12, 16)),
-            use("Blizzard in a Bottle Mixin", "weather is 10% stronger", e(Stat.FS, 0)),
-            use("Umberella", "placed", e(Stat.TPC, 5), when("weather", Stat.TPC, 5)),
+            use("Umberella", "placed", e(Stat.TPC, 5)),
             use("Sea Emperor Century Cake", "cake", e(Stat.SCC, 1)),
             use("Seven Seas Century Cake", "cake", e(Stat.TRC, 1)),
             bait("Fish Bait", "bait", e(Stat.FS, 45)),
@@ -249,7 +242,6 @@ final class SourceTable {
             steps(new String[] { "Hotspot Talisman", "Hotspot Ring", "Hotspot Artifact" }, "accessory", when("hotspot", Stat.FS, 2.5, 5, 10), when("hotspot", Stat.SCC, 0, 0.5, 1), when("hotspot", Stat.TRC, 0, 0, 0.5)),
             other("Comfort Zone", "Hermit Crab, 30s after a treasure", when("pet:Hermit Crab", Stat.FS, 40)),
             other("Pod Tactics", "Dolphin: players close by", when("pet:Dolphin", Stat.FS, 5, 10, 15, 20, 25)),
-            steps(new String[] { "Pocket Lightning Rod", "Exposed Pocket Lightning Rod", "Weathered Pocket Lightning Rod", "Oxidized Pocket Lightning Rod" }, "weather is 5 to 20% stronger", e(Stat.FS, 0, 0, 0, 0)),
             steps(new String[] { "Sea Creature Talisman", "Sea Creature Ring", "Sea Creature Artifact" }, "accessory", e(Stat.SCC, 0.1, 0.2, 0.3)),
             steps(new String[] { "Seal Talisman", "Seal Ring" }, "accessory", e(Stat.SCC, 0.5, 1), e(Stat.TRC, 0.1, 0.2)),
             steps(new String[] { "Emperor's Talisman", "Emperor's Ring", "Emperor's Artifact" }, "accessory", e(Stat.SCC, 0.5, 1, 1.5)),
@@ -369,13 +361,23 @@ final class SourceTable {
             // The Hotspot Sinker doubles what the hotspot gives, see Sum()
             piece("sinker", "Hotspot Sinker", 0, 0, 0),
             piece("sinker", "Junk Sinker", 0, 0, 0, when("bayou", Stat.TRC, 10)),
+            // These change the loot, not a stat, see Calc
+            piece("sinker", "Stingy Sinker", 0, 0, 0),
+            piece("sinker", "Cod Sinker", 0, 0, 0),
+            piece("sinker", "Icy Sinker", 0, 0, 0),
+            piece("sinker", "Sponge Sinker", 0, 0, 0),
+            piece("sinker", "Chum Sinker", 0, 0, 0),
+            piece("sinker", "Prismarine Sinker", 0, 0, 0),
+            piece("sinker", "Lotus Sinker", 0, 0, 0),
+            piece("sinker", "Festive Sinker", 0, 0, 0),
+            piece("line", "Shredded Line", 0, 0, 0),
             piece("pet", "Hermit Crab (Mythic)", 5, 0, 0, e(Stat.FS, 20), e(Stat.SCC, 2)),
             piece("pet", "Megalodon (Legendary)", 4, 0, 0, e(Stat.FS, 40), e(Stat.SCC, 10), when("festival", Stat.FS, 40), when("festival", Stat.SCC, 10), when("pool:Shark", Stat.MF, 10)),
             piece("pet", "Flying Fish (Legendary)", 4, 0, 0, e(Stat.FS, 80)),
             piece("pet", "Dolphin (Mythic)", 5, 0, 0, e(Stat.FS, 20), e(Stat.SCC, 6.5), when("hub", Stat.SCC, 4)),
             piece("pet", "Precursor Drone (Legendary)", 4, 0, 0, e(Stat.SCC, 7.5)),
             piece("pet", "Ammonite (Legendary, HotM 10)", 4, 0, 0, e(Stat.SCC, 15), e(Stat.FS, 55)),
-            piece("pet", "Spinosaurus (Legendary)", 4, 0, 0, e(Stat.FS, 50), e(Stat.SCC, 5), e(Stat.TPC, 5), when("weather", Stat.FS, 25), when("weather", Stat.SCC, 2.5), when("weather", Stat.TPC, 2.5)),
+            piece("pet", "Spinosaurus (Legendary)", 4, 0, 0, e(Stat.FS, 50), e(Stat.SCC, 5), e(Stat.TPC, 5)),
             piece("pet", "Bat (Mythic)", 5, 0, 0, e(Stat.FS, 40), e(Stat.SCC, 5), when("farming", Stat.FS, 40), when("farming", Stat.SCC, 5), when("pool:Spooky", Stat.DHC, 5)),
             piece("pet", "Baby Yeti (Legendary)", 4, 0, 0, e(Stat.FS, 50), e(Stat.SCC, 5), when("pool:Winter", Stat.MF, 10)),
             piece("pet", "Baby Yeti (Mythic)", 5, 0, 0, e(Stat.FS, 50), e(Stat.SCC, 5), when("pool:Winter", Stat.MF, 10), when("jerry", Stat.TRACK, 10)),

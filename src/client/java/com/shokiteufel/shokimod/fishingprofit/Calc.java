@@ -46,7 +46,6 @@ public final class Calc {
     public static final List<String> BAIT_ACCESSORIES = List.of(NONE, "Bait Talisman", "Bait Ring", "Bait Artifact");
     /** The Beacon effects that change something here */
     public static final List<String> BEACONS = List.of("Sea Creature Chance", "Magic Find", "Tracking");
-    public static final List<String> WEATHER = List.of(NONE, "Smog", "Acid Rain");
     private static final double[] BAIT_ACCESSORY_VALUE = {0, 2.5, 5, 10};
 
     private static final double CONTRABAND_CHANCE = 0.10;
@@ -163,13 +162,13 @@ public final class Calc {
         public String baitAccessory = NONE;
         public double caster;
         public boolean stingySinker, pufferfishMask;
+        /** The sinker on the rod by name: some put an item into the inventory with every catch */
+        public String sinker = "";
         public boolean baitCost = true;
         public boolean mfOnDyes;
         public boolean spooky, shark, hotspot;
         /** Others sharing their loot, 0 to 5; they count with the player's own values */
         public int mates;
-        public double lootShare = 20;
-        public String shareFrom = "COMMON";
         /** The best gear is the one with the most dyes instead of the most coins */
         public boolean forDyes;
         /** Treasure fishing: every spot with the Treasure Hook */
@@ -178,7 +177,6 @@ public final class Calc {
         public double treasureChance;
         /** What Bobbin' Time adds to all Treasure Chance, in percent */
         public double treasurePercent;
-        public String bayouWeather = NONE;
         /** What only counts in the Backwater Bayou */
         public double bayouTreasure;
         /** Level of the enchantment, 0 to 6 */
@@ -558,10 +556,36 @@ public final class Calc {
         return catches(rig) * (1 + doubleHook(spot, rig) / 100);
     }
 
+    /** What a sinker puts into the inventory with each catch; one item is assumed, the Prismarine Sinker's two in equal parts */
+    private void addSinker(Result result) {
+        double catches = catches(result.rig);
+        switch (s.sinker) {
+            case "Cod Sinker" -> result.add("RAW_FISH", "Raw Cod", catches, false);
+            case "Icy Sinker" -> result.add("ICE", "Ice", catches, false);
+            case "Sponge Sinker" -> result.add("SPONGE", "Sponge", catches, false);
+            case "Chum Sinker" -> result.add("CHUM", "Chum", catches, false);
+            case "Lotus Sinker" -> result.add("LOTUS", "Lotus", catches, false);
+            case "Prismarine Sinker" -> {
+                result.add("PRISMARINE_SHARD", "Prismarine Shard", catches / 2, false);
+                result.add("PRISMARINE_CRYSTALS", "Prismarine Crystals", catches / 2, false);
+            }
+            case "Festive Sinker" -> {
+                if (result.spot.name().startsWith("Jerry")) {
+                    result.add("WHITE_GIFT", "White Gift", catches * 0.04, false);
+                    result.add("GREEN_GIFT", "Green Gift", catches * 0.008, false);
+                    result.add("RED_GIFT", "Red Gift", catches * 0.002, false);
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
     public Result run(Spot spot, Rig rig) {
         Result result = new Result(spot, rig);
         if (result.treasure()) addTreasureFishing(result);
         else addCreatureFishing(result);
+        addSinker(result);
         for (ItemRow row : result.items.values()) {
             double each = price.applyAsDouble(row.id);
             result.ownCoins += row.own * each;
@@ -575,6 +599,9 @@ public final class Calc {
         return result;
     }
 
+    /** What another player's catch is worth to you, and how much health a creature needs to be shared at all */
+    private static final double LOOT_SHARE = 0.2, LOOT_SHARE_HEALTH = 1500;
+
     private void addCreatureFishing(Result result) {
         Spot spot = result.spot;
         Rig rig = result.rig;
@@ -585,11 +612,10 @@ public final class Calc {
         if (buckets > 0 && !spot.lava) result.add("CHUM", "Chum", perHour(spot, rig) * buckets * (1 + 0.05 * level("Bucket Lover")), false);
         if (rig.pet.equals(DRONE)) addTreasure(result, spot, catches(rig) * CONTRABAND_CHANCE, 0, 0);
         if (s.mates > 0) {
-            int from = GameData.RARITIES.indexOf(s.shareFrom);
             Map<Creature, Double> shared = new LinkedHashMap<>();
             chances.forEach((c, p) -> {
-                // The others keep some creatures to themselves
-                if (GameData.RARITIES.indexOf(c.rarity) >= from && !NEVER_SHARED.contains(c.name)) shared.put(c, p);
+                // The weak die before loot share counts, and the others keep some creatures to themselves
+                if ((c.health > LOOT_SHARE_HEALTH || c.shielded) && !NEVER_SHARED.contains(c.name)) shared.put(c, p);
             });
             addKills(result, shared, s.mates, true);
         }
@@ -597,7 +623,7 @@ public final class Calc {
 
     private void addKills(Result result, Map<Creature, Double> chances, int anglers, boolean shared) {
         // Loot share: one's own chances, cut to the loot share factor
-        double factor = shared ? s.lootShare / 100 : 1;
+        double factor = shared ? LOOT_SHARE : 1;
         for (Map.Entry<Creature, Double> entry : chances.entrySet()) {
             Creature c = entry.getKey();
             // A Puddle Jumper never comes as a double hook
@@ -658,7 +684,6 @@ public final class Calc {
     /** Chance in percent that a catch without a sea creature is a treasure */
     public double treasureChance(Spot spot, Rig rig) {
         double chance = s.treasureChance + (spot.pools.contains("Bayou") ? s.bayouTreasure : 0) + (spot.junk() ? JUNK_CHANCE : 0) + (spot.tomb() ? TOMB_CHANCE : 0);
-        if (spot.pools.contains("Bayou")) chance += s.bayouWeather.equals("Acid Rain") ? 2.5 : s.bayouWeather.equals("Smog") ? 1 : 0;
         if (spot.lava) chance -= Math.min(chance, TreasureGear.underWater(profile));
         for (TreasureGear.Upgrade change : rig.changes) {
             chance += change.chance();
@@ -690,7 +715,7 @@ public final class Calc {
         result.great = great(spot, moreGreat);
         result.outstanding = outstanding(spot, moreOutstanding);
         // Acid Rain: every fifth piece of junk brings a second one
-        addTreasure(result, spot, treasures * (spot.junk() && s.bayouWeather.equals("Acid Rain") ? 1.2 : 1), moreGreat, moreOutstanding);
+        addTreasure(result, spot, treasures, moreGreat, moreOutstanding);
         List<Treasure> plain = table.stream().filter(t -> t.quality.equals("normal")).toList();
         double sum = plain.stream().mapToDouble(t -> t.weight).sum();
         for (Treasure t : plain) result.add(t.id, t.item, (s.hooks - treasures) * t.weight / sum * t.count, false);

@@ -242,7 +242,7 @@ public final class FishingProfit {
         if (prices == null || stale || now - lastPrices >= (prices.loaded ? PRICE_GAP_MILLIS : LIVE_GAP_MILLIS)) {
             lastPrices = now;
             world.wantPrices();
-            prices = new PriceList(data, world, inputs.text(Input.SELL), inputs.number(Input.TAX), saved.prices);
+            prices = new PriceList(data, world, inputs.text(Input.SELL), com.shokiteufel.shokimod.util.BazaarTax.percent(), saved.prices);
             again = true;
         }
         if (again) calculate();
@@ -349,7 +349,6 @@ public final class FishingProfit {
         if (saved.owned == null) saved.owned = new java.util.LinkedHashMap<>();
         if (saved.build.reforge == null) saved.build.reforge = new HashMap<>();
         if (saved.build.place == null) saved.build.place = "";
-        if (saved.build.weather == null) saved.build.weather = "";
         if (saved.build.creature == null) saved.build.creature = "";
         saved.own.values().removeIf(java.util.Objects::isNull);
         saved.prices.values().removeIf(java.util.Objects::isNull);

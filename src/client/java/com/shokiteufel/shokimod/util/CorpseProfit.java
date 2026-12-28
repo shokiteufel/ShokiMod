@@ -14,7 +14,7 @@ import java.util.Set;
  * is rolls times the sum of chance times amount times price.
  *
  * Valuation is the way the player sees it: keys at the price of the highest buy order (you
- * buy them via Buy Order), everything else at the lowest sell offer after 1.25 % Bazaar tax
+ * buy them via Buy Order), everything else at the lowest sell offer after the player's Bazaar tax
  * (you sell via Sell Order), auction items at the lowest BIN without fees. A product without a price
  * counts zero and is in {@link Result#missing()} - it is not silently left out.
  *
@@ -59,8 +59,6 @@ public final class CorpseProfit {
     public static final double ROLLS_LAPIS = 4.902;
     public static final double ROLLS_UMBER_TUNGSTEN = 5.902;
     public static final double ROLLS_VANGUARD = 6.902;
-    /** Bazaar tax on the sell offer, without perks */
-    public static final double BAZAAR_TAX = 0.0125;
     /** XP needed in the Frozen Corpse RNG Meter for a Shattered Locket */
     public static final double METER_NEED = 2_500_000;
     /** A shard brings ten percent more meter XP */
@@ -204,7 +202,7 @@ public final class CorpseProfit {
             if (offer <= 0 || bid <= 0) {
                 v = 0;
             } else {
-                v = KEYS.contains(id) ? bid : offer * (1 - BAZAAR_TAX);
+                v = KEYS.contains(id) ? bid : offer * (1 - BazaarTax.fraction());
             }
         }
         if (v <= 0) {

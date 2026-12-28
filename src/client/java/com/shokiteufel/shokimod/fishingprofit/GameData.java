@@ -34,6 +34,10 @@ public final class GameData {
         public boolean lava;
         public boolean elusive;
         public double weight;
+        /** Full health, for the loot share limit */
+        public double health;
+        /** Its health is a number of hits */
+        public boolean shielded;
         /** Chance that ignores the weight table (needs a certain bait or place), 0 = weighted */
         @SerializedName("fixed")
         public double fixedChance;
