@@ -1310,14 +1310,28 @@ public final class ProfitTracker {
 
     /** The rows of the Session, highest value first, whatever the panel is showing - see {@link #sessionTotal()} */
     public static List<Row> sessionRows() {
-        if (view() == ModConfig.ProfitView.SESSION) return rows();
+        return rowsOf(ModConfig.ProfitView.SESSION);
+    }
+
+    /** The rows of Session, Day or Total, highest value first, whatever the panel is showing. Only on the client thread, like {@link #sessionTotal()} */
+    public static List<Row> rowsOf(ModConfig.ProfitView wanted) {
+        if (view() == wanted) return rows();
         ModConfig.ProfitView shown = cfg().view;
-        cfg().view = ModConfig.ProfitView.SESSION;
+        cfg().view = wanted;
         try {
             return computeRows();
         } finally {
             cfg().view = shown;
         }
+    }
+
+    /** The active time of Session, Day or Total */
+    public static long uptimeMillisOf(ModConfig.ProfitView wanted) {
+        return switch (wanted) {
+            case DAY -> cfg().dayUptimeMillis;
+            case TOTAL -> cfg().totalUptimeMillis;
+            case SESSION -> cfg().uptimeMillis;
+        };
     }
 
     /**
@@ -1408,11 +1422,7 @@ public final class ProfitTracker {
     }
 
     public static long uptimeMillis() {
-        return switch (view()) {
-            case DAY -> cfg().dayUptimeMillis;
-            case TOTAL -> cfg().totalUptimeMillis;
-            case SESSION -> cfg().uptimeMillis;
-        };
+        return uptimeMillisOf(view());
     }
 
     /**

@@ -5289,7 +5289,12 @@ public class ModConfig extends Config {
         public boolean sprofit = true;
 
         @Expose
-        @ConfigOption(name = "Answer party members", desc = "With !sprofit on, also answers when someone else in your party writes !sprofit. Off: only your own line counts. On from the start.")
+        @ConfigOption(name = "!dprofit and !tprofit", desc = "Like !sprofit, for the Day (!dprofit) and the Total (!tprofit) of the Profit Tracker.")
+        @ConfigEditorBoolean
+        public boolean dayTotalProfit = false;
+
+        @Expose
+        @ConfigOption(name = "Answer party members", desc = "Also answers when someone else in your party writes !sprofit, !dprofit or !tprofit (those switched on above). Off: only your own line counts. On from the start.")
         @ConfigEditorBoolean
         // On from the start (the user's request, 14.12.); the field is renamed since 2.15.13 for the same reason as the one above
         public boolean sprofitOthers = true;

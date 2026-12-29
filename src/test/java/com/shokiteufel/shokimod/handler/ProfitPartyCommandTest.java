@@ -21,7 +21,7 @@ class ProfitPartyCommandTest {
 
     @Test
     void theTopItemComesLast() {
-        String answer = ProfitPartyCommand.answer(30_000_000d, 150 * 60_000L);
+        String answer = ProfitPartyCommand.answer(ProfitPartyCommand.Command.SESSION, 30_000_000d, 150 * 60_000L);
         assertEquals("Session Profit: 30m | Profit/h: 12m | Active: 2h 30m | Top: x11 Emperor's Skull",
                 ProfitPartyCommand.withTop(answer, 11, "§6Emperor's Skull"));
         assertEquals(answer, ProfitPartyCommand.withTop(answer, 0, "Emperor's Skull"));
@@ -61,11 +61,23 @@ class ProfitPartyCommandTest {
     void theAnswerNamesTotalPerHourAndActiveTime() {
         // 30m profit in two and a half hours: 12m per hour
         assertEquals("Session Profit: 30m | Profit/h: 12m | Active: 2h 30m",
-                ProfitPartyCommand.answer(30_000_000d, 150 * 60_000L));
+                ProfitPartyCommand.answer(ProfitPartyCommand.Command.SESSION, 30_000_000d, 150 * 60_000L));
         assertEquals("Session Profit: 500k | Profit/h: 1m | Active: 30m",
-                ProfitPartyCommand.answer(500_000d, 30 * 60_000L));
+                ProfitPartyCommand.answer(ProfitPartyCommand.Command.SESSION, 500_000d, 30 * 60_000L));
         // No clock: only the total
-        assertEquals("Session Profit: 1.5m", ProfitPartyCommand.answer(1_500_000d, 0L));
+        assertEquals("Session Profit: 1.5m", ProfitPartyCommand.answer(ProfitPartyCommand.Command.SESSION, 1_500_000d, 0L));
+    }
+
+    @Test
+    void dayAndTotalHaveTheirOwnWords() {
+        assertEquals(ProfitPartyCommand.Command.DAY, ProfitPartyCommand.commandOf("Party > [MVP+] Shoki: !DProfit"));
+        assertEquals(ProfitPartyCommand.Command.TOTAL, ProfitPartyCommand.commandOf("Party > Shoki: !tprofit "));
+        assertEquals(ProfitPartyCommand.Command.SESSION, ProfitPartyCommand.commandOf("Party > Shoki: !sprofit"));
+        assertNull(ProfitPartyCommand.commandOf("Party > Shoki: !profit"));
+        assertEquals("Day Profit: 1.5m", ProfitPartyCommand.answer(ProfitPartyCommand.Command.DAY, 1_500_000d, 0L));
+        assertEquals("Total Profit: 30m | Profit/h: 12m | Active: 2h 30m",
+                ProfitPartyCommand.answer(ProfitPartyCommand.Command.TOTAL, 30_000_000d, 150 * 60_000L));
+        assertFalse(new ModConfig().guild.party.dayTotalProfit);
     }
 
     @Test

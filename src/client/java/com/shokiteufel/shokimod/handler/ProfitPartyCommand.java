@@ -5,13 +5,17 @@ import com.shokiteufel.shokimod.util.ItemValue;
 
 import net.minecraft.client.Minecraft;
 
+import java.util.EnumMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
  * Guild / Party > Party > !sprofit: whoever writes "!sprofit" in the party chat gets the Session of the Profit Tracker posted there - total profit, profit per hour and how long the
  * Session has been active.
+ *
+ * "!dprofit" and "!tprofit" do the same for the Day and the Total of the tracker, with their own switch.
  *
  * The user's request (14.12.): "!sprofit - upper and lower case should not matter - with it you post the Total Profit / Profit/h and how many hours the Session is active from the
  * Session profit tracker into the party chat, and the command should only work via the party chat".
@@ -22,13 +26,30 @@ import java.util.regex.Pattern;
  */
 public final class ProfitPartyCommand {
 
-    static final String WORD = "!sprofit";
+    /** The three commands: the word, the name in the answer and the part of the tracker behind it */
+    enum Command {
+        SESSION("!sprofit", "Session", ModConfig.ProfitView.SESSION),
+        DAY("!dprofit", "Day", ModConfig.ProfitView.DAY),
+        TOTAL("!tprofit", "Total", ModConfig.ProfitView.TOTAL);
+
+        final String word;
+        final String label;
+        final ModConfig.ProfitView view;
+
+        Command(String word, String label, ModConfig.ProfitView view) {
+            this.word = word;
+            this.label = label;
+            this.view = view;
+        }
+    }
+
     static final long COOLDOWN_MILLIS = 5_000L;
 
     /** "Party > [MVP+] Name: text" - the rank is optional, between name and colon there may be a symbol of another mod */
     private static final Pattern PARTY_LINE = Pattern.compile("^Party > (?:\\[[^\\]]+\\]\\s*)?([A-Za-z0-9_]{1,16})[^:]{0,8}: (.*)$");
 
-    private static long lastAnswer = 0L;
+    /** Each command waits on its own, so that asking for all three in a row works */
+    private static final Map<Command, Long> lastAnswer = new EnumMap<>(Command.class);
 
     private ProfitPartyCommand() {
     }
@@ -38,7 +59,22 @@ public final class ProfitPartyCommand {
         if (unformatted == null) return null;
         Matcher m = PARTY_LINE.matcher(unformatted.trim());
         if (!m.matches()) return null;
-        return m.group(2).trim().toLowerCase(Locale.ROOT).equals(WORD) ? m.group(1) : null;
+        return command(m.group(2)) != null ? m.group(1) : null;
+    }
+
+    /** Pure: which command the line is - or null */
+    static Command commandOf(String unformatted) {
+        if (unformatted == null) return null;
+        Matcher m = PARTY_LINE.matcher(unformatted.trim());
+        return m.matches() ? command(m.group(2)) : null;
+    }
+
+    private static Command command(String text) {
+        String word = text.trim().toLowerCase(Locale.ROOT);
+        for (Command command : Command.values()) {
+            if (command.word.equals(word)) return command;
+        }
+        return null;
     }
 
     /** Pure: does a command of this sender count? Your own always, that of another only with "Answer party members" */
@@ -55,8 +91,8 @@ public final class ProfitPartyCommand {
     }
 
     /** Pure: the line that goes into the party chat. Without a running clock ({@code uptimeMillis} below one second) only the total */
-    static String answer(double total, long uptimeMillis) {
-        String text = "Session Profit: " + ItemValue.format(total);
+    static String answer(Command command, double total, long uptimeMillis) {
+        String text = command.label + " Profit: " + ItemValue.format(total);
         if (uptimeMillis < 1_000L) return text;
         double perHour = total / (uptimeMillis / 3_600_000d);
         return text + " | Profit/h: " + ItemValue.format(perHour) + " | Active: " + duration(uptimeMillis);
@@ -75,20 +111,22 @@ public final class ProfitPartyCommand {
     /** Every chat line, without colour codes */
     public static void onChatMessage(String unformatted) {
         var cfg =ModConfig.INSTANCE.guild.party;
-        if (!cfg.sprofit ||unformatted == null || !unformatted.startsWith("Party >")) return;
+        if (!(cfg.sprofit || cfg.dayTotalProfit) || unformatted == null || !unformatted.startsWith("Party >")) return;
         String sender = senderOf(unformatted);
         if (sender == null) return;
+        Command command = commandOf(unformatted);
+        if (!(command == Command.SESSION ? cfg.sprofit : cfg.dayTotalProfit)) return;
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || !counts(sender, client.player.getName().getString(), cfg.sprofitOthers)) return;
-        // Without the Profit Tracker there is no Session to report
+        // Without the Profit Tracker there is nothing to report
         if (!ProfitTracker.enabled()) return;
         long now = System.currentTimeMillis();
-        if (now - lastAnswer < COOLDOWN_MILLIS) return;
-        lastAnswer = now;
-        java.util.List<ProfitTracker.Row> rows = ProfitTracker.sessionRows();
+        if (now - lastAnswer.getOrDefault(command, 0L) < COOLDOWN_MILLIS) return;
+        lastAnswer.put(command, now);
+        java.util.List<ProfitTracker.Row> rows = ProfitTracker.rowsOf(command.view);
         double total = 0;
         for (ProfitTracker.Row row : rows) total += row.value();
-        String answer = answer(total, ProfitTracker.cfg().uptimeMillis);
+        String answer = answer(command, total, ProfitTracker.uptimeMillisOf(command.view));
         // The rows come sorted by value: the first one is the top item - if it is worth something at all
         ProfitTracker.Row top = rows.isEmpty() || rows.get(0).value() <= 0 ? null : rows.get(0);
         String text = top == null ? answer : withTop(answer, top.count(), top.name());
