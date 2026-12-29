@@ -61,4 +61,18 @@ class BazaarZeileTest {
         int rest = Vormerkung.fuerSack(vorgebucht, List.of("INK_SACK"), 130, 5_000_000_000L, 60_000_000_000L);
         assertEquals(30, rest, "what goes beyond the claimed amount remains a find");
     }
+
+    @Test
+    void aCancelledSellOfferBringsGoodsBack() {
+        assertEquals(new Geholt("Reinforced Netting", 2),
+                BazaarZeile.lesen("[Bazaar] Cancelled! Refunded 2x Reinforced Netting from cancelling Sell Offer!"));
+    }
+
+    @Test
+    void salesAndInstantBuysAreRead() {
+        assertEquals(new Geholt("Golden Bait", 896), BazaarZeile.verkauft("[Bazaar] Sell Offer Setup! 896x Golden Bait for 9,690,735 coins."));
+        assertEquals(new Geholt("Golden Bait", 64), BazaarZeile.verkauft("[Bazaar] Sold 64x Golden Bait for 700,000 coins!"));
+        assertEquals(new Geholt("Golden Bait", 64), BazaarZeile.gekauft("[Bazaar] Bought 64x Golden Bait for 700,000 coins!"));
+        assertNull(BazaarZeile.verkauft("[Bazaar] Buy Order Setup! 64x Golden Bait for 700,000 coins."));
+    }
 }

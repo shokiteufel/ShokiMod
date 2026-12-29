@@ -128,6 +128,8 @@ public final class ItemChanges {
 
     /** What the sack recently reported as taken out, and the matching of a return against it (see {@link SackRueckgabe}) */
     private static final SackRueckgabe RUECKGABE = new SackRueckgabe();
+
+    private static final KoederKonto KOEDER = new KoederKonto();
     private static final List<Zeitanspruch> ansprueche = new ArrayList<>();
     private static final List<JungerFund> jungeFunde = new ArrayList<>();
     /** The drop lines added late from chat that are still waiting for the verdict of a sack message (see {@link DropWiderruf}) */
@@ -268,6 +270,7 @@ public final class ItemChanges {
         zugangGesehen.clear();
         sackMeldungGesehen = false;
         koederGutschrift.clear();
+        KOEDER.clear();
         RUECKGABE.leeren();
     }
 
@@ -383,6 +386,19 @@ public final class ItemChanges {
         BazaarZeile.Geholt geholt = BazaarZeile.lesen(clean);
         if (geholt != null) {
             bazaarGeholt(geholt, nanos, nr);
+            return;
+        }
+        BazaarZeile.Geholt verkauft = BazaarZeile.verkauft(clean);
+        if (verkauft != null) {
+            for (String id : ItemNames.idsFor(verkauft.name())) {
+                if (id.endsWith(KOEDER_ENDUNG)) KOEDER.sold(id, verkauft.menge(), nanos);
+            }
+            return;
+        }
+        // Bought bait is no find either; other instant buys never reached the tracker
+        BazaarZeile.Geholt gekauft = BazaarZeile.gekauft(clean);
+        if (gekauft != null) {
+            if (ItemNames.idsFor(gekauft.name()).stream().anyMatch(id -> id.endsWith(KOEDER_ENDUNG))) bazaarGeholt(gekauft, nanos, nr);
             return;
         }
         // Claimed contest rewards were earned earlier, not found now: the sack message and the inventory must not count them
@@ -636,7 +652,7 @@ public final class ItemChanges {
         // What left the sack while crafting are ingredients, not used-up bait (Whale Bait is made from baits)
         boolean nachCraft = craftGesehen && nanos - craftNanos <= CRAFT_NANOS;
         if (!nachCraft) {
-            koeder(m.entfernt(), fenster, nr);
+            koeder(m.entfernt(), fenster, nanos, nr);
         }
         // The batch from the stash runs through exactly this message: the stash line lies within the period it summarises
         if (BUCH.stashGehoert(nanos, fenster)) {
@@ -723,12 +739,15 @@ public final class ItemChanges {
                         + (konto.isEmpty() ? "none" : konto));
             }
             // Bait that comes back into the sack is not a find: it was not used up (the chance for that, Schiggy 09.11.: "4 Whale Baits as
-            // refund in the tracker"). It offsets the used-up ones - instead of standing as profit
+            // refund in the tracker"). It offsets the used-up ones - instead of standing as profit. Only the bait on the hook can come back: any
+            // other one is a find (Golden Bait through the Seal pet)
             if (rest > 0 && ids.get(0).endsWith(KOEDER_ENDUNG)) {
-                if (koederZaehlen()) {
+                if (!koederZaehlen()) {
+                    rest = 0;
+                } else if (KOEDER.inUse(ids.get(0), nanos)) {
                     koederZurueck(ids.get(0), rest);
+                    rest = 0;
                 }
-                rest = 0;
             }
             if (rest > 0) {
                 netto.merge(ids.get(0), rest, Integer::sum);
@@ -946,7 +965,7 @@ public final class ItemChanges {
      * sack, and the sack message is the only sign of it. It was counted when it came in, it is deducted here,
      * minus what the core has explained as a gain into the inventory (click in the sack, command).
      */
-    private static void koeder(List<SackZeilen.Zeile> entfernt, long fensterNanos, long nr) {
+    private static void koeder(List<SackZeilen.Zeile> entfernt, long fensterNanos, long nanos, long nr) {
         if (entfernt.isEmpty() || !com.shokiteufel.shokimod.handler.ProfitTracker.enabled() || !koederZaehlen()) {
             return;
         }
@@ -958,17 +977,20 @@ public final class ItemChanges {
             String id = ids.get(0);
             int verbraucht = kern != null ? kern.zugangAbziehen(id, zeile.menge(), zugangsFenster(fensterNanos)) : zeile.menge();
             int geholt = zeile.menge() - verbraucht;
+            verbraucht = KOEDER.withoutSold(id, verbraucht, nanos);
             if (geholt > 0) {
                 ShokiMod.LOGGER.info("[Profit] {} left the sack, {} of it came into the inventory - not consumed", id, geholt);
             }
             // A returned bait that has not yet offset a used-up one reduces the next consumption
             Integer gutschrift = koederGutschrift.get(id);
             if (gutschrift != null && gutschrift > 0 && verbraucht > 0) {
+                KOEDER.used(id, nanos);
                 int abzug = Math.min(gutschrift, verbraucht);
                 verbraucht -= abzug;
                 koederGutschrift.put(id, gutschrift - abzug);
             }
             if (verbraucht > 0) {
+                KOEDER.used(id, nanos);
                 com.shokiteufel.shokimod.handler.ProfitTracker.adjust(id, -verbraucht);
                 KernProtokoll.beleg("bait used", nr, id + " -" + verbraucht + (geholt > 0 ? " (fetched " + geholt + ")" : ""));
                 ShokiMod.LOGGER.info("[Profit] bait used from the sack: {} -{}", id, verbraucht);
