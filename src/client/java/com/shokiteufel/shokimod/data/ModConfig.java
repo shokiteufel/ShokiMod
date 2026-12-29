@@ -5289,9 +5289,10 @@ public class ModConfig extends Config {
         public boolean sprofit = true;
 
         @Expose
-        @ConfigOption(name = "!dprofit and !tprofit", desc = "Like !sprofit, for the Day (!dprofit) and the Total (!tprofit) of the Profit Tracker.")
+        @ConfigOption(name = "!dprofit and !tprofit", desc = "Like !sprofit, for the Day (!dprofit) and the Total (!tprofit) of the Profit Tracker. On from the start.")
         @ConfigEditorBoolean
-        public boolean dayTotalProfit = false;
+        // Party commands are on from the start (the user's request, 30.12.)
+        public boolean dayTotalProfit = true;
 
         @Expose
         @ConfigOption(name = "Answer party members", desc = "Also answers when someone else in your party writes !sprofit, !dprofit or !tprofit (those switched on above). Off: only your own line counts. On from the start.")

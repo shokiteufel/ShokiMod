@@ -77,7 +77,7 @@ class ProfitPartyCommandTest {
         assertEquals("Day Profit: 1.5m", ProfitPartyCommand.answer(ProfitPartyCommand.Command.DAY, 1_500_000d, 0L));
         assertEquals("Total Profit: 30m | Profit/h: 12m | Active: 2h 30m",
                 ProfitPartyCommand.answer(ProfitPartyCommand.Command.TOTAL, 30_000_000d, 150 * 60_000L));
-        assertFalse(new ModConfig().guild.party.dayTotalProfit);
+        assertTrue(new ModConfig().guild.party.dayTotalProfit);
     }
 
     @Test
