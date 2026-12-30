@@ -15,11 +15,11 @@ import java.util.Random;
  */
 public final class VincentRotation {
 
-    /** The order is part of the draw: a dye added anywhere changes every year */
+    /** The order is part of the draw: a dye added anywhere changes every year. The game calls the former Copper Dye "Brass" */
     public static final List<String> DYES = List.of(
             "Celeste", "Periwinkle", "Holly", "Brick Red", "Secret", "Sangria",
             "Celadon", "Pearlescent", "Midnight", "Necron", "Matcha", "Archfiend",
-            "Bone", "Pelt", "Nadeshiko", "Frostbitten", "Iceberg", "Copper",
+            "Bone", "Pelt", "Nadeshiko", "Frostbitten", "Iceberg", "Brass",
             "Dark Purple", "Treasure", "Flame", "Fossil", "Nyanza", "Wild Strawberry",
             "Livid", "Emerald", "Mythological", "Mocha", "Byzantium", "Jade",
             "Aquamarine", "Tentacle", "Cyclamen", "Dung", "Mango", "Carmine");
@@ -58,6 +58,7 @@ public final class VincentRotation {
         String text = typed.trim().toLowerCase(Locale.ROOT);
         if (text.endsWith(" dye")) text = text.substring(0, text.length() - 4);
         if (text.isEmpty()) return List.of();
+        if ("copper".startsWith(text) && text.length() > 2) return List.of("Brass");
         List<String> begins = new ArrayList<>();
         List<String> contains = new ArrayList<>();
         for (String dye : DYES) {
