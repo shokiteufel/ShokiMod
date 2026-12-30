@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class VincentRotationTest {
 
     @Test
-    void theYearsReadInTheGame() {
+    void theYearsOfThePublishedCalculation() {
         assertEquals(new VincentRotation.Year(533, "Celadon", "Midnight", "Cyclamen"), VincentRotation.of(533));
         assertEquals(new VincentRotation.Year(534, "Frostbitten", "Copper", "Emerald"), VincentRotation.of(534));
     }
