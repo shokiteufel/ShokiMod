@@ -25,9 +25,12 @@ import java.util.Map;
 public class DyeRotationScreen extends Screen {
 
     private static final int AHEAD = 20;
-    private static final int LINE = 11;
+    private static final int LINE = 12;
     private static final int TOP = 62;
     private static final int WIDTH = 320;
+    private static final int BACKDROP = 0xB0101010;
+    private static final int STRIPE = 0x22FFFFFF;
+    private static final int RULE = 0x40FFFFFF;
     private static final int PER_FACTOR = 10;
     private static final int SUGGESTIONS = 5;
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMM yyyy HH:mm", Locale.ENGLISH);
@@ -93,7 +96,7 @@ public class DyeRotationScreen extends Screen {
                 ? best.substring(typed.length()) : null);
         for (int i = 0; i < Math.min(SUGGESTIONS, matches.size()); i++) {
             String dye = matches.get(i);
-            Button button = Button.builder(Component.literal(dye), b -> pick(dye)).bounds(width / 2 - 80, TOP + 6 + i * 20, 160, 20).build();
+            Button button = Button.builder(Component.literal(dye).withStyle(style -> style.withColor(DyeColours.of(dye) & 0xFFFFFF)), b -> pick(dye)).bounds(width / 2 - 80, TOP + 6 + i * 20, 160, 20).build();
             offered.add(button);
             addRenderableWidget(button);
         }
@@ -144,21 +147,43 @@ public class DyeRotationScreen extends Screen {
     }
 
     private void drawRotation(GuiGraphicsExtractor graphics, int current) {
-        int left = width / 2 - WIDTH / 2;
-        graphics.text(font, "Year", left, TOP - 12, 0xFF888888);
-        graphics.text(font, "3x", left + 34, TOP - 12, 0xFFFFAA00);
-        graphics.text(font, "2x", left + 122, TOP - 12, 0xFF55FFFF);
-        graphics.text(font, "Starts", left + WIDTH - 100, TOP - 12, 0xFF888888);
+        // Every column is as wide as its longest text: fonts differ, fixed places overlapped
+        int yearWidth = font.width("Year");
+        int tripleWidth = font.width("3x");
+        int pairWidth = font.width("2x");
+        int startWidth = font.width("Starts");
+        for (int i = 0; i <= AHEAD; i++) {
+            VincentRotation.Year year = VincentRotation.of(current + i);
+            yearWidth = Math.max(yearWidth, font.width(String.valueOf(year.year())));
+            tripleWidth = Math.max(tripleWidth, font.width(year.triple()));
+            pairWidth = Math.max(pairWidth, font.width(year.first() + ", " + year.second()));
+            startWidth = Math.max(startWidth, font.width(starts(year.year(), current)));
+        }
+        int gap = 12;
+        int total = yearWidth + tripleWidth + pairWidth + startWidth + 3 * gap;
+        int left = width / 2 - total / 2;
+        int tripleX = left + yearWidth + gap;
+        int pairX = tripleX + tripleWidth + gap;
+        int startX = pairX + pairWidth + gap;
         int lines = Math.max(1, (height - 40 - TOP) / LINE);
         scroll = Math.min(scroll, Math.max(0, AHEAD + 1 - lines));
+        graphics.fill(left - 6, TOP - 15, left + total + 6, TOP + Math.min(lines, AHEAD + 1) * LINE + 2, BACKDROP);
+        graphics.text(font, "Year", left, TOP - 12, 0xFFAAAAAA);
+        graphics.text(font, "3x", tripleX, TOP - 12, 0xFFFFAA00);
+        graphics.text(font, "2x", pairX, TOP - 12, 0xFF55FFFF);
+        graphics.text(font, "Starts", startX, TOP - 12, 0xFFAAAAAA);
         for (int i = 0; i < lines && scroll + i <= AHEAD; i++) {
             VincentRotation.Year year = VincentRotation.of(current + scroll + i);
             int y = TOP + i * LINE;
             int colour = year.year() == current ? 0xFF55FF55 : 0xFFFFFFFF;
+            row(graphics, scroll + i, left - 6, y, left + total + 6);
             graphics.text(font, String.valueOf(year.year()), left, y, colour);
-            graphics.text(font, year.triple(), left + 34, y, 0xFFFFAA00);
-            graphics.text(font, year.first() + ", " + year.second(), left + 122, y, 0xFF55FFFF);
-            graphics.text(font, starts(year.year(), current), left + WIDTH - 100, y, colour);
+            graphics.text(font, year.triple(), tripleX, y, DyeColours.of(year.triple()));
+            graphics.text(font, year.first(), pairX, y, DyeColours.of(year.first()));
+            int x = pairX + font.width(year.first());
+            graphics.text(font, ", ", x, y, 0xFFAAAAAA);
+            graphics.text(font, year.second(), x + font.width(", "), y, DyeColours.of(year.second()));
+            graphics.text(font, starts(year.year(), current), startX, y, colour);
         }
         if (differsFromGame(current)) {
             graphics.centeredText(font, "The game shows other dyes for year " + current + ": the calculation may be outdated",
@@ -186,17 +211,34 @@ public class DyeRotationScreen extends Screen {
             }
             return;
         }
-        column(graphics, dye, 3, current, width / 2 - 150, 0xFFFFAA00);
-        column(graphics, dye, 2, current, width / 2 + 20, 0xFF55FFFF);
+        // Both columns side by side, as wide as their longest line
+        int columnWidth = font.width(dye + " 3x");
+        for (int factor = 2; factor <= 3; factor++) {
+            for (int year : VincentRotation.years(dye, factor, current, PER_FACTOR)) {
+                columnWidth = Math.max(columnWidth, font.width(year + "  " + starts(year, current)));
+            }
+        }
+        int left = width / 2 - columnWidth - 10;
+        int right = width / 2 + 10;
+        graphics.fill(left - 6, TOP + 4, right + columnWidth + 6, TOP + 22 + Math.min(PER_FACTOR, Math.max(1, visible() - 1)) * LINE + 2, BACKDROP);
+        column(graphics, dye, 3, current, left, columnWidth);
+        column(graphics, dye, 2, current, right, columnWidth);
     }
 
-    private void column(GuiGraphicsExtractor graphics, String dye, int factor, int current, int x, int colour) {
-        graphics.text(font, dye + " " + factor + "x", x, TOP + 8, colour);
+    /** Behind one line of a table, which reaches from two pixels above the text to its foot: every second one is lighter, a thin line on top */
+    private static void row(GuiGraphicsExtractor graphics, int index, int from, int textY, int to) {
+        if (index % 2 == 1) graphics.fill(from, textY - 2, to, textY + LINE - 2, STRIPE);
+        graphics.fill(from, textY - 2, to, textY - 1, RULE);
+    }
+
+    private void column(GuiGraphicsExtractor graphics, String dye, int factor, int current, int x, int columnWidth) {
+        graphics.text(font, dye + " " + factor + "x", x, TOP + 8, DyeColours.of(dye));
         List<Integer> years = VincentRotation.years(dye, factor, current, PER_FACTOR);
         int lines = Math.max(1, visible() - 1);
         scroll = Math.min(scroll, Math.max(0, PER_FACTOR - lines));
         for (int i = 0; i < lines && scroll + i < years.size(); i++) {
             int year = years.get(scroll + i);
+            row(graphics, scroll + i, x - 4, TOP + 22 + i * LINE, x + columnWidth + 4);
             graphics.text(font, year + "  " + starts(year, current), x, TOP + 22 + i * LINE, year == current ? 0xFF55FF55 : 0xFFFFFFFF);
         }
     }
