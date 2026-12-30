@@ -31,6 +31,8 @@ public class DyeRotationScreen extends Screen {
     private static final int BACKDROP = 0xB0101010;
     private static final int STRIPE = 0x22FFFFFF;
     private static final int RULE = 0x40FFFFFF;
+    private static final int TRIPLE = 0xFF55FF55;
+    private static final int DOUBLE = 0xFF55FFFF;
     private static final int PER_FACTOR = 10;
     private static final int SUGGESTIONS = 5;
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMM yyyy HH:mm", Locale.ENGLISH);
@@ -65,6 +67,13 @@ public class DyeRotationScreen extends Screen {
             setInitialFocus(search);
             offer();
         }
+        // Off: every dye in its own colour. On: only the factor is coloured, 3x green and 2x light blue
+        boolean plain = ModConfig.INSTANCE.profit.dyeFactorColours;
+        addRenderableWidget(Button.builder(Component.literal((plain ? "☑ " : "☐ ") + "Wolf ist Besonders"), button -> {
+            ModConfig.INSTANCE.profit.dyeFactorColours = !plain;
+            ModConfig.INSTANCE.saveNow();
+            rebuildWidgets();
+        }).bounds(Math.max(8, left), height - 24, 130, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Done"), button -> onClose())
                 .bounds(Math.min(width - 88, left + WIDTH - 80), height - 24, 80, 20).build());
     }
@@ -76,6 +85,12 @@ public class DyeRotationScreen extends Screen {
             rebuildWidgets();
         }).bounds(x, 22, 100, 20).build();
         return button;
+    }
+
+    /** The colour of a dye's name where it stands with this factor */
+    private static int colour(String dye, int factor) {
+        if (!ModConfig.INSTANCE.profit.dyeFactorColours) return DyeColours.of(dye);
+        return factor == 3 ? TRIPLE : DOUBLE;
     }
 
     /** The dye that the typed text names, or null while it is only the beginning of one */
@@ -169,7 +184,7 @@ public class DyeRotationScreen extends Screen {
         scroll = Math.min(scroll, Math.max(0, AHEAD + 1 - lines));
         graphics.fill(left - 6, TOP - 15, left + total + 6, TOP + Math.min(lines, AHEAD + 1) * LINE + 2, BACKDROP);
         graphics.text(font, "Year", left, TOP - 12, 0xFFAAAAAA);
-        graphics.text(font, "3x", tripleX, TOP - 12, 0xFFFFAA00);
+        graphics.text(font, "3x", tripleX, TOP - 12, ModConfig.INSTANCE.profit.dyeFactorColours ? TRIPLE : 0xFFFFAA00);
         graphics.text(font, "2x", pairX, TOP - 12, 0xFF55FFFF);
         graphics.text(font, "Starts", startX, TOP - 12, 0xFFAAAAAA);
         for (int i = 0; i < lines && scroll + i <= AHEAD; i++) {
@@ -178,11 +193,11 @@ public class DyeRotationScreen extends Screen {
             int colour = year.year() == current ? 0xFF55FF55 : 0xFFFFFFFF;
             row(graphics, scroll + i, left - 6, y, left + total + 6);
             graphics.text(font, String.valueOf(year.year()), left, y, colour);
-            graphics.text(font, year.triple(), tripleX, y, DyeColours.of(year.triple()));
-            graphics.text(font, year.first(), pairX, y, DyeColours.of(year.first()));
+            graphics.text(font, year.triple(), tripleX, y, colour(year.triple(), 3));
+            graphics.text(font, year.first(), pairX, y, colour(year.first(), 2));
             int x = pairX + font.width(year.first());
             graphics.text(font, ", ", x, y, 0xFFAAAAAA);
-            graphics.text(font, year.second(), x + font.width(", "), y, DyeColours.of(year.second()));
+            graphics.text(font, year.second(), x + font.width(", "), y, colour(year.second(), 2));
             graphics.text(font, starts(year.year(), current), startX, y, colour);
         }
         if (differsFromGame(current)) {
@@ -232,7 +247,7 @@ public class DyeRotationScreen extends Screen {
     }
 
     private void column(GuiGraphicsExtractor graphics, String dye, int factor, int current, int x, int columnWidth) {
-        graphics.text(font, dye + " " + factor + "x", x, TOP + 8, DyeColours.of(dye));
+        graphics.text(font, dye + " " + factor + "x", x, TOP + 8, colour(dye, factor));
         List<Integer> years = VincentRotation.years(dye, factor, current, PER_FACTOR);
         int lines = Math.max(1, visible() - 1);
         scroll = Math.min(scroll, Math.max(0, PER_FACTOR - lines));

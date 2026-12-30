@@ -10701,6 +10701,10 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean hideSackLine = false;
 
+        /** /shoki dyerotation: the dye names in the colour of their factor instead of their own, switched in that window */
+        @Expose
+        public boolean dyeFactorColours = false;
+
         /**
          * Which colours dropped more often in which SkyBlock year: year -> colour -> factor.
          *
