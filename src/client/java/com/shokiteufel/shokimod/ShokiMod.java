@@ -56,6 +56,7 @@ public class ShokiMod implements ClientModInitializer {
     private static boolean openCraftProfitNextTick = false;
     private static boolean openFlipProfitNextTick = false;
     private static boolean openFishingProfitNextTick = false;
+    private static boolean openDyeRotationNextTick = false;
     private static boolean openSeaCreaturesNextTick = false;
     private static boolean openCocoonsNextTick = false;
     private static boolean openEffectsNextTick = false;
@@ -255,6 +256,10 @@ public class ShokiMod implements ClientModInitializer {
                 openFishingProfitNextTick = false;
                 client.setScreenAndShow(new com.shokiteufel.shokimod.gui.FishingProfitScreen(""));
             }
+            if (openDyeRotationNextTick) {
+                openDyeRotationNextTick = false;
+                client.setScreenAndShow(new com.shokiteufel.shokimod.gui.DyeRotationScreen());
+            }
             if (openFlipProfitNextTick) {
                 openFlipProfitNextTick = false;
                 client.setScreenAndShow(new com.shokiteufel.shokimod.gui.FlipProfitScreen(null));
@@ -331,7 +336,12 @@ public class ShokiMod implements ClientModInitializer {
             com.shokiteufel.shokimod.util.ModUpdater.swapOnExit();
         });
 
-        ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) ->
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> {
+                // /dyerotation is the short way to /shoki dyerotation
+                dispatcher.register(ClientCommands.literal("dyerotation").executes(context -> {
+                    openDyeRotationNextTick = true;
+                    return 1;
+                }));
                 dispatcher.register(ClientCommands.literal("shoki")
                         // /shoki -> settings
                         .executes(context -> {
@@ -426,6 +436,15 @@ public class ShokiMod implements ClientModInitializer {
                         // with the player's own stats
                         .then(ClientCommands.literal("fishingprofit").executes(context -> {
                             openFishingProfitNextTick = true;
+                            return 1;
+                        }))
+                        // /shoki dyerotation -> the boosted dyes of the coming SkyBlock years
+                        .then(ClientCommands.literal("dyerotation").executes(context -> {
+                            openDyeRotationNextTick = true;
+                            return 1;
+                        }))
+                        .then(ClientCommands.literal("Dyerotation").executes(context -> {
+                            openDyeRotationNextTick = true;
                             return 1;
                         }))
                         // /shoki minioncalculator -> which minions bring the most and when they have paid for themselves
@@ -766,7 +785,8 @@ public class ShokiMod implements ClientModInitializer {
                                     "Wrote " + lines.size() + " tab lines to the log."));
                             context.getSource().sendFeedback(Component.literal(mining));
                             return 1;
-                        }))));
+                        })));
+        });
 
         LOGGER.info("ShokiMod initialized (Mojang Mapping).");
     }
